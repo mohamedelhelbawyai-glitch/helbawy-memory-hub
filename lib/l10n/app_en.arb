@@ -374,5 +374,366 @@
         "type": "int"
       }
     }
+  },
+  "certTitle": "Certificates",
+  "@certTitle": {
+    "description": "Certificates: \"Certificates\""
+  },
+  "certTagline": "Proof of what you have learned and earned.",
+  "@certTagline": {
+    "description": "Certificates: \"Proof of what you have learned and earned.\""
+  },
+  "certAdd": "Add certificate",
+  "@certAdd": {
+    "description": "Certificates: \"Add certificate\""
+  },
+  "certNewTitle": "New certificate",
+  "@certNewTitle": {
+    "description": "Certificates: \"New certificate\""
+  },
+  "certEmptyTitle": "No certificates yet",
+  "@certEmptyTitle": {
+    "description": "Certificates: \"No certificates yet\""
+  },
+  "certEmptyBody": "Add your first one to keep it safe.",
+  "@certEmptyBody": {
+    "description": "Certificates: \"Add your first one to keep it safe.\""
+  },
+  "fieldTitle": "Title",
+  "@fieldTitle": {
+    "description": "Certificates: \"Title\""
+  },
+  "fieldIssuer": "Issuer",
+  "@fieldIssuer": {
+    "description": "Certificates: \"Issuer\""
+  },
+  "fieldIssueDate": "Issue date",
+  "@fieldIssueDate": {
+    "description": "Certificates: \"Issue date\""
+  },
+  "fieldExpiryDate": "Expiry date",
+  "@fieldExpiryDate": {
+    "description": "Certificates: \"Expiry date\""
+  },
+  "fieldCredentialId": "Credential ID",
+  "@fieldCredentialId": {
+    "description": "Certificates: \"Credential ID\""
+  },
+  "fieldLink": "Verification link",
+  "@fieldLink": {
+    "description": "Certificates: \"Verification link\""
+  },
+  "fieldDescription": "Description",
+  "@fieldDescription": {
+    "description": "Certificates: \"Description\""
+  },
+  "fieldTags": "Tags",
+  "@fieldTags": {
+    "description": "Certificates: \"Tags\""
+  },
+  "fieldFile": "Attach file",
+  "@fieldFile": {
+    "description": "Certificates: \"Attach file\""
+  },
+  "fieldOptional": "optional",
+  "@fieldOptional": {
+    "description": "Certificates: \"optional\""
+  },
+  "hintTitle": "Cloud practitioner",
+  "@hintTitle": {
+    "description": "Certificates: \"Cloud practitioner\""
+  },
+  "hintIssuer": "Example Academy",
+  "@hintIssuer": {
+    "description": "Certificates: \"Example Academy\""
+  },
+  "hintDescription": "What it covers, when to renew",
+  "@hintDescription": {
+    "description": "Certificates: \"What it covers, when to renew\""
+  },
+  "datePick": "Select a date",
+  "@datePick": {
+    "description": "Certificates: \"Select a date\""
+  },
+  "dateClear": "Clear date",
+  "@dateClear": {
+    "description": "Certificates: \"Clear date\""
+  },
+  "tagAdd": "Add",
+  "@tagAdd": {
+    "description": "Certificates: \"Add\""
+  },
+  "tagHint": "Add a tag",
+  "@tagHint": {
+    "description": "Certificates: \"Add a tag\""
+  },
+  "tagHelp": "Up to 8 tags.",
+  "@tagHelp": {
+    "description": "Certificates: \"Up to 8 tags.\""
+  },
+  "tagRemove": "Remove tag",
+  "@tagRemove": {
+    "description": "Certificates: \"Remove tag\""
+  },
+  "attachFrom": "Attach a file from",
+  "@attachFrom": {
+    "description": "Certificates: \"Attach a file from\""
+  },
+  "attachHelp": "PDF, JPG or PNG, up to 20 MB.",
+  "@attachHelp": {
+    "description": "Certificates: \"PDF, JPG or PNG, up to 20 MB.\""
+  },
+  "sourceFiles": "Files",
+  "@sourceFiles": {
+    "description": "Certificates: \"Files\""
+  },
+  "sourceGallery": "Gallery",
+  "@sourceGallery": {
+    "description": "Certificates: \"Gallery\""
+  },
+  "sourceCamera": "Camera",
+  "@sourceCamera": {
+    "description": "Certificates: \"Camera\""
+  },
+  "fileReplace": "Replace",
+  "@fileReplace": {
+    "description": "Certificates: \"Replace\""
+  },
+  "fileRemove": "Remove file",
+  "@fileRemove": {
+    "description": "Certificates: \"Remove file\""
+  },
+  "fileTooLarge": "This file is larger than 20 MB. Choose a smaller one.",
+  "@fileTooLarge": {
+    "description": "Certificates: \"This file is larger than 20 MB. Choose a smaller one.\""
+  },
+  "fileBadType": "Only PDF, JPG and PNG files can be attached.",
+  "@fileBadType": {
+    "description": "Certificates: \"Only PDF, JPG and PNG files can be attached.\""
+  },
+  "fileNone": "No file attached",
+  "@fileNone": {
+    "description": "Certificates: \"No file attached\""
+  },
+  "filePreview": "File preview",
+  "@filePreview": {
+    "description": "Certificates: \"File preview\""
+  },
+  "fileShare": "Share file",
+  "@fileShare": {
+    "description": "Certificates: \"Share file\""
+  },
+  "linkOpen": "Open link",
+  "@linkOpen": {
+    "description": "Certificates: \"Open link\""
+  },
+  "save": "Save",
+  "@save": {
+    "description": "Certificates: \"Save\""
+  },
+  "titleRequired": "Add a title to save this.",
+  "@titleRequired": {
+    "description": "Certificates: \"Add a title to save this.\""
+  },
+  "issuerRequired": "Add an issuer to save this.",
+  "@issuerRequired": {
+    "description": "Certificates: \"Add an issuer to save this.\""
+  },
+  "issueDateRequired": "Choose an issue date to save this.",
+  "@issueDateRequired": {
+    "description": "Certificates: \"Choose an issue date to save this.\""
+  },
+  "expiryOrder": "Expiry date must be after issue date",
+  "@expiryOrder": {
+    "description": "Certificates: \"Expiry date must be after issue date\""
+  },
+  "badLink": "Enter a link that starts with http:// or https://",
+  "@badLink": {
+    "description": "Certificates: \"Enter a link that starts with http:// or https://\""
+  },
+  "cameraOff": "Camera access is off. Allow it in your phone settings, or attach from Files or Gallery.",
+  "@cameraOff": {
+    "description": "Certificates: \"Camera access is off. Allow it in your phone settings, or attach from Files or Gallery.\""
+  },
+  "attachFailed": "Could not attach this file. Try again.",
+  "@attachFailed": {
+    "description": "Certificates: \"Could not attach this file. Try again.\""
+  },
+  "fileUnreadable": "This file cannot be opened.",
+  "@fileUnreadable": {
+    "description": "Certificates: \"This file cannot be opened.\""
+  },
+  "linkFailed": "Could not open the link.",
+  "@linkFailed": {
+    "description": "Certificates: \"Could not open the link.\""
+  },
+  "shareFailed": "Could not share the file.",
+  "@shareFailed": {
+    "description": "Certificates: \"Could not share the file.\""
+  },
+  "viewerClose": "Close",
+  "@viewerClose": {
+    "description": "Certificates: \"Close\""
+  },
+  "savedTitle": "Saved",
+  "@savedTitle": {
+    "description": "Certificates: \"Saved\""
+  },
+  "savedBody": "Your changes are on this device.",
+  "@savedBody": {
+    "description": "Certificates: \"Your changes are on this device.\""
+  },
+  "storageFullTitle": "Could not save",
+  "@storageFullTitle": {
+    "description": "Certificates: \"Could not save\""
+  },
+  "storageFullBody": "This device is out of storage. Free some space, then try again.",
+  "@storageFullBody": {
+    "description": "Certificates: \"This device is out of storage. Free some space, then try again.\""
+  },
+  "discardTitle": "Discard your changes?",
+  "@discardTitle": {
+    "description": "Certificates: \"Discard your changes?\""
+  },
+  "discardBody": "What you typed here has not been saved.",
+  "@discardBody": {
+    "description": "Certificates: \"What you typed here has not been saved.\""
+  },
+  "keepEditing": "Keep editing",
+  "@keepEditing": {
+    "description": "Certificates: \"Keep editing\""
+  },
+  "discard": "Discard",
+  "@discard": {
+    "description": "Certificates: \"Discard\""
+  },
+  "statusActive": "Active",
+  "@statusActive": {
+    "description": "Certificates: \"Active\""
+  },
+  "statusExpiring": "Expiring soon",
+  "@statusExpiring": {
+    "description": "Certificates: \"Expiring soon\""
+  },
+  "statusExpired": "Expired",
+  "@statusExpired": {
+    "description": "Certificates: \"Expired\""
+  },
+  "expiryNone": "No expiry",
+  "@expiryNone": {
+    "description": "Certificates: \"No expiry\""
+  },
+  "expiryToday": "Expires today",
+  "@expiryToday": {
+    "description": "Certificates: \"Expires today\""
+  },
+  "goneTitle": "This item is gone",
+  "@goneTitle": {
+    "description": "Certificates: \"This item is gone\""
+  },
+  "goneBody": "It may have been deleted. Go back to the list.",
+  "@goneBody": {
+    "description": "Certificates: \"It may have been deleted. Go back to the list.\""
+  },
+  "backToList": "Back to list",
+  "@backToList": {
+    "description": "Certificates: \"Back to list\""
+  },
+  "expiresInDays": "{n, plural, one{Expires in 1 day} other{Expires in {n} days}}",
+  "@expiresInDays": {
+    "description": "Days until a certificate expires",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "expiredDaysAgo": "{n, plural, one{Expired 1 day ago} other{Expired {n} days ago}}",
+  "@expiredDaysAgo": {
+    "description": "Days since a certificate expired",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "itemCount": "{n, plural, =0{No items yet} one{1 item} other{{n} items}}",
+  "@itemCount": {
+    "description": "Number of items in an area, on Home",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "viewerPage": "Page {n} of {total}",
+  "@viewerPage": {
+    "description": "Page indicator of the file viewer",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "fileSizeKilobytes": "{size} KB",
+  "@fileSizeKilobytes": {
+    "description": "File size in kilobytes",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "fileSizeMegabytes": "{size} MB",
+  "@fileSizeMegabytes": {
+    "description": "File size in megabytes",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "certEditTitle": "Edit certificate",
+  "@certEditTitle": {
+    "description": "Certificate edit, delete and Undo"
+  },
+  "saveChanges": "Save changes",
+  "@saveChanges": {
+    "description": "Certificate edit, delete and Undo"
+  },
+  "editAction": "Edit this item",
+  "@editAction": {
+    "description": "Certificate edit, delete and Undo"
+  },
+  "deleteAction": "Delete this item",
+  "@deleteAction": {
+    "description": "Certificate edit, delete and Undo"
+  },
+  "swipeDelete": "Delete",
+  "@swipeDelete": {
+    "description": "Certificate edit, delete and Undo"
+  },
+  "deleteTitle": "Move to Recently Deleted?",
+  "@deleteTitle": {
+    "description": "Certificate edit, delete and Undo"
+  },
+  "deleteConfirm": "Move to Recently Deleted",
+  "@deleteConfirm": {
+    "description": "Certificate edit, delete and Undo"
+  },
+  "deleteBody": "You can undo this for 5 seconds right after deleting.",
+  "@deleteBody": {
+    "description": "Certificate edit, delete and Undo"
+  },
+  "deletedMessage": "Moved to Recently Deleted",
+  "@deletedMessage": {
+    "description": "Certificate edit, delete and Undo"
+  },
+  "undo": "Undo",
+  "@undo": {
+    "description": "Certificate edit, delete and Undo"
   }
 }

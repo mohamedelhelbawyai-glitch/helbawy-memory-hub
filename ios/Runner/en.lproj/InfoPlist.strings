@@ -1,1 +1,3 @@
 "NSFaceIDUsageDescription" = "Face ID unlocks Helbawy Hub without typing your PIN.";
+"NSCameraUsageDescription" = "Helbawy Hub uses the camera so you can photograph a certificate and attach it.";
+"NSPhotoLibraryUsageDescription" = "Helbawy Hub reads the photo you choose from your gallery to attach it to a certificate.";

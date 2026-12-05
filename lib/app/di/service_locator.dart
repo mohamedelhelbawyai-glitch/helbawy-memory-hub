@@ -1,15 +1,51 @@
 import 'package:get_it/get_it.dart';
 
 import '../../core/clock.dart';
+import '../../features/certificates/data/datasources/attachment_picker_gateway.dart';
+import '../../features/certificates/data/datasources/certificate_local_datasource.dart';
+import '../../features/certificates/data/datasources/certificate_sharing_gateway.dart';
+import '../../features/certificates/data/datasources/link_opener_gateway.dart';
+import '../../features/certificates/data/repositories/attachment_repository_impl.dart';
+import '../../features/certificates/data/repositories/certificate_count_impl.dart';
+import '../../features/certificates/data/repositories/certificate_repository_impl.dart';
+import '../../features/certificates/domain/repositories/attachment_repository.dart';
+import '../../features/certificates/domain/repositories/certificate_repository.dart';
+import '../../features/certificates/domain/repositories/certificate_sharing.dart';
+import '../../features/certificates/domain/repositories/link_opener.dart';
+import '../../features/certificates/domain/usecases/attach_file.dart';
+import '../../features/certificates/domain/usecases/delete_certificate.dart';
+import '../../features/certificates/domain/usecases/discard_attachment.dart';
+import '../../features/certificates/domain/usecases/get_certificate.dart';
+import '../../features/certificates/domain/usecases/load_certificates.dart';
+import '../../features/certificates/domain/usecases/open_verification_link.dart';
+import '../../features/certificates/domain/usecases/save_new_certificate.dart';
+import '../../features/certificates/domain/usecases/restore_certificate.dart';
+import '../../features/certificates/domain/usecases/share_certificate_file.dart';
+import '../../features/certificates/domain/usecases/update_certificate.dart';
+import '../../features/certificates/domain/usecases/validate_certificate.dart';
+import '../../features/certificates/domain/usecases/watch_certificates.dart';
+import '../../features/certificates/presentation/bloc/certificate_deletion_cubit.dart';
+import '../../features/certificates/presentation/bloc/certificate_detail_cubit.dart';
+import '../../features/certificates/presentation/bloc/certificate_form_bloc.dart';
+import '../../features/certificates/presentation/bloc/certificate_viewer_cubit.dart';
+import '../../features/certificates/presentation/bloc/certificates_list_cubit.dart';
 import '../../features/app_lock/presentation/bloc/pin_entry_bloc.dart';
 import '../../features/app_lock/presentation/bloc/pin_setup_bloc.dart';
+import '../../features/home/presentation/bloc/home_certificates_cubit.dart';
 import '../../features/welcome/presentation/bloc/welcome_cubit.dart';
 import '../../handlers/biometric_handler.dart';
+import '../../handlers/database/app_database.dart';
+import '../../handlers/device_marker_handler.dart';
+import '../../handlers/file_store_handler.dart';
 import '../../handlers/preferences_handler.dart';
 import '../../handlers/privacy_screen_handler.dart';
 import '../../handlers/secure_storage_handler.dart';
 import '../../shared/blocs/app_lock/app_lock_bloc.dart';
 import '../../shared/blocs/settings/settings_cubit.dart';
+import '../../shared/certificate_count/domain/certificate_count.dart';
+import '../../shared/local_data/data/repositories/local_data_repository_impl.dart';
+import '../../shared/local_data/data/repositories/startup_cleanup.dart';
+import '../../shared/local_data/domain/repositories/local_data.dart';
 import '../../shared/preferences/data/repositories/preferences_repository_impl.dart';
 import '../../shared/preferences/domain/repositories/preferences_repository.dart';
 import '../../shared/preferences/domain/usecases/finish_welcome.dart';
@@ -20,6 +56,7 @@ import '../../shared/security/data/repositories/device_gateways.dart';
 import '../../shared/security/data/repositories/lock_repository_impl.dart';
 import '../../shared/security/data/repositories/pbkdf2_pin_hasher.dart';
 import '../../shared/security/domain/repositories/biometric_gateway.dart';
+import '../../shared/security/domain/repositories/install_marker.dart';
 import '../../shared/security/domain/repositories/lock_repository.dart';
 import '../../shared/security/domain/repositories/pin_hasher.dart';
 import '../../shared/security/domain/repositories/preview_privacy.dart';
@@ -43,6 +80,13 @@ void registerDependencies(
   PreviewPrivacy? previewPrivacy,
   PinHasher? pinHasher,
   Clock? clock,
+  InstallMarker? installMarker,
+  LocalData? localData,
+  CertificateRepository? certificates,
+  AttachmentRepository? attachments,
+  CertificateCount? certificateCount,
+  CertificateSharing? sharing,
+  LinkOpener? linkOpener,
 }) {
   locator
     ..registerSingleton<Clock>(clock ?? DateTime.now)
@@ -61,11 +105,138 @@ void registerDependencies(
     ..registerLazySingleton<PreferencesRepository>(
       () => PreferencesRepositoryImpl(locator()),
     )
+    ..registerLazySingleton<InstallMarker>(
+      () => installMarker ?? const DeviceInstallMarker(DeviceMarkerHandler()),
+    )
     ..registerLazySingleton<LockRepository>(
-      () => LockRepositoryImpl(locator(), locator()),
+      () => LockRepositoryImpl(locator(), locator(), locator()),
     );
+  _registerLocalData(locator, localData);
+  _registerCertificateData(
+    locator,
+    certificates: certificates,
+    attachments: attachments,
+    count: certificateCount,
+    sharing: sharing,
+    linkOpener: linkOpener,
+  );
   _registerUseCases(locator);
+  _registerCertificateUseCases(locator);
   _registerStateHolders(locator);
+  _registerCertificateStateHolders(locator);
+}
+
+void _registerLocalData(GetIt locator, LocalData? localData) {
+  locator
+    ..registerLazySingleton(FileStore.device)
+    ..registerLazySingleton(() => AppDatabase(locator()))
+    ..registerLazySingleton(() => StartupCleanup(locator(), locator()))
+    ..registerLazySingleton<LocalData>(
+      () =>
+          localData ?? LocalDataRepositoryImpl(locator(), locator(), locator()),
+    );
+}
+
+void _registerCertificateData(
+  GetIt locator, {
+  CertificateRepository? certificates,
+  AttachmentRepository? attachments,
+  CertificateCount? count,
+  CertificateSharing? sharing,
+  LinkOpener? linkOpener,
+}) {
+  locator
+    ..registerLazySingleton<CertificateRepository>(
+      () =>
+          certificates ??
+          CertificateRepositoryImpl(
+            CertificateLocalDatasource(locator()),
+            locator(),
+            locator(),
+            locator(),
+          ),
+    )
+    ..registerLazySingleton<AttachmentRepository>(
+      () =>
+          attachments ??
+          AttachmentRepositoryImpl(
+            DeviceAttachmentPicker(),
+            locator(),
+            locator(),
+            locator(),
+          ),
+    )
+    ..registerLazySingleton<CertificateCount>(
+      () => count ?? CertificateCountImpl(locator()),
+    )
+    ..registerLazySingleton<CertificateSharing>(
+      () => sharing ?? const DeviceCertificateSharing(),
+    )
+    ..registerLazySingleton<LinkOpener>(
+      () => linkOpener ?? const DeviceLinkOpener(),
+    );
+}
+
+void _registerCertificateUseCases(GetIt locator) {
+  locator
+    ..registerFactory(() => LoadCertificates(locator()))
+    ..registerFactory(() => GetCertificate(locator()))
+    ..registerFactory(() => WatchCertificates(locator()))
+    ..registerFactory(() => const ValidateCertificate())
+    ..registerFactory(() => AttachFile(locator()))
+    ..registerFactory(() => DiscardAttachment(locator()))
+    ..registerFactory(() => SaveNewCertificate(locator()))
+    ..registerFactory(() => UpdateCertificate(locator()))
+    ..registerFactory(() => DeleteCertificate(locator()))
+    ..registerFactory(() => RestoreCertificate(locator()))
+    ..registerFactory(() => ShareCertificateFile(locator()))
+    ..registerFactory(() => OpenVerificationLink(locator()));
+}
+
+void _registerCertificateStateHolders(GetIt locator) {
+  locator
+    ..registerFactory(() => HomeCertificatesCubit(locator()))
+    ..registerFactory(
+      () => CertificatesListCubit(
+        loadCertificates: locator(),
+        watchCertificates: locator(),
+      ),
+    )
+    ..registerFactoryParam<CertificateFormBloc, int?, void>(
+      (id, _) => CertificateFormBloc(
+        certificateId: id,
+        getCertificate: locator(),
+        attachFile: locator(),
+        discardAttachment: locator(),
+        saveCertificate: locator(),
+        updateCertificate: locator(),
+        validate: locator(),
+        clock: locator(),
+      ),
+    )
+    ..registerFactory(
+      () => CertificateDeletionCubit(
+        deleteCertificate: locator(),
+        restoreCertificate: locator(),
+        clock: locator(),
+      ),
+    )
+    ..registerFactoryParam<CertificateDetailCubit, int, void>(
+      (id, _) => CertificateDetailCubit(
+        id,
+        getCertificate: locator(),
+        watchCertificates: locator(),
+        shareFile: locator(),
+        openLink: locator(),
+      ),
+    )
+    ..registerFactoryParam<CertificateViewerCubit, int, void>(
+      (id, _) => CertificateViewerCubit(
+        id,
+        getCertificate: locator(),
+        watchCertificates: locator(),
+      ),
+    );
 }
 
 void _registerUseCases(GetIt locator) {
@@ -85,7 +256,7 @@ void _registerUseCases(GetIt locator) {
     ..registerFactory(() => DisableAppLock(locator()))
     ..registerFactory(() => ShouldLockAfterBackground(locator()))
     ..registerFactory(() => SetPreviewPrivacy(locator()))
-    ..registerFactory(() => EraseAppData(locator(), locator()));
+    ..registerFactory(() => EraseAppData(locator(), locator(), locator()));
 }
 
 void _registerStateHolders(GetIt locator) {

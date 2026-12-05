@@ -11,6 +11,7 @@ import 'package:my_hub/shared/blocs/settings/settings_cubit.dart';
 import 'package:my_hub/shared/preferences/domain/entities/app_preferences.dart';
 import 'package:my_hub/shared/security/domain/entities/lock_after.dart';
 
+import '../../support/certificate_fakes.dart';
 import '../../support/fakes.dart';
 
 /// Reads work; every write fails, as with a full or broken store.
@@ -75,6 +76,9 @@ void main() {
       biometrics: FakeBiometrics(),
       previewPrivacy: FakePrivacy(),
       pinHasher: FakePinHasher(),
+      installMarker: FakeInstallMarker(),
+      localData: FakeLocalData(),
+      certificates: FakeCertificates(),
     );
     if (preferences != null) {
       locator.registerSingleton<PreferencesHandler>(preferences);

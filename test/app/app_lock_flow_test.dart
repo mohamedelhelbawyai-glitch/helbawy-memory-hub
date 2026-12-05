@@ -249,7 +249,7 @@ void main() {
         'lockEnabled': true,
       },
     );
-    final app = AppHarness(tester);
+    final app = AppHarness(tester)..marker.isPresent = true;
     await app.launch();
 
     expect(find.text('Try again'), findsWidgets);

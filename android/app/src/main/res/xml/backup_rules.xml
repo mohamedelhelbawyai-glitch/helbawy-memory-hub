@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Lock data is tied to this device's keystore and must not be restored elsewhere. -->
+<!-- Lock data is tied to this device's keystore and must not be restored elsewhere.
+     Staged attachments belong to unsaved forms. -->
 <full-backup-content>
     <exclude domain="sharedpref" path="." />
+    <exclude domain="file" path="hub/staging/" />
 </full-backup-content>

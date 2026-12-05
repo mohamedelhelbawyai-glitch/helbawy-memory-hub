@@ -5,6 +5,7 @@ import 'package:my_hub/app/app.dart';
 import 'package:my_hub/app/di/service_locator.dart';
 import 'package:my_hub/handlers/preferences_handler.dart';
 
+import 'certificate_fakes.dart';
 import 'fakes.dart';
 
 class AppHarness {
@@ -14,6 +15,12 @@ class AppHarness {
   final biometrics = FakeBiometrics();
   final privacy = FakePrivacy();
   final hasher = FakePinHasher();
+  final marker = FakeInstallMarker();
+  final certificates = FakeCertificates();
+  final attachments = FakeAttachments();
+  final sharing = FakeSharing();
+  final links = FakeLinks();
+  late final localData = FakeLocalData(certificates);
 
   /// Replaces the preference store, for example with one that cannot write.
   PreferencesHandler? preferences;
@@ -22,6 +29,23 @@ class AppHarness {
 
   /// Starts the app on whatever is in storage. Call again to restart it.
   Future<void> launch() async {
+    await _start();
+    await tester.pumpAndSettle();
+  }
+
+  /// For screens with an endless animation, which never settle.
+  Future<void> launchWithoutSettling() async {
+    await _start();
+    await pumpFrames();
+  }
+
+  Future<void> pumpFrames() async {
+    for (var frame = 0; frame < 10; frame++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  Future<void> _start() async {
     await close();
     final locator = GetIt.asNewInstance();
     registerDependencies(
@@ -30,6 +54,12 @@ class AppHarness {
       previewPrivacy: privacy,
       pinHasher: hasher,
       clock: clock.call,
+      installMarker: marker,
+      localData: localData,
+      certificates: certificates,
+      attachments: attachments,
+      sharing: sharing,
+      linkOpener: links,
     );
     final preferences = this.preferences;
     if (preferences != null) {
@@ -40,7 +70,6 @@ class AppHarness {
     await tester.pumpWidget(
       MyHubApp(key: ValueKey(_launches++), locator: locator),
     );
-    await tester.pumpAndSettle();
   }
 
   Future<void> close() async {

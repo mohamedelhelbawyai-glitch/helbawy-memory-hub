@@ -613,6 +613,498 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Step {step} of {total}'**
   String welcomeStep(int step, int total);
+
+  /// Certificates: "Certificates"
+  ///
+  /// In en, this message translates to:
+  /// **'Certificates'**
+  String get certTitle;
+
+  /// Certificates: "Proof of what you have learned and earned."
+  ///
+  /// In en, this message translates to:
+  /// **'Proof of what you have learned and earned.'**
+  String get certTagline;
+
+  /// Certificates: "Add certificate"
+  ///
+  /// In en, this message translates to:
+  /// **'Add certificate'**
+  String get certAdd;
+
+  /// Certificates: "New certificate"
+  ///
+  /// In en, this message translates to:
+  /// **'New certificate'**
+  String get certNewTitle;
+
+  /// Certificates: "No certificates yet"
+  ///
+  /// In en, this message translates to:
+  /// **'No certificates yet'**
+  String get certEmptyTitle;
+
+  /// Certificates: "Add your first one to keep it safe."
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first one to keep it safe.'**
+  String get certEmptyBody;
+
+  /// Certificates: "Title"
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get fieldTitle;
+
+  /// Certificates: "Issuer"
+  ///
+  /// In en, this message translates to:
+  /// **'Issuer'**
+  String get fieldIssuer;
+
+  /// Certificates: "Issue date"
+  ///
+  /// In en, this message translates to:
+  /// **'Issue date'**
+  String get fieldIssueDate;
+
+  /// Certificates: "Expiry date"
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry date'**
+  String get fieldExpiryDate;
+
+  /// Certificates: "Credential ID"
+  ///
+  /// In en, this message translates to:
+  /// **'Credential ID'**
+  String get fieldCredentialId;
+
+  /// Certificates: "Verification link"
+  ///
+  /// In en, this message translates to:
+  /// **'Verification link'**
+  String get fieldLink;
+
+  /// Certificates: "Description"
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get fieldDescription;
+
+  /// Certificates: "Tags"
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get fieldTags;
+
+  /// Certificates: "Attach file"
+  ///
+  /// In en, this message translates to:
+  /// **'Attach file'**
+  String get fieldFile;
+
+  /// Certificates: "optional"
+  ///
+  /// In en, this message translates to:
+  /// **'optional'**
+  String get fieldOptional;
+
+  /// Certificates: "Cloud practitioner"
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud practitioner'**
+  String get hintTitle;
+
+  /// Certificates: "Example Academy"
+  ///
+  /// In en, this message translates to:
+  /// **'Example Academy'**
+  String get hintIssuer;
+
+  /// Certificates: "What it covers, when to renew"
+  ///
+  /// In en, this message translates to:
+  /// **'What it covers, when to renew'**
+  String get hintDescription;
+
+  /// Certificates: "Select a date"
+  ///
+  /// In en, this message translates to:
+  /// **'Select a date'**
+  String get datePick;
+
+  /// Certificates: "Clear date"
+  ///
+  /// In en, this message translates to:
+  /// **'Clear date'**
+  String get dateClear;
+
+  /// Certificates: "Add"
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get tagAdd;
+
+  /// Certificates: "Add a tag"
+  ///
+  /// In en, this message translates to:
+  /// **'Add a tag'**
+  String get tagHint;
+
+  /// Certificates: "Up to 8 tags."
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 8 tags.'**
+  String get tagHelp;
+
+  /// Certificates: "Remove tag"
+  ///
+  /// In en, this message translates to:
+  /// **'Remove tag'**
+  String get tagRemove;
+
+  /// Certificates: "Attach a file from"
+  ///
+  /// In en, this message translates to:
+  /// **'Attach a file from'**
+  String get attachFrom;
+
+  /// Certificates: "PDF, JPG or PNG, up to 20 MB."
+  ///
+  /// In en, this message translates to:
+  /// **'PDF, JPG or PNG, up to 20 MB.'**
+  String get attachHelp;
+
+  /// Certificates: "Files"
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get sourceFiles;
+
+  /// Certificates: "Gallery"
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get sourceGallery;
+
+  /// Certificates: "Camera"
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get sourceCamera;
+
+  /// Certificates: "Replace"
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get fileReplace;
+
+  /// Certificates: "Remove file"
+  ///
+  /// In en, this message translates to:
+  /// **'Remove file'**
+  String get fileRemove;
+
+  /// Certificates: "This file is larger than 20 MB. Choose a smaller one."
+  ///
+  /// In en, this message translates to:
+  /// **'This file is larger than 20 MB. Choose a smaller one.'**
+  String get fileTooLarge;
+
+  /// Certificates: "Only PDF, JPG and PNG files can be attached."
+  ///
+  /// In en, this message translates to:
+  /// **'Only PDF, JPG and PNG files can be attached.'**
+  String get fileBadType;
+
+  /// Certificates: "No file attached"
+  ///
+  /// In en, this message translates to:
+  /// **'No file attached'**
+  String get fileNone;
+
+  /// Certificates: "File preview"
+  ///
+  /// In en, this message translates to:
+  /// **'File preview'**
+  String get filePreview;
+
+  /// Certificates: "Share file"
+  ///
+  /// In en, this message translates to:
+  /// **'Share file'**
+  String get fileShare;
+
+  /// Certificates: "Open link"
+  ///
+  /// In en, this message translates to:
+  /// **'Open link'**
+  String get linkOpen;
+
+  /// Certificates: "Save"
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// Certificates: "Add a title to save this."
+  ///
+  /// In en, this message translates to:
+  /// **'Add a title to save this.'**
+  String get titleRequired;
+
+  /// Certificates: "Add an issuer to save this."
+  ///
+  /// In en, this message translates to:
+  /// **'Add an issuer to save this.'**
+  String get issuerRequired;
+
+  /// Certificates: "Choose an issue date to save this."
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an issue date to save this.'**
+  String get issueDateRequired;
+
+  /// Certificates: "Expiry date must be after issue date"
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry date must be after issue date'**
+  String get expiryOrder;
+
+  /// Certificates: "Enter a link that starts with http:// or https://"
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a link that starts with http:// or https://'**
+  String get badLink;
+
+  /// Certificates: "Camera access is off. Allow it in your phone settings, or attach from Files or Gallery."
+  ///
+  /// In en, this message translates to:
+  /// **'Camera access is off. Allow it in your phone settings, or attach from Files or Gallery.'**
+  String get cameraOff;
+
+  /// Certificates: "Could not attach this file. Try again."
+  ///
+  /// In en, this message translates to:
+  /// **'Could not attach this file. Try again.'**
+  String get attachFailed;
+
+  /// Certificates: "This file cannot be opened."
+  ///
+  /// In en, this message translates to:
+  /// **'This file cannot be opened.'**
+  String get fileUnreadable;
+
+  /// Certificates: "Could not open the link."
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the link.'**
+  String get linkFailed;
+
+  /// Certificates: "Could not share the file."
+  ///
+  /// In en, this message translates to:
+  /// **'Could not share the file.'**
+  String get shareFailed;
+
+  /// Certificates: "Close"
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get viewerClose;
+
+  /// Certificates: "Saved"
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get savedTitle;
+
+  /// Certificates: "Your changes are on this device."
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes are on this device.'**
+  String get savedBody;
+
+  /// Certificates: "Could not save"
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save'**
+  String get storageFullTitle;
+
+  /// Certificates: "This device is out of storage. Free some space, then try again."
+  ///
+  /// In en, this message translates to:
+  /// **'This device is out of storage. Free some space, then try again.'**
+  String get storageFullBody;
+
+  /// Certificates: "Discard your changes?"
+  ///
+  /// In en, this message translates to:
+  /// **'Discard your changes?'**
+  String get discardTitle;
+
+  /// Certificates: "What you typed here has not been saved."
+  ///
+  /// In en, this message translates to:
+  /// **'What you typed here has not been saved.'**
+  String get discardBody;
+
+  /// Certificates: "Keep editing"
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get keepEditing;
+
+  /// Certificates: "Discard"
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discard;
+
+  /// Certificates: "Active"
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get statusActive;
+
+  /// Certificates: "Expiring soon"
+  ///
+  /// In en, this message translates to:
+  /// **'Expiring soon'**
+  String get statusExpiring;
+
+  /// Certificates: "Expired"
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get statusExpired;
+
+  /// Certificates: "No expiry"
+  ///
+  /// In en, this message translates to:
+  /// **'No expiry'**
+  String get expiryNone;
+
+  /// Certificates: "Expires today"
+  ///
+  /// In en, this message translates to:
+  /// **'Expires today'**
+  String get expiryToday;
+
+  /// Certificates: "This item is gone"
+  ///
+  /// In en, this message translates to:
+  /// **'This item is gone'**
+  String get goneTitle;
+
+  /// Certificates: "It may have been deleted. Go back to the list."
+  ///
+  /// In en, this message translates to:
+  /// **'It may have been deleted. Go back to the list.'**
+  String get goneBody;
+
+  /// Certificates: "Back to list"
+  ///
+  /// In en, this message translates to:
+  /// **'Back to list'**
+  String get backToList;
+
+  /// Days until a certificate expires
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{Expires in 1 day} other{Expires in {n} days}}'**
+  String expiresInDays(int n);
+
+  /// Days since a certificate expired
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{Expired 1 day ago} other{Expired {n} days ago}}'**
+  String expiredDaysAgo(int n);
+
+  /// Number of items in an area, on Home
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =0{No items yet} one{1 item} other{{n} items}}'**
+  String itemCount(int n);
+
+  /// Page indicator of the file viewer
+  ///
+  /// In en, this message translates to:
+  /// **'Page {n} of {total}'**
+  String viewerPage(int n, int total);
+
+  /// File size in kilobytes
+  ///
+  /// In en, this message translates to:
+  /// **'{size} KB'**
+  String fileSizeKilobytes(String size);
+
+  /// File size in megabytes
+  ///
+  /// In en, this message translates to:
+  /// **'{size} MB'**
+  String fileSizeMegabytes(String size);
+
+  /// Certificate edit, delete and Undo
+  ///
+  /// In en, this message translates to:
+  /// **'Edit certificate'**
+  String get certEditTitle;
+
+  /// Certificate edit, delete and Undo
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get saveChanges;
+
+  /// Certificate edit, delete and Undo
+  ///
+  /// In en, this message translates to:
+  /// **'Edit this item'**
+  String get editAction;
+
+  /// Certificate edit, delete and Undo
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this item'**
+  String get deleteAction;
+
+  /// Certificate edit, delete and Undo
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get swipeDelete;
+
+  /// Certificate edit, delete and Undo
+  ///
+  /// In en, this message translates to:
+  /// **'Move to Recently Deleted?'**
+  String get deleteTitle;
+
+  /// Certificate edit, delete and Undo
+  ///
+  /// In en, this message translates to:
+  /// **'Move to Recently Deleted'**
+  String get deleteConfirm;
+
+  /// Certificate edit, delete and Undo
+  ///
+  /// In en, this message translates to:
+  /// **'You can undo this for 5 seconds right after deleting.'**
+  String get deleteBody;
+
+  /// Certificate edit, delete and Undo
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to Recently Deleted'**
+  String get deletedMessage;
+
+  /// Certificate edit, delete and Undo
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
 }
 
 class _AppLocalizationsDelegate

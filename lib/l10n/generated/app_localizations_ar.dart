@@ -294,4 +294,293 @@ class AppLocalizationsAr extends AppLocalizations {
   String welcomeStep(int step, int total) {
     return 'الخطوة $step من $total';
   }
+
+  @override
+  String get certTitle => 'الشهادات';
+
+  @override
+  String get certTagline => 'دليل على ما تعلمته وحققته.';
+
+  @override
+  String get certAdd => 'إضافة شهادة';
+
+  @override
+  String get certNewTitle => 'شهادة جديدة';
+
+  @override
+  String get certEmptyTitle => 'لا توجد شهادات بعد';
+
+  @override
+  String get certEmptyBody => 'أضف أول شهادة لتحتفظ بها في مكان آمن.';
+
+  @override
+  String get fieldTitle => 'العنوان';
+
+  @override
+  String get fieldIssuer => 'الجهة المانحة';
+
+  @override
+  String get fieldIssueDate => 'تاريخ الإصدار';
+
+  @override
+  String get fieldExpiryDate => 'تاريخ الانتهاء';
+
+  @override
+  String get fieldCredentialId => 'رقم الاعتماد';
+
+  @override
+  String get fieldLink => 'رابط التحقق';
+
+  @override
+  String get fieldDescription => 'الوصف';
+
+  @override
+  String get fieldTags => 'الوسوم';
+
+  @override
+  String get fieldFile => 'إرفاق ملف';
+
+  @override
+  String get fieldOptional => 'اختياري';
+
+  @override
+  String get hintTitle => 'مثال: مبادئ الحوسبة السحابية';
+
+  @override
+  String get hintIssuer => 'مثال: أكاديمية المثال';
+
+  @override
+  String get hintDescription => 'ماذا تغطي، ومتى تُجدَّد';
+
+  @override
+  String get datePick => 'اختر تاريخًا';
+
+  @override
+  String get dateClear => 'مسح التاريخ';
+
+  @override
+  String get tagAdd => 'أضف';
+
+  @override
+  String get tagHint => 'أضف وسمًا';
+
+  @override
+  String get tagHelp => 'حتى 8 وسوم.';
+
+  @override
+  String get tagRemove => 'إزالة الوسم';
+
+  @override
+  String get attachFrom => 'أرفق ملفًا من';
+
+  @override
+  String get attachHelp => 'PDF أو JPG أو PNG، حتى 20 ميغابايت.';
+
+  @override
+  String get sourceFiles => 'الملفات';
+
+  @override
+  String get sourceGallery => 'المعرض';
+
+  @override
+  String get sourceCamera => 'الكاميرا';
+
+  @override
+  String get fileReplace => 'استبدال';
+
+  @override
+  String get fileRemove => 'إزالة الملف';
+
+  @override
+  String get fileTooLarge =>
+      'حجم هذا الملف أكبر من 20 ميغابايت. اختر ملفًا أصغر.';
+
+  @override
+  String get fileBadType => 'يمكن إرفاق ملفات PDF وJPG وPNG فقط.';
+
+  @override
+  String get fileNone => 'لا يوجد ملف مرفق';
+
+  @override
+  String get filePreview => 'معاينة الملف';
+
+  @override
+  String get fileShare => 'مشاركة الملف';
+
+  @override
+  String get linkOpen => 'فتح الرابط';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get titleRequired => 'أضف عنوانًا لتتمكن من الحفظ.';
+
+  @override
+  String get issuerRequired => 'أضف الجهة المانحة لتتمكن من الحفظ.';
+
+  @override
+  String get issueDateRequired => 'اختر تاريخ الإصدار لتتمكن من الحفظ.';
+
+  @override
+  String get expiryOrder => 'يجب أن يكون تاريخ الانتهاء بعد تاريخ الإصدار';
+
+  @override
+  String get badLink => 'أدخل رابطًا يبدأ بـ http:// أو https://';
+
+  @override
+  String get cameraOff =>
+      'الوصول إلى الكاميرا متوقف. اسمح به من إعدادات الهاتف، أو أرفق من الملفات أو المعرض.';
+
+  @override
+  String get attachFailed => 'تعذّر إرفاق هذا الملف. حاول مرة أخرى.';
+
+  @override
+  String get fileUnreadable => 'تعذّر فتح هذا الملف.';
+
+  @override
+  String get linkFailed => 'تعذّر فتح الرابط.';
+
+  @override
+  String get shareFailed => 'تعذّرت مشاركة الملف.';
+
+  @override
+  String get viewerClose => 'إغلاق';
+
+  @override
+  String get savedTitle => 'تم الحفظ';
+
+  @override
+  String get savedBody => 'تغييراتك محفوظة على هذا الجهاز.';
+
+  @override
+  String get storageFullTitle => 'تعذّر الحفظ';
+
+  @override
+  String get storageFullBody =>
+      'مساحة التخزين على هذا الجهاز ممتلئة. أفرغ بعض المساحة ثم حاول مرة أخرى.';
+
+  @override
+  String get discardTitle => 'تجاهل تغييراتك؟';
+
+  @override
+  String get discardBody => 'ما كتبته هنا لم يُحفظ بعد.';
+
+  @override
+  String get keepEditing => 'متابعة التعديل';
+
+  @override
+  String get discard => 'تجاهل';
+
+  @override
+  String get statusActive => 'ساري';
+
+  @override
+  String get statusExpiring => 'ينتهي قريبًا';
+
+  @override
+  String get statusExpired => 'منتهي';
+
+  @override
+  String get expiryNone => 'بلا انتهاء';
+
+  @override
+  String get expiryToday => 'تنتهي اليوم';
+
+  @override
+  String get goneTitle => 'هذا العنصر لم يعد موجودًا';
+
+  @override
+  String get goneBody => 'ربما حُذف. ارجع إلى القائمة.';
+
+  @override
+  String get backToList => 'العودة إلى القائمة';
+
+  @override
+  String expiresInDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'تنتهي بعد $n يوم',
+      many: 'تنتهي بعد $n يومًا',
+      few: 'تنتهي بعد $n أيام',
+      two: 'تنتهي بعد يومين',
+      one: 'تنتهي بعد يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String expiredDaysAgo(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'انتهت منذ $n يوم',
+      many: 'انتهت منذ $n يومًا',
+      few: 'انتهت منذ $n أيام',
+      two: 'انتهت منذ يومين',
+      one: 'انتهت منذ يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String itemCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n عنصر',
+      many: '$n عنصرًا',
+      few: '$n عناصر',
+      two: 'عنصران',
+      one: 'عنصر واحد',
+      zero: 'لا عناصر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String viewerPage(int n, int total) {
+    return 'صفحة $n من $total';
+  }
+
+  @override
+  String fileSizeKilobytes(String size) {
+    return '$size كيلوبايت';
+  }
+
+  @override
+  String fileSizeMegabytes(String size) {
+    return '$size ميغابايت';
+  }
+
+  @override
+  String get certEditTitle => 'تعديل الشهادة';
+
+  @override
+  String get saveChanges => 'حفظ التغييرات';
+
+  @override
+  String get editAction => 'تعديل هذا العنصر';
+
+  @override
+  String get deleteAction => 'حذف هذا العنصر';
+
+  @override
+  String get swipeDelete => 'حذف';
+
+  @override
+  String get deleteTitle => 'نقل إلى المحذوفات الأخيرة؟';
+
+  @override
+  String get deleteConfirm => 'نقل إلى المحذوفات';
+
+  @override
+  String get deleteBody => 'يمكنك التراجع خلال 5 ثوانٍ بعد الحذف مباشرة.';
+
+  @override
+  String get deletedMessage => 'نُقل إلى المحذوفات الأخيرة';
+
+  @override
+  String get undo => 'تراجع';
 }

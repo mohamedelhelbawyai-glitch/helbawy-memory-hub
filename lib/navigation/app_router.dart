@@ -5,11 +5,21 @@ import 'package:go_router/go_router.dart';
 
 import '../app/pages/loading_page.dart';
 import '../app/pages/storage_error_page.dart';
+import '../core/clock.dart';
+import '../features/certificates/presentation/bloc/certificate_detail_cubit.dart';
+import '../features/certificates/presentation/bloc/certificate_form_bloc.dart';
+import '../features/certificates/presentation/bloc/certificate_viewer_cubit.dart';
+import '../features/certificates/presentation/bloc/certificates_list_cubit.dart';
+import '../features/certificates/presentation/pages/certificate_detail_page.dart';
+import '../features/certificates/presentation/pages/certificate_form_page.dart';
+import '../features/certificates/presentation/pages/certificate_viewer_page.dart';
+import '../features/certificates/presentation/pages/certificates_list_page.dart';
 import '../features/app_lock/presentation/bloc/pin_entry_bloc.dart';
 import '../features/app_lock/presentation/bloc/pin_setup_bloc.dart';
 import '../features/app_lock/presentation/pages/lock_page.dart';
 import '../features/app_lock/presentation/pages/pin_setup_page.dart';
 import '../features/app_lock/presentation/pages/pin_verify_page.dart';
+import '../features/home/presentation/bloc/home_certificates_cubit.dart';
 import '../features/home/presentation/pages/home_page.dart';
 import '../features/settings/presentation/pages/settings_page.dart';
 import '../features/welcome/presentation/bloc/welcome_cubit.dart';
@@ -20,6 +30,14 @@ import 'app_redirect.dart';
 import 'app_routes.dart';
 import 'pages/not_found_page.dart';
 import 'pages/shell_page.dart';
+
+/// Matches no stored certificate, so an address that is not a number shows as
+/// gone.
+const _unknownId = -1;
+
+/// The part of [route] below [parent].
+String _under(String parent, String route) =>
+    route.substring(parent.endsWith('/') ? parent.length : parent.length + 1);
 
 /// Builds the app's router. State holders for single screens come from
 /// [locator].
@@ -34,7 +52,66 @@ GoRouter buildAppRouter({
     child: page,
   );
 
+  final rootNavigator = GlobalKey<NavigatorState>();
+  final clock = locator<Clock>();
+  int idOf(GoRouterState state) =>
+      int.tryParse(state.pathParameters['id'] ?? '') ?? _unknownId;
+
+  // Nested under Home, so Home stays underneath. Screens without tabs use the
+  // root navigator.
+  final certificates = GoRoute(
+    path: _under(AppRoutes.home, AppRoutes.certificates),
+    builder: (context, state) => BlocProvider(
+      create: (_) => locator<CertificatesListCubit>()..load(),
+      child: CertificatesListPage(clock: clock),
+    ),
+    routes: [
+      // Before `:id`, which would otherwise take "new" for an id.
+      GoRoute(
+        path: _under(AppRoutes.certificates, AppRoutes.certificateNew),
+        parentNavigatorKey: rootNavigator,
+        builder: (context, state) => BlocProvider(
+          create: (_) => locator<CertificateFormBloc>(),
+          child: CertificateFormPage(clock: clock),
+        ),
+      ),
+      GoRoute(
+        path: ':id',
+        builder: (context, state) => BlocProvider(
+          key: ValueKey(idOf(state)),
+          create: (_) =>
+              locator<CertificateDetailCubit>(param1: idOf(state))..load(),
+          child: CertificateDetailPage(clock: clock),
+        ),
+        routes: [
+          GoRoute(
+            path: 'edit',
+            parentNavigatorKey: rootNavigator,
+            builder: (context, state) => BlocProvider(
+              key: ValueKey(idOf(state)),
+              create: (_) =>
+                  locator<CertificateFormBloc>(param1: idOf(state))
+                    ..add(const CertificateFormStartedEvent()),
+              child: CertificateFormPage(clock: clock),
+            ),
+          ),
+          GoRoute(
+            path: 'file',
+            parentNavigatorKey: rootNavigator,
+            builder: (context, state) => BlocProvider(
+              key: ValueKey(idOf(state)),
+              create: (_) =>
+                  locator<CertificateViewerCubit>(param1: idOf(state))..load(),
+              child: const CertificateViewerPage(),
+            ),
+          ),
+        ],
+      ),
+    ],
+  );
+
   return GoRouter(
+    navigatorKey: rootNavigator,
     initialLocation: AppRoutes.loading,
     refreshListenable: refresh,
     redirect: (context, state) => appRedirect(
@@ -50,7 +127,11 @@ GoRouter buildAppRouter({
             routes: [
               GoRoute(
                 path: AppRoutes.home,
-                builder: (context, state) => const HomePage(),
+                builder: (context, state) => BlocProvider(
+                  create: (_) => locator<HomeCertificatesCubit>()..load(),
+                  child: const HomePage(),
+                ),
+                routes: [certificates],
               ),
             ],
           ),

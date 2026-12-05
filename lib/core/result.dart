@@ -1,5 +1,13 @@
 /// What went wrong, in terms a caller can act on.
-enum FailureKind { storageUnreadable, saveFailed, resetFailed }
+enum FailureKind {
+  storageUnreadable,
+  saveFailed,
+  storageFull,
+  permissionDenied,
+  notFound,
+  actionFailed,
+  resetFailed,
+}
 
 final class Failure {
   const Failure(this.kind, {this.exception, this.stackTrace});

@@ -8,6 +8,14 @@ abstract final class AppRoutes {
   static const pinVerify = '/pin/verify';
   static const loading = '/loading';
   static const storageError = '/storage-error';
+  static const certificates = '/certificates';
+  static const certificateNew = '$certificates/new';
+
+  static String certificate(int id) => '$certificates/$id';
+
+  static String certificateEdit(int id) => '${certificate(id)}/edit';
+
+  static String certificateFile(int id) => '${certificate(id)}/file';
 
   static const _purpose = 'purpose';
 

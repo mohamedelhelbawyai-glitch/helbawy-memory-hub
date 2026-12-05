@@ -5,15 +5,17 @@ Helbawy Hub, a Flutter app with English and Arabic localization.
 ## What it does
 
 - First launch: choose language and theme, optionally set up an app lock. No account.
-- Home (empty for now) and Settings tabs.
+- Home with the Certificates row, and Settings tabs.
+- Certificates: add with an attached PDF or image, list with expiry status, details, full screen viewer, share and verification link; edit; delete by button or swipe, with a 5 second Undo.
 - App lock: 4-digit PIN, optional biometric unlock, "Lock after" delay, growing waits after wrong PINs. A forgotten PIN can only be solved by resetting the app, which erases its data.
 - With the lock on, the app switcher preview is hidden; on Android this also blocks screenshots.
 
-Data stays on the device and Android backup of the app's preferences is excluded. Feature notes: `lib/features/*/*.md`.
+Data stays on the device: certificates in a SQLite database and their files in app private storage. The phone's backup includes both; app preferences (Android) and unsaved attachments are excluded. Deleted certificates stay stored until a reset, which erases all certificates and files. Feature notes: `lib/features/*/*.md`.
 
 ## Requirements
 
 - Flutter stable with Dart 3.13.2 or newer
+- The first build and test run download a SQLite binary (the `sqlite3` package build hook)
 
 ## Commands
 
@@ -49,9 +51,9 @@ Set each environment's values, such as the API base URL, in `lib/configurations/
 | Path | Contents |
 |---|---|
 | `lib/app/` | App root, dependency setup, lock gate and startup screens |
-| `lib/features/` | Feature screens and their state holders |
-| `lib/shared/` | Preferences and security (domain and data), app-wide blocs, widgets |
-| `lib/core/`, `lib/handlers/` | Result type and clock; wrappers around storage and device APIs |
+| `lib/features/` | Features; `certificates` has its own `domain`, `data` and `presentation` |
+| `lib/shared/` | Preferences, security, local data erasure and the certificate count, app-wide blocs, widgets |
+| `lib/core/`, `lib/handlers/` | Result type and clock; the database and its migrations, the file store, wrappers around storage and device APIs |
 | `lib/navigation/` | `go_router` routes and pages |
 | `lib/network/` | `dio` client and logging interceptor |
 | `lib/utils/` | Design tokens, themes and asset paths |

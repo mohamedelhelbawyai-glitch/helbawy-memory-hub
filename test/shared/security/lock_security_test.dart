@@ -11,12 +11,15 @@ import 'package:my_hub/shared/security/domain/entities/pin_check.dart';
 import 'package:my_hub/shared/security/domain/usecases/should_lock_after_background.dart';
 import 'package:my_hub/shared/security/domain/usecases/unlock_with_biometrics.dart';
 import 'package:my_hub/shared/security/domain/usecases/verify_pin.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/fakes.dart';
 
-const _repository = LockRepositoryImpl(
-  PreferencesHandler(),
-  SecureStorageHandler(),
+final _marker = FakeInstallMarker();
+final _repository = LockRepositoryImpl(
+  const PreferencesHandler(),
+  const SecureStorageHandler(),
+  _marker,
 );
 
 class _NoDeleting extends SecureStorageHandler {
@@ -29,8 +32,21 @@ class _NoDeleting extends SecureStorageHandler {
   Future<void> deleteAll() async => throw Exception('keystore');
 }
 
+class _NoReading extends SecureStorageHandler {
+  const _NoReading();
+
+  @override
+  Future<String?> read(String key) async => throw Exception('keystore');
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() {
+    _marker
+      ..isPresent = false
+      ..isBroken = false;
+  });
 
   Future<T> valueOf<T>(Future<Result<T>> result) async =>
       switch (await result) {
@@ -111,7 +127,11 @@ void main() {
   });
 
   group('a failing store', () {
-    const broken = LockRepositoryImpl(PreferencesHandler(), _NoDeleting());
+    final broken = LockRepositoryImpl(
+      const PreferencesHandler(),
+      const _NoDeleting(),
+      _marker,
+    );
 
     test('leaves the app closed when a reset cannot wipe', () async {
       seedFinishedOwner(pin: '1234');
@@ -164,6 +184,7 @@ void main() {
 
     test('refuses to load as unlocked when the PIN record is gone', () async {
       seedStorage(preferences: {'installed': true, 'lockEnabled': true});
+      _marker.isPresent = true;
 
       expect(await _repository.load(), isA<Failed<LockSettings>>());
     });
@@ -184,6 +205,85 @@ void main() {
 
       expect(settings.isEnabled, isFalse);
       expect(await const FlutterSecureStorage().readAll(), isEmpty);
+    });
+  });
+
+  group('a restored backup', () {
+    const restored = {
+      'installed': true,
+      'lockEnabled': true,
+      'lockAfterMinutes': 5,
+      'welcomeFinished': true,
+    };
+
+    Future<Set<String>> keys() async =>
+        (await SharedPreferences.getInstance()).getKeys();
+
+    test('opens without the lock whose PIN stayed behind', () async {
+      seedStorage(preferences: restored);
+
+      final settings = await valueOf(_repository.load());
+
+      expect(settings.isEnabled, isFalse);
+      expect(settings.lockAfter, const LockSettings().lockAfter);
+      expect(await keys(), {'installed', 'welcomeFinished'});
+      expect(_marker.isPresent, isTrue);
+    });
+
+    test('keeps the lock when the PIN came back too', () async {
+      seedFinishedOwner(pin: '1234');
+
+      expect((await valueOf(_repository.load())).isEnabled, isTrue);
+      expect(_marker.isPresent, isTrue);
+    });
+
+    test('a first or unlocked install just gains the marker', () async {
+      for (final seed in [emptyStorage, seedFinishedOwner]) {
+        seed();
+        _marker.isPresent = false;
+
+        expect((await valueOf(_repository.load())).isEnabled, isFalse);
+        expect(_marker.isPresent, isTrue);
+      }
+    });
+
+    test('the marker is made again on every load', () async {
+      seedFinishedOwner(pin: '1234');
+      _marker.isPresent = true;
+      final before = _marker.creations;
+
+      await valueOf(_repository.load());
+
+      expect(_marker.creations, before + 1);
+    });
+
+    test('with the marker, a missing PIN keeps the settings', () async {
+      seedStorage(preferences: restored);
+      _marker.isPresent = true;
+
+      expect(await _repository.load(), isA<Failed<LockSettings>>());
+      expect(await keys(), contains('lockEnabled'));
+    });
+
+    test('an unreadable marker keeps the app closed', () async {
+      seedStorage(preferences: restored);
+      _marker.isBroken = true;
+
+      expect(await _repository.load(), isA<Failed<LockSettings>>());
+      expect(await keys(), contains('lockEnabled'));
+    });
+
+    test('an unreadable PIN is not mistaken for a missing one', () async {
+      seedStorage(preferences: restored);
+      final unreadable = LockRepositoryImpl(
+        const PreferencesHandler(),
+        const _NoReading(),
+        _marker,
+      );
+
+      expect(await unreadable.load(), isA<Failed<LockSettings>>());
+      expect(await keys(), contains('lockEnabled'));
+      expect(_marker.isPresent, isFalse);
     });
   });
 

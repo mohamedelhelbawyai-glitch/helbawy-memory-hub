@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/certificates/presentation/bloc/certificate_deletion_cubit.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../navigation/app_routes.dart';
 import '../../shared/blocs/app_lock/app_lock_bloc.dart';
@@ -75,6 +76,7 @@ class _AppGateState extends State<AppGate> {
     if (_basePath == AppRoutes.loading || _isOnStorageError) return;
 
     if (state.isLocked && !_isLockOnTop) {
+      _clearMessages();
       widget.router.push(AppRoutes.lock);
     } else if (!state.isLocked && _isLockOnTop && widget.router.canPop()) {
       _closeLockRoute();
@@ -95,10 +97,18 @@ class _AppGateState extends State<AppGate> {
     widget.router.pop();
   }
 
+  /// One message at a time: the newest replaces the current one.
   void _report(String message) {
-    widget.messengerKey.currentState?.showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    widget.messengerKey.currentState
+      ?..clearSnackBars()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  /// At once, so nothing from the screens shows on the lock screen.
+  void _clearMessages() {
+    widget.messengerKey.currentState
+      ?..clearSnackBars()
+      ..removeCurrentSnackBar();
   }
 
   @override
@@ -113,8 +123,14 @@ class _AppGateState extends State<AppGate> {
           },
         ),
         BlocListener<AppLockBloc, AppLockState>(
+          listenWhen: (before, after) => !_isLocked(before) && _isLocked(after),
+          listener: (context, state) => _clearMessages(),
+        ),
+        BlocListener<AppLockBloc, AppLockState>(
           listenWhen: (before, after) => _erased(before, after),
           listener: (context, state) async {
+            // What was deleted is erased, so there is nothing left to undo.
+            context.read<CertificateDeletionCubit>().clear();
             await context.read<SettingsCubit>().reload();
             if (!mounted) return;
             // Drops any PIN screen still open over the welcome.
@@ -161,6 +177,9 @@ class _AppGateState extends State<AppGate> {
     final isExposed = state.isLocked && !_isLockOnTop && !_isOnStorageError;
     return state.isCovered || isExposed;
   }
+
+  bool _isLocked(AppLockState state) =>
+      state is AppLockLoadedState && state.isLocked;
 
   bool _confirmedLockOff(AppLockState before, AppLockState after) =>
       before is AppLockLoadedState &&

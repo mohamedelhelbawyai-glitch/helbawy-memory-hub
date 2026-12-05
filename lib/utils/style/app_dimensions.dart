@@ -55,4 +55,9 @@ abstract final class AppSizes {
   static const double pinKeyHeight = 56;
   static const double pinKeypadWidth = 280;
   static const double stepDotWidth = 24;
+  static const double fileTileWidth = 44;
+  static const double fileTileHeight = 56;
+  static const double filePreviewHeight = 188;
+  static const double swipeActionWidth = 88;
+  static const double undoLineHeight = 3;
 }

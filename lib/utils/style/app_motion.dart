@@ -8,5 +8,8 @@ abstract final class AppMotion {
   /// Theme and layout changes.
   static const Duration base = Duration(milliseconds: 200);
 
+  /// The whole running-out line of an offer to undo.
+  static const Duration undo = Duration(seconds: 5);
+
   static const Curve easeOut = Cubic(0, 0, 0.2, 1);
 }

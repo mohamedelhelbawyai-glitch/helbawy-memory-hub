@@ -8,7 +8,11 @@ Manages the presentation layer for locking and unlocking the app via PIN entry o
 - User sets a new PIN by entering it twice with mismatch validation and saving confirmation.
 - Biometric authentication is automatically prompted when the lock screen becomes visible if enabled.
 - Incorrect PIN attempts trigger an error message and potentially block further input for a duration.
-- "Forgot PIN?" on the lock screen resets the whole app after confirmation.
+- "Forgot PIN?" on the lock screen resets the whole app after confirmation: stored records and files first, then the lock, then preferences, so a failed erase leaves the lock in place.
+- Locking clears any on-screen message.
+
+## Restored backups
+Backups carry preferences but not the PIN or the install marker (`InstallMarker`, a file the native side keeps out of backups). When the lock is read without the marker, with the lock on and no PIN, the settings were restored: the lock settings are removed and the app opens. With the marker present, a missing PIN or any read error keeps the app closed. The marker is made again on every load, so a half made one is completed. An existing install without a marker gains one; if its PIN is already missing it is treated as restored.
 
 ## State holders
 - PinEntryBloc: Manages state for entering the current PIN, including digits, verification status, and wait timers.

@@ -2,13 +2,14 @@
 
 | Field | Value |
 |---|---|
-| Last created work item id | `WI-0002` |
-| Items count | `2` |
+| Last created work item id | `WI-0003` |
+| Items count | `3` |
 | Updated at | `2026-12-05` |
 
 ## Work Items Catalog
 
 | ID | Task name | Workflow | Status | Current step | Created | Updated | File |
 |---|---|---|---|---|---|---|---|
+| `WI-0003` | Certificates | build_new_feature_workflow | Completed | — | 2026-12-05 | 2026-12-05 | `work_items/WI-0003-certificates.md` |
 | `WI-0002` | Welcome, Home and app lock | build_new_feature_workflow | Completed | — | 2026-12-05 | 2026-12-05 | `work_items/WI-0002-welcome-home-app-lock.md` |
 | `WI-0001` | Project discovery (full) | project_discovery_workflow | Completed | — | 2026-12-03 | 2026-12-03 | `work_items/WI-0001-project-discovery.md` |

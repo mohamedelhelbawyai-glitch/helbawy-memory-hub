@@ -1,0 +1,215 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+import '../core/clock.dart';
+import '../features/certificates/presentation/bloc/certificate_deletion_cubit.dart';
+import '../l10n/generated/app_localizations.dart';
+import '../navigation/app_routes.dart';
+import '../shared/blocs/app_lock/app_lock_bloc.dart';
+import 'widgets/certificate_undo_message.dart';
+
+/// Shows the offer to undo a delete wherever the owner is, only while the app is
+/// unlocked, and opens the certificate once it is back.
+class CertificateUndoListener extends StatefulWidget {
+  const CertificateUndoListener({
+    super.key,
+    required this.router,
+    required this.messengerKey,
+    required this.clock,
+    required this.child,
+  });
+
+  final GoRouter router;
+  final GlobalKey<ScaffoldMessengerState> messengerKey;
+  final Clock clock;
+  final Widget child;
+
+  @override
+  State<CertificateUndoListener> createState() =>
+      _CertificateUndoListenerState();
+}
+
+/// One snack bar carrying an offer.
+class _Shown {
+  _Shown(this.offer);
+
+  final CertificateDeletionPendingState offer;
+
+  /// Whether it is on screen, rather than queued behind another message.
+  bool isOnScreen = false;
+  bool isDismissed = false;
+}
+
+class _CertificateUndoListenerState extends State<CertificateUndoListener> {
+  _Shown? _shown;
+  Object? _announced;
+  bool _isSyncScheduled = false;
+
+  CertificateDeletionCubit get _deletion =>
+      context.read<CertificateDeletionCubit>();
+
+  ScaffoldMessengerState? get _messenger => widget.messengerKey.currentState;
+
+  String get _location {
+    final matches = widget.router.routerDelegate.currentConfiguration;
+    return matches.isEmpty ? '' : matches.last.matchedLocation;
+  }
+
+  bool get _isUnlocked {
+    final lock = context.read<AppLockBloc>().state;
+    return lock is AppLockLoadedState &&
+        !lock.isLocked &&
+        _location != AppRoutes.lock;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    widget.router.routerDelegate.addListener(_scheduleSync);
+  }
+
+  @override
+  void dispose() {
+    widget.router.routerDelegate.removeListener(_scheduleSync);
+    super.dispose();
+  }
+
+  /// The lock route comes and goes a frame after the lock changes.
+  void _scheduleSync() {
+    if (_isSyncScheduled) return;
+    _isSyncScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _isSyncScheduled = false;
+      if (mounted) _sync();
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  void _sync() {
+    final offer = _deletion.state;
+    if (offer is! CertificateDeletionPendingState) return _withdraw();
+    if (!_isUnlocked || _shown?.offer.offer == offer.offer) return;
+    if (!widget.clock().isBefore(offer.deadline)) return _deletion.expire();
+    _show(offer);
+  }
+
+  bool _isStillOffered(CertificateDeletionPendingState shown) {
+    final state = _deletion.state;
+    return state is CertificateDeletionPendingState &&
+        state.offer == shown.offer;
+  }
+
+  /// A new offer replaces whatever message is up. One that returns after being
+  /// replaced waits behind the message that took its place.
+  void _show(CertificateDeletionPendingState offer) {
+    final messenger = _messenger;
+    if (messenger == null) return;
+    if (_announced != offer.offer) {
+      _announced = offer.offer;
+      messenger.clearSnackBars();
+    }
+    final shown = _shown = _Shown(offer);
+    final remaining = offer.deadline.difference(widget.clock());
+    final controller = messenger.showSnackBar(
+      SnackBar(
+        duration: remaining,
+        persist: false,
+        padding: EdgeInsets.zero,
+        content: CertificateUndoMessage(
+          hasUndoFailed: offer.undoFailureCount > 0,
+          remaining: () => offer.deadline.difference(widget.clock()),
+          onShown: () => _confirm(shown),
+          onUndo: () {
+            messenger.hideCurrentSnackBar(reason: SnackBarClosedReason.action);
+            _deletion.undo();
+          },
+        ),
+      ),
+    );
+    controller.closed.then((reason) => _onClosed(shown, reason));
+  }
+
+  /// A queued offer may have run out before its turn came.
+  void _confirm(_Shown shown) {
+    shown.isOnScreen = true;
+    if (!mounted || shown.isDismissed || _isStillOffered(shown.offer)) return;
+    shown.isDismissed = true;
+    _messenger?.removeCurrentSnackBar();
+  }
+
+  void _onClosed(_Shown shown, SnackBarClosedReason reason) {
+    shown.isOnScreen = false;
+    if (!mounted || !identical(_shown, shown)) return;
+    final wasReplaced =
+        reason == SnackBarClosedReason.hide ||
+        reason == SnackBarClosedReason.remove;
+    if (wasReplaced) {
+      _shown = null;
+      _scheduleSync();
+    }
+  }
+
+  void _withdraw() {
+    final shown = _shown;
+    _shown = null;
+    _announced = null;
+    if (shown == null || !shown.isOnScreen || shown.isDismissed) return;
+    shown.isDismissed = true;
+    _messenger?.hideCurrentSnackBar();
+  }
+
+  void _onDeletionChanged(
+    BuildContext context,
+    CertificateDeletionState state,
+  ) {
+    if (state case CertificateDeletionRestoredState(:final certificateId)) {
+      if (_isUnlocked && _isBrowsing(_location)) {
+        widget.router.go(AppRoutes.certificate(certificateId));
+      }
+    }
+    _scheduleSync();
+  }
+
+  /// Home, Settings, the list or a detail screen. Elsewhere, such as the form,
+  /// the viewer or a PIN screen, Undo restores and stays.
+  bool _isBrowsing(String location) {
+    if (const [
+      AppRoutes.home,
+      AppRoutes.settings,
+      AppRoutes.certificates,
+    ].contains(location)) {
+      return true;
+    }
+    final id = int.tryParse(location.split('/').last);
+    return id != null && location == AppRoutes.certificate(id);
+  }
+
+  void _reportFailedDelete(BuildContext context, CertificateDeletionState _) {
+    _messenger
+      ?..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).couldNotSave)),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<CertificateDeletionCubit, CertificateDeletionState>(
+          listenWhen: (before, after) =>
+              after.deleteFailureCount > before.deleteFailureCount,
+          listener: _reportFailedDelete,
+        ),
+        BlocListener<CertificateDeletionCubit, CertificateDeletionState>(
+          listener: _onDeletionChanged,
+        ),
+        BlocListener<AppLockBloc, AppLockState>(
+          listener: (context, state) => _scheduleSync(),
+        ),
+      ],
+      child: widget.child,
+    );
+  }
+}

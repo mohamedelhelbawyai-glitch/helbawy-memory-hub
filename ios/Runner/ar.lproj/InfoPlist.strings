@@ -1,1 +1,3 @@
 "NSFaceIDUsageDescription" = "يفتح Face ID تطبيق هلباوي هب دون كتابة رمز PIN.";
+"NSCameraUsageDescription" = "يستخدم هلباوي هب الكاميرا لتصوّر الشهادة وترفقها.";
+"NSPhotoLibraryUsageDescription" = "يقرأ هلباوي هب الصورة التي تختارها من المعرض لإرفاقها بالشهادة.";

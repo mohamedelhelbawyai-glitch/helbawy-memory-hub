@@ -292,4 +292,285 @@ class AppLocalizationsEn extends AppLocalizations {
   String welcomeStep(int step, int total) {
     return 'Step $step of $total';
   }
+
+  @override
+  String get certTitle => 'Certificates';
+
+  @override
+  String get certTagline => 'Proof of what you have learned and earned.';
+
+  @override
+  String get certAdd => 'Add certificate';
+
+  @override
+  String get certNewTitle => 'New certificate';
+
+  @override
+  String get certEmptyTitle => 'No certificates yet';
+
+  @override
+  String get certEmptyBody => 'Add your first one to keep it safe.';
+
+  @override
+  String get fieldTitle => 'Title';
+
+  @override
+  String get fieldIssuer => 'Issuer';
+
+  @override
+  String get fieldIssueDate => 'Issue date';
+
+  @override
+  String get fieldExpiryDate => 'Expiry date';
+
+  @override
+  String get fieldCredentialId => 'Credential ID';
+
+  @override
+  String get fieldLink => 'Verification link';
+
+  @override
+  String get fieldDescription => 'Description';
+
+  @override
+  String get fieldTags => 'Tags';
+
+  @override
+  String get fieldFile => 'Attach file';
+
+  @override
+  String get fieldOptional => 'optional';
+
+  @override
+  String get hintTitle => 'Cloud practitioner';
+
+  @override
+  String get hintIssuer => 'Example Academy';
+
+  @override
+  String get hintDescription => 'What it covers, when to renew';
+
+  @override
+  String get datePick => 'Select a date';
+
+  @override
+  String get dateClear => 'Clear date';
+
+  @override
+  String get tagAdd => 'Add';
+
+  @override
+  String get tagHint => 'Add a tag';
+
+  @override
+  String get tagHelp => 'Up to 8 tags.';
+
+  @override
+  String get tagRemove => 'Remove tag';
+
+  @override
+  String get attachFrom => 'Attach a file from';
+
+  @override
+  String get attachHelp => 'PDF, JPG or PNG, up to 20 MB.';
+
+  @override
+  String get sourceFiles => 'Files';
+
+  @override
+  String get sourceGallery => 'Gallery';
+
+  @override
+  String get sourceCamera => 'Camera';
+
+  @override
+  String get fileReplace => 'Replace';
+
+  @override
+  String get fileRemove => 'Remove file';
+
+  @override
+  String get fileTooLarge =>
+      'This file is larger than 20 MB. Choose a smaller one.';
+
+  @override
+  String get fileBadType => 'Only PDF, JPG and PNG files can be attached.';
+
+  @override
+  String get fileNone => 'No file attached';
+
+  @override
+  String get filePreview => 'File preview';
+
+  @override
+  String get fileShare => 'Share file';
+
+  @override
+  String get linkOpen => 'Open link';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get titleRequired => 'Add a title to save this.';
+
+  @override
+  String get issuerRequired => 'Add an issuer to save this.';
+
+  @override
+  String get issueDateRequired => 'Choose an issue date to save this.';
+
+  @override
+  String get expiryOrder => 'Expiry date must be after issue date';
+
+  @override
+  String get badLink => 'Enter a link that starts with http:// or https://';
+
+  @override
+  String get cameraOff =>
+      'Camera access is off. Allow it in your phone settings, or attach from Files or Gallery.';
+
+  @override
+  String get attachFailed => 'Could not attach this file. Try again.';
+
+  @override
+  String get fileUnreadable => 'This file cannot be opened.';
+
+  @override
+  String get linkFailed => 'Could not open the link.';
+
+  @override
+  String get shareFailed => 'Could not share the file.';
+
+  @override
+  String get viewerClose => 'Close';
+
+  @override
+  String get savedTitle => 'Saved';
+
+  @override
+  String get savedBody => 'Your changes are on this device.';
+
+  @override
+  String get storageFullTitle => 'Could not save';
+
+  @override
+  String get storageFullBody =>
+      'This device is out of storage. Free some space, then try again.';
+
+  @override
+  String get discardTitle => 'Discard your changes?';
+
+  @override
+  String get discardBody => 'What you typed here has not been saved.';
+
+  @override
+  String get keepEditing => 'Keep editing';
+
+  @override
+  String get discard => 'Discard';
+
+  @override
+  String get statusActive => 'Active';
+
+  @override
+  String get statusExpiring => 'Expiring soon';
+
+  @override
+  String get statusExpired => 'Expired';
+
+  @override
+  String get expiryNone => 'No expiry';
+
+  @override
+  String get expiryToday => 'Expires today';
+
+  @override
+  String get goneTitle => 'This item is gone';
+
+  @override
+  String get goneBody => 'It may have been deleted. Go back to the list.';
+
+  @override
+  String get backToList => 'Back to list';
+
+  @override
+  String expiresInDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Expires in $n days',
+      one: 'Expires in 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String expiredDaysAgo(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Expired $n days ago',
+      one: 'Expired 1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String itemCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n items',
+      one: '1 item',
+      zero: 'No items yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String viewerPage(int n, int total) {
+    return 'Page $n of $total';
+  }
+
+  @override
+  String fileSizeKilobytes(String size) {
+    return '$size KB';
+  }
+
+  @override
+  String fileSizeMegabytes(String size) {
+    return '$size MB';
+  }
+
+  @override
+  String get certEditTitle => 'Edit certificate';
+
+  @override
+  String get saveChanges => 'Save changes';
+
+  @override
+  String get editAction => 'Edit this item';
+
+  @override
+  String get deleteAction => 'Delete this item';
+
+  @override
+  String get swipeDelete => 'Delete';
+
+  @override
+  String get deleteTitle => 'Move to Recently Deleted?';
+
+  @override
+  String get deleteConfirm => 'Move to Recently Deleted';
+
+  @override
+  String get deleteBody =>
+      'You can undo this for 5 seconds right after deleting.';
+
+  @override
+  String get deletedMessage => 'Moved to Recently Deleted';
+
+  @override
+  String get undo => 'Undo';
 }

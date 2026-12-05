@@ -5,6 +5,7 @@ import 'package:my_hub/shared/security/data/models/pin_record_model.dart';
 import 'package:my_hub/shared/security/data/repositories/lock_repository_impl.dart';
 import 'package:my_hub/shared/security/domain/entities/pin_record.dart';
 import 'package:my_hub/shared/security/domain/repositories/biometric_gateway.dart';
+import 'package:my_hub/shared/security/domain/repositories/install_marker.dart';
 import 'package:my_hub/shared/security/domain/repositories/pin_hasher.dart';
 import 'package:my_hub/shared/security/domain/repositories/preview_privacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -29,6 +30,28 @@ class FakePrivacy implements PreviewPrivacy {
 
   @override
   Future<void> setHidden(bool value) async => isHidden = value;
+}
+
+/// The file that backups never carry, kept in memory.
+class FakeInstallMarker implements InstallMarker {
+  FakeInstallMarker({this.isPresent = false});
+
+  bool isPresent;
+  bool isBroken = false;
+  int creations = 0;
+
+  @override
+  Future<bool> exists() async {
+    if (isBroken) throw Exception('marker');
+    return isPresent;
+  }
+
+  @override
+  Future<void> create() async {
+    if (isBroken) throw Exception('marker');
+    creations++;
+    isPresent = true;
+  }
 }
 
 /// Keeps the PIN readable so tests stay fast.

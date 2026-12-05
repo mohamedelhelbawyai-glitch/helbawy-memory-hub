@@ -5,6 +5,7 @@ import '../../domain/entities/attempt_state.dart';
 import '../../domain/entities/lock_after.dart';
 import '../../domain/entities/lock_settings.dart';
 import '../../domain/entities/pin_record.dart';
+import '../../domain/repositories/install_marker.dart';
 import '../../domain/repositories/lock_repository.dart';
 import '../models/attempt_state_model.dart';
 import '../models/pin_record_model.dart';
@@ -22,14 +23,16 @@ abstract final class SecureKeys {
 }
 
 final class LockRepositoryImpl implements LockRepository {
-  const LockRepositoryImpl(this._preferences, this._secure);
+  const LockRepositoryImpl(this._preferences, this._secure, this._marker);
 
   final PreferencesHandler _preferences;
   final SecureStorageHandler _secure;
+  final InstallMarker _marker;
 
   @override
   Future<Result<LockSettings>> load() => _read(() async {
     await _wipeLeftoversOnFirstRun();
+    await _acceptRestoredSettings();
     final lockAfter = LockAfter.fromMinutes(
       await _preferences.readInt(LockPreferenceKeys.lockAfterMinutes),
     );
@@ -105,6 +108,24 @@ final class LockRepositoryImpl implements LockRepository {
     }
     await _secure.deleteAll();
     await _preferences.writeBool(LockPreferenceKeys.installed, value: true);
+  }
+
+  /// A backup carries the settings but neither the PIN nor the marker. Without
+  /// the marker, a lock with no PIN was restored and cannot be honoured. With
+  /// it, a missing PIN stays an error.
+  ///
+  /// The marker is made on every load, so a half made one gets completed.
+  Future<void> _acceptRestoredSettings() async {
+    if (!await _marker.exists()) await _dropLockWithoutPin();
+    await _marker.create();
+  }
+
+  Future<void> _dropLockWithoutPin() async {
+    if (await _isLockEnabled() &&
+        await _secure.read(SecureKeys.pinRecord) == null) {
+      await _preferences.remove(LockPreferenceKeys.lockAfterMinutes);
+      await _preferences.remove(LockPreferenceKeys.lockEnabled);
+    }
   }
 
   Future<bool> _isLockEnabled() async =>

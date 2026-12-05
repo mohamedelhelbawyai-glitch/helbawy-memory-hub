@@ -33,8 +33,12 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Helbawy Hub uses the camera so you can photograph a certificate and attach it.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Face ID unlocks Helbawy Hub without typing your PIN.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Helbawy Hub reads the photo you choose from your gallery to attach it to a certificate.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
