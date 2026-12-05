@@ -1,0 +1,15 @@
+{
+  "version": "1.0.1",
+  "updatedAt": "2026-12-05",
+  "features": [
+    {
+      "id": "FEAT-001",
+      "name": "Welcome, Home and App Lock",
+      "shortDescription": "First-launch welcome, theme and language, PIN and biometric lock, empty Home and Settings",
+      "dependencies": [],
+      "notes": "User approved 2026-12-05 (WI-0002). final-auditor round 2 skipped; no audit PASS. Pending device QA and open low review finding #8: specs/001-welcome-home-lock/verification.md.",
+      "status": "done",
+      "contextFilePath": "specs/001-welcome-home-lock/feature_context.md"
+    }
+  ]
+}

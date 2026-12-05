@@ -1,0 +1,378 @@
+{
+  "@@locale": "en",
+  "appTitle": "Helbawy Hub",
+  "@appTitle": {
+    "description": "The application title shown in the browser tab and window"
+  },
+  "pageNotFound": "Page not found",
+  "@pageNotFound": {
+    "description": "Message shown when the requested URL does not match any route"
+  },
+  "goHome": "Go home",
+  "@goHome": {
+    "description": "Button label that navigates back to the home page"
+  },
+  "viewAll": "View All",
+  "@viewAll": {
+    "description": "Link next to a section title that opens the full list"
+  },
+  "tagline": "Everything you want to keep, review and grow.",
+  "@tagline": {
+    "description": "Design string \"tagline\" of the welcome, lock, home and settings screens"
+  },
+  "back": "Back",
+  "@back": {
+    "description": "Design string \"back\" of the welcome, lock, home and settings screens"
+  },
+  "next": "Next",
+  "@next": {
+    "description": "Design string \"next\" of the welcome, lock, home and settings screens"
+  },
+  "lockNow": "Lock now",
+  "@lockNow": {
+    "description": "Design string \"lockNow\" of the welcome, lock, home and settings screens"
+  },
+  "tabHome": "Home",
+  "@tabHome": {
+    "description": "Design string \"tabHome\" of the welcome, lock, home and settings screens"
+  },
+  "tabSettings": "Settings",
+  "@tabSettings": {
+    "description": "Design string \"tabSettings\" of the welcome, lock, home and settings screens"
+  },
+  "loading": "Loading your memories",
+  "@loading": {
+    "description": "Design string \"loading\" of the welcome, lock, home and settings screens"
+  },
+  "homeEmptyTitle": "Nothing here yet",
+  "@homeEmptyTitle": {
+    "description": "Design string \"homeEmptyTitle\" of the welcome, lock, home and settings screens"
+  },
+  "homeEmptyBody": "Your memory hub is empty. Start with one certificate, note, skill, goal or topic.",
+  "@homeEmptyBody": {
+    "description": "Design string \"homeEmptyBody\" of the welcome, lock, home and settings screens"
+  },
+  "errTitle": "Could not open your memories",
+  "@errTitle": {
+    "description": "Design string \"errTitle\" of the welcome, lock, home and settings screens"
+  },
+  "errBody": "Something went wrong while reading this device. Try again, or reset the app if it keeps happening.",
+  "@errBody": {
+    "description": "Design string \"errBody\" of the welcome, lock, home and settings screens"
+  },
+  "retry": "Try again",
+  "@retry": {
+    "description": "Design string \"retry\" of the welcome, lock, home and settings screens"
+  },
+  "resetApp": "Reset app",
+  "@resetApp": {
+    "description": "Design string \"resetApp\" of the welcome, lock, home and settings screens"
+  },
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "Design string \"cancel\" of the welcome, lock, home and settings screens"
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Design string \"settingsTitle\" of the welcome, lock, home and settings screens"
+  },
+  "settingsDesc": "Make the app yours. Everything stays on this device.",
+  "@settingsDesc": {
+    "description": "Design string \"settingsDesc\" of the welcome, lock, home and settings screens"
+  },
+  "secAppearance": "// appearance",
+  "@secAppearance": {
+    "description": "Design string \"secAppearance\" of the welcome, lock, home and settings screens"
+  },
+  "theme": "Theme",
+  "@theme": {
+    "description": "Design string \"theme\" of the welcome, lock, home and settings screens"
+  },
+  "themeLight": "Light",
+  "@themeLight": {
+    "description": "Design string \"themeLight\" of the welcome, lock, home and settings screens"
+  },
+  "themeDark": "Dark",
+  "@themeDark": {
+    "description": "Design string \"themeDark\" of the welcome, lock, home and settings screens"
+  },
+  "themeSystem": "System",
+  "@themeSystem": {
+    "description": "Design string \"themeSystem\" of the welcome, lock, home and settings screens"
+  },
+  "language": "Language",
+  "@language": {
+    "description": "Design string \"language\" of the welcome, lock, home and settings screens"
+  },
+  "langSystem": "System",
+  "@langSystem": {
+    "description": "Design string \"langSystem\" of the welcome, lock, home and settings screens"
+  },
+  "phoneDark": "dark",
+  "@phoneDark": {
+    "description": "Design string \"phoneDark\" of the welcome, lock, home and settings screens"
+  },
+  "phoneLight": "light",
+  "@phoneLight": {
+    "description": "Design string \"phoneLight\" of the welcome, lock, home and settings screens"
+  },
+  "phoneEn": "English",
+  "@phoneEn": {
+    "description": "Design string \"phoneEn\" of the welcome, lock, home and settings screens"
+  },
+  "phoneAr": "Arabic",
+  "@phoneAr": {
+    "description": "Design string \"phoneAr\" of the welcome, lock, home and settings screens"
+  },
+  "secPrivacy": "// privacy",
+  "@secPrivacy": {
+    "description": "Design string \"secPrivacy\" of the welcome, lock, home and settings screens"
+  },
+  "appLock": "App lock",
+  "@appLock": {
+    "description": "Design string \"appLock\" of the welcome, lock, home and settings screens"
+  },
+  "appLockHelp": "Ask for a PIN when the app opens.",
+  "@appLockHelp": {
+    "description": "Design string \"appLockHelp\" of the welcome, lock, home and settings screens"
+  },
+  "biometric": "Biometric unlock",
+  "@biometric": {
+    "description": "Design string \"biometric\" of the welcome, lock, home and settings screens"
+  },
+  "bioHelp": "Use your fingerprint or face. The PIN stays as a fallback.",
+  "@bioHelp": {
+    "description": "Design string \"bioHelp\" of the welcome, lock, home and settings screens"
+  },
+  "bioUnavailable": "Not available on this device. Add a fingerprint in your phone settings first.",
+  "@bioUnavailable": {
+    "description": "Design string \"bioUnavailable\" of the welcome, lock, home and settings screens"
+  },
+  "bioNeedsPin": "Turn on app lock first.",
+  "@bioNeedsPin": {
+    "description": "Design string \"bioNeedsPin\" of the welcome, lock, home and settings screens"
+  },
+  "changePin": "Change PIN",
+  "@changePin": {
+    "description": "Design string \"changePin\" of the welcome, lock, home and settings screens"
+  },
+  "lockAfter": "Lock after",
+  "@lockAfter": {
+    "description": "Design string \"lockAfter\" of the welcome, lock, home and settings screens"
+  },
+  "lockAfterNow": "Immediately",
+  "@lockAfterNow": {
+    "description": "Design string \"lockAfterNow\" of the welcome, lock, home and settings screens"
+  },
+  "lockAfter1": "1 minute",
+  "@lockAfter1": {
+    "description": "Design string \"lockAfter1\" of the welcome, lock, home and settings screens"
+  },
+  "lockAfter5": "5 minutes",
+  "@lockAfter5": {
+    "description": "Design string \"lockAfter5\" of the welcome, lock, home and settings screens"
+  },
+  "lockAfter15": "15 minutes",
+  "@lockAfter15": {
+    "description": "Design string \"lockAfter15\" of the welcome, lock, home and settings screens"
+  },
+  "lockAfterHelp": "How long the app can stay in the background before it asks again.",
+  "@lockAfterHelp": {
+    "description": "Design string \"lockAfterHelp\" of the welcome, lock, home and settings screens"
+  },
+  "lockAfterNeedsPin": "Turn on app lock to choose this.",
+  "@lockAfterNeedsPin": {
+    "description": "Design string \"lockAfterNeedsPin\" of the welcome, lock, home and settings screens"
+  },
+  "pinEnter": "Enter your PIN",
+  "@pinEnter": {
+    "description": "Design string \"pinEnter\" of the welcome, lock, home and settings screens"
+  },
+  "pinNew": "Choose a new PIN",
+  "@pinNew": {
+    "description": "Design string \"pinNew\" of the welcome, lock, home and settings screens"
+  },
+  "pinConfirm": "Confirm your PIN",
+  "@pinConfirm": {
+    "description": "Design string \"pinConfirm\" of the welcome, lock, home and settings screens"
+  },
+  "pinCurrent": "Enter your current PIN",
+  "@pinCurrent": {
+    "description": "Design string \"pinCurrent\" of the welcome, lock, home and settings screens"
+  },
+  "pinCurrentOff": "Enter your PIN to turn app lock off.",
+  "@pinCurrentOff": {
+    "description": "Design string \"pinCurrentOff\" of the welcome, lock, home and settings screens"
+  },
+  "pinCurrentChange": "Enter your PIN to change it.",
+  "@pinCurrentChange": {
+    "description": "Design string \"pinCurrentChange\" of the welcome, lock, home and settings screens"
+  },
+  "lockDesc": "Your memories are locked.",
+  "@lockDesc": {
+    "description": "Design string \"lockDesc\" of the welcome, lock, home and settings screens"
+  },
+  "pinSetupDesc": "Four digits you will remember.",
+  "@pinSetupDesc": {
+    "description": "Design string \"pinSetupDesc\" of the welcome, lock, home and settings screens"
+  },
+  "pinMismatch": "The PINs did not match. Start again.",
+  "@pinMismatch": {
+    "description": "Design string \"pinMismatch\" of the welcome, lock, home and settings screens"
+  },
+  "bioFailed": "Fingerprint not recognised. Enter your PIN instead.",
+  "@bioFailed": {
+    "description": "Design string \"bioFailed\" of the welcome, lock, home and settings screens"
+  },
+  "forgotPin": "Forgot PIN?",
+  "@forgotPin": {
+    "description": "Design string \"forgotPin\" of the welcome, lock, home and settings screens"
+  },
+  "forgotTitle": "Forgot your PIN?",
+  "@forgotTitle": {
+    "description": "Design string \"forgotTitle\" of the welcome, lock, home and settings screens"
+  },
+  "forgotConfirm": "Reset the app",
+  "@forgotConfirm": {
+    "description": "Design string \"forgotConfirm\" of the welcome, lock, home and settings screens"
+  },
+  "useBio": "Use fingerprint",
+  "@useBio": {
+    "description": "Design string \"useBio\" of the welcome, lock, home and settings screens"
+  },
+  "delDigit": "Delete last digit",
+  "@delDigit": {
+    "description": "Design string \"delDigit\" of the welcome, lock, home and settings screens"
+  },
+  "resetTitle": "Reset the app?",
+  "@resetTitle": {
+    "description": "Design string \"resetTitle\" of the welcome, lock, home and settings screens"
+  },
+  "resetBody": "This deletes every certificate, note, skill, goal and topic on this device. It cannot be undone.",
+  "@resetBody": {
+    "description": "Design string \"resetBody\" of the welcome, lock, home and settings screens"
+  },
+  "resetConfirm": "Delete everything",
+  "@resetConfirm": {
+    "description": "Design string \"resetConfirm\" of the welcome, lock, home and settings screens"
+  },
+  "wLangTitle": "Choose your language",
+  "@wLangTitle": {
+    "description": "Design string \"wLangTitle\" of the welcome, lock, home and settings screens"
+  },
+  "wLangBody": "You can change it later in Settings.",
+  "@wLangBody": {
+    "description": "Design string \"wLangBody\" of the welcome, lock, home and settings screens"
+  },
+  "wThemeTitle": "Choose your theme",
+  "@wThemeTitle": {
+    "description": "Design string \"wThemeTitle\" of the welcome, lock, home and settings screens"
+  },
+  "wThemeBody": "Light, dark, or follow your phone.",
+  "@wThemeBody": {
+    "description": "Design string \"wThemeBody\" of the welcome, lock, home and settings screens"
+  },
+  "wLockTitle": "Keep it private",
+  "@wLockTitle": {
+    "description": "Design string \"wLockTitle\" of the welcome, lock, home and settings screens"
+  },
+  "wLockBody": "Turn on a PIN, and a fingerprint if you like. You can skip this and do it later.",
+  "@wLockBody": {
+    "description": "Design string \"wLockBody\" of the welcome, lock, home and settings screens"
+  },
+  "wNoAccount": "No account. No sign-in. Everything stays on this device.",
+  "@wNoAccount": {
+    "description": "Design string \"wNoAccount\" of the welcome, lock, home and settings screens"
+  },
+  "wStart": "Get started",
+  "@wStart": {
+    "description": "Design string \"wStart\" of the welcome, lock, home and settings screens"
+  },
+  "wPinSet": "PIN is set",
+  "@wPinSet": {
+    "description": "Design string \"wPinSet\" of the welcome, lock, home and settings screens"
+  },
+  "toastPinB": "The app will ask for it when it opens.",
+  "@toastPinB": {
+    "description": "Design string \"toastPinB\" of the welcome, lock, home and settings screens"
+  },
+  "toastLockOffB": "The app opens without a PIN now.",
+  "@toastLockOffB": {
+    "description": "Design string \"toastLockOffB\" of the welcome, lock, home and settings screens"
+  },
+  "toastResetB": "Every item was removed from this device.",
+  "@toastResetB": {
+    "description": "Design string \"toastResetB\" of the welcome, lock, home and settings screens"
+  },
+  "toastLockAfterB": "Auto-lock updated.",
+  "@toastLockAfterB": {
+    "description": "Design string \"toastLockAfterB\" of the welcome, lock, home and settings screens"
+  },
+  "homeTitle": "Your memory",
+  "@homeTitle": {
+    "description": "Design string \"homeTitle\" of the welcome, lock, home and settings screens"
+  },
+  "pinWrong": "That PIN is not right. Try again.",
+  "@pinWrong": {
+    "description": "Design string \"pinWrong\" of the welcome, lock, home and settings screens"
+  },
+  "forgotBody": "There is no account and no recovery. The only way back in is to reset the app. This erases everything on this device.",
+  "@forgotBody": {
+    "description": "Design string \"forgotBody\" of the welcome, lock, home and settings screens"
+  },
+  "couldNotSave": "Could not save. Try again.",
+  "@couldNotSave": {
+    "description": "Design string \"couldNotSave\" of the welcome, lock, home and settings screens"
+  },
+  "triesLeft": "{count, plural, =1{1 try left.} other{{count} tries left.}}",
+  "@triesLeft": {
+    "description": "Design string \"triesLeft\" of the welcome, lock, home and settings screens",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lockedOut": "Too many attempts. Try again in {time}",
+  "@lockedOut": {
+    "description": "Design string \"lockedOut\" of the welcome, lock, home and settings screens",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "followingPhone": "Following your phone: {value}",
+  "@followingPhone": {
+    "description": "Design string \"followingPhone\" of the welcome, lock, home and settings screens",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "pinProgress": "{count} / {total} digits entered",
+  "@pinProgress": {
+    "description": "Design string \"pinProgress\" of the welcome, lock, home and settings screens",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "welcomeStep": "Step {step} of {total}",
+  "@welcomeStep": {
+    "description": "Design string \"welcomeStep\" of the welcome, lock, home and settings screens",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
+}

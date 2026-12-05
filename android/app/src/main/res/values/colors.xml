@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mirrors the design system background; the dark value is in values-night. -->
+    <color name="app_background">#FFFFFF</color>
+    <color name="launcher_background">#000000</color>
+</resources>
