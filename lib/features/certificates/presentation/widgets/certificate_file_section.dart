@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../shared/widgets/app_icon.dart';
+import '../../../../shared/widgets/inline_problem.dart';
 import '../../../../utils/assets/app_assets_icons.dart';
 import '../../../../utils/style/app_dimensions.dart';
 import '../../../../utils/style/theme_context.dart';
@@ -10,7 +11,6 @@ import '../../domain/entities/share_origin.dart';
 import 'certificate_file_name.dart';
 import 'certificate_file_preview.dart';
 import 'certificate_pdf_views.dart';
-import 'certificate_problem.dart';
 import 'labelled_section.dart';
 
 /// The attached file on the detail screen, whatever its condition.
@@ -42,7 +42,7 @@ class CertificateFileSection extends StatelessWidget {
         children: switch (detail.fileCondition) {
           NoFile() => [_NoFileLine(l10n.fileNone)],
           UnavailableFile() => [
-            CertificateProblem(l10n.fileUnreadable),
+            InlineProblem(l10n.fileUnreadable),
             if (file != null) CertificateFileName(file),
           ],
           ReadyFile(:final path) => [

@@ -583,4 +583,139 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get undo => 'تراجع';
+
+  @override
+  String get notesTitle => 'الملاحظات';
+
+  @override
+  String get notesTagline => 'أفكار تستحق الحفظ والعودة إليها.';
+
+  @override
+  String get notesAdd => 'إضافة ملاحظة';
+
+  @override
+  String get notesNewTitle => 'ملاحظة جديدة';
+
+  @override
+  String get notesEditTitle => 'تعديل الملاحظة';
+
+  @override
+  String get notesEmptyTitle => 'لا توجد ملاحظات بعد';
+
+  @override
+  String get notesEmptyBody => 'اكتب أول ملاحظة.';
+
+  @override
+  String get notesHintTitle => 'مثال: أفكار لعطلة نهاية الأسبوع';
+
+  @override
+  String get fieldBody => 'النص';
+
+  @override
+  String get notesHintBody => 'اكتب ملاحظتك';
+
+  @override
+  String get notesModeWrite => 'كتابة';
+
+  @override
+  String get notesModePreview => 'معاينة';
+
+  @override
+  String get fieldType => 'النوع';
+
+  @override
+  String get noteTypeIdea => 'فكرة';
+
+  @override
+  String get noteTypeWork => 'عمل';
+
+  @override
+  String get noteTypePersonal => 'شخصي';
+
+  @override
+  String get noteContentRequired =>
+      'أضف عنوانًا أو اكتب شيئًا لتتمكن من الحفظ.';
+
+  @override
+  String noteDates(String created, String updated) {
+    return 'أُنشئت $created · حُدّثت $updated';
+  }
+
+  @override
+  String get noteFormatHeading => 'عنوان';
+
+  @override
+  String get noteFormatBold => 'عريض';
+
+  @override
+  String get noteFormatItalic => 'مائل';
+
+  @override
+  String get noteFormatBulletList => 'قائمة نقطية';
+
+  @override
+  String get noteFormatNumberedList => 'قائمة مرقمة';
+
+  @override
+  String get noteFormatLink => 'رابط';
+
+  @override
+  String get noteLinkDialogTitle => 'إضافة رابط';
+
+  @override
+  String get noteLinkUrlLabel => 'عنوان الرابط';
+
+  @override
+  String get noteLinkTextLabel => 'نص الرابط';
+
+  @override
+  String get noteLinkInsert => 'إدراج';
+
+  @override
+  String get noteDraftTitle => 'مسودة غير محفوظة';
+
+  @override
+  String get noteDraftContinue => 'متابعة';
+
+  @override
+  String get noteFavoriteAdd => 'إضافة إلى المفضلة';
+
+  @override
+  String get noteFavoriteRemove => 'إزالة من المفضلة';
+
+  @override
+  String notesSelectedCount(int count) {
+    return 'تم تحديد $count';
+  }
+
+  @override
+  String get notesExitSelection => 'إلغاء التحديد';
+
+  @override
+  String notesDeleteManyTitle(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'نقل $n ملاحظة إلى المحذوفات الأخيرة؟',
+      many: 'نقل $n ملاحظة إلى المحذوفات الأخيرة؟',
+      few: 'نقل $n ملاحظات إلى المحذوفات الأخيرة؟',
+      two: 'نقل ملاحظتين إلى المحذوفات الأخيرة؟',
+      one: 'نقل إلى المحذوفات الأخيرة؟',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notesDeletedManyMessage(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'نُقلت $n ملاحظة إلى المحذوفات الأخيرة',
+      many: 'نُقلت $n ملاحظة إلى المحذوفات الأخيرة',
+      few: 'نُقلت $n ملاحظات إلى المحذوفات الأخيرة',
+      two: 'نُقلت ملاحظتان إلى المحذوفات الأخيرة',
+      one: 'نُقل إلى المحذوفات الأخيرة',
+    );
+    return '$_temp0';
+  }
 }

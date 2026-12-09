@@ -2,15 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../../shared/widgets/app_text_input.dart';
+import '../../../../shared/widgets/tag_editor.dart';
 import '../../../../utils/style/app_dimensions.dart';
+import '../../domain/entities/certificate_draft.dart';
 import '../../domain/usecases/validate_certificate.dart';
 import '../bloc/certificate_form_bloc.dart';
 import 'attach_source_sheet.dart';
 import 'certificate_attachment_panel.dart';
 import 'certificate_date_input.dart';
 import 'certificate_form_messages.dart';
-import 'certificate_tag_editor.dart';
-import 'certificate_text_input.dart';
 
 /// Every field of the form, in order.
 class CertificateFormFields extends StatelessWidget {
@@ -47,19 +48,19 @@ class CertificateFormFields extends StatelessWidget {
       children: [
         KeyedSubtree(
           key: fieldKeys[CertificateError.titleMissing],
-          child: CertificateTextInput(
+          child: AppTextInput(
             key: const ValueKey(CertificateTextField.title),
             initialValue: draft.title,
             label: l10n.fieldTitle,
             hint: l10n.hintTitle,
-            isTitle: true,
+            maxLength: CertificateDraft.maxTitleLength,
             error: error(CertificateError.titleMissing),
             onChanged: changed(CertificateTextField.title),
           ),
         ),
         KeyedSubtree(
           key: fieldKeys[CertificateError.issuerMissing],
-          child: CertificateTextInput(
+          child: AppTextInput(
             key: const ValueKey(CertificateTextField.issuer),
             initialValue: draft.issuer,
             label: l10n.fieldIssuer,
@@ -91,7 +92,7 @@ class CertificateFormFields extends StatelessWidget {
                 bloc.add(CertificateFormExpiryDateChangedEvent(date)),
           ),
         ),
-        CertificateTextInput(
+        AppTextInput(
           key: const ValueKey(CertificateTextField.credentialId),
           initialValue: draft.credentialId,
           label: l10n.fieldCredentialId,
@@ -102,7 +103,7 @@ class CertificateFormFields extends StatelessWidget {
         ),
         KeyedSubtree(
           key: fieldKeys[CertificateError.linkInvalid],
-          child: CertificateTextInput(
+          child: AppTextInput(
             key: const ValueKey(CertificateTextField.verificationLink),
             initialValue: draft.verificationLink,
             label: l10n.fieldLink,
@@ -114,7 +115,7 @@ class CertificateFormFields extends StatelessWidget {
             onChanged: changed(CertificateTextField.verificationLink),
           ),
         ),
-        CertificateTextInput(
+        AppTextInput(
           key: const ValueKey(CertificateTextField.description),
           initialValue: draft.description,
           label: l10n.fieldDescription,
@@ -123,7 +124,7 @@ class CertificateFormFields extends StatelessWidget {
           isMultiline: true,
           onChanged: changed(CertificateTextField.description),
         ),
-        CertificateTagEditor(
+        TagEditor(
           tags: draft.tags,
           onAdded: (tag) => bloc.add(CertificateFormTagAddedEvent(tag)),
           onRemoved: (tag) => bloc.add(CertificateFormTagRemovedEvent(tag)),

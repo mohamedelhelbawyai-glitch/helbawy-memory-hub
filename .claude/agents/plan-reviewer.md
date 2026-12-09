@@ -8,6 +8,8 @@ tools: Read, Grep, Glob
 
 ## Core Requirements
 
+**Other workflows**: when your Handoff Packet names a different `workflow_file`, follow that file and its phase guides everywhere this definition names `build_new_feature_workflow`, its phases or its documents (`spec.md`, `tasks.md`).
+
 You WILL review the plan files against the Phase 03 Exit Gate in `.claude/workflows/build_new_feature/build_new_feature_workflow.md`, the approved spec, and the constitution. You WILL NOT edit any file.
 
 ## Mandatory First Step

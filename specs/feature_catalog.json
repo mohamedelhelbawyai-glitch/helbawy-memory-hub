@@ -1,6 +1,6 @@
 {
-  "version": "1.0.3",
-  "updatedAt": "2026-12-05",
+  "version": "1.0.4",
+  "updatedAt": "2026-12-09",
   "features": [
     {
       "id": "FEAT-001",
@@ -21,6 +21,18 @@
       "notes": "User approved verification 2026-12-05 (WI-0003); no qa-verifier or final-auditor, evidence not independently audited. Pending device QA (nothing run on iOS) and open issues: specs/002-certificates/verification.md. Local SQLite database and private files, no API. Feature self-contained in lib/features/certificates; Home uses only lib/shared/certificate_count. Approved deviation: Undo on form, PIN or viewer restores and stays (CE-05.3). A damaged database is kept, with no in-app repair.",
       "status": "done",
       "contextFilePath": "specs/002-certificates/feature_context.md"
+    },
+    {
+      "id": "FEAT-003",
+      "name": "Notes",
+      "shortDescription": "Write, format, preview, browse, favorite, edit and delete local notes with auto-saved drafts, multi-select 5-second Undo, and a Home row",
+      "dependencies": [
+        "FEAT-001",
+        "FEAT-002"
+      ],
+      "status": "done",
+      "contextFilePath": "specs/003-notes/feature_context.md",
+      "notes": "WI-0004 completed 2026-12-09 (automated checks pass; device QA not run). Local SQLite migration 2 (notes, note_tags, note_drafts) in my_hub.db, zero new packages, no API. Self-contained in lib/features/notes; Home uses lib/shared/note_count."
     }
   ]
 }

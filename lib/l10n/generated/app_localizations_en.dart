@@ -573,4 +573,133 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get undo => 'Undo';
+
+  @override
+  String get notesTitle => 'Notes';
+
+  @override
+  String get notesTagline => 'Thoughts worth keeping and coming back to.';
+
+  @override
+  String get notesAdd => 'Add note';
+
+  @override
+  String get notesNewTitle => 'New note';
+
+  @override
+  String get notesEditTitle => 'Edit note';
+
+  @override
+  String get notesEmptyTitle => 'No notes yet';
+
+  @override
+  String get notesEmptyBody => 'Write your first note.';
+
+  @override
+  String get notesHintTitle => 'Ideas for the weekend';
+
+  @override
+  String get fieldBody => 'Body';
+
+  @override
+  String get notesHintBody => 'Write your note';
+
+  @override
+  String get notesModeWrite => 'Write';
+
+  @override
+  String get notesModePreview => 'Preview';
+
+  @override
+  String get fieldType => 'Type';
+
+  @override
+  String get noteTypeIdea => 'Idea';
+
+  @override
+  String get noteTypeWork => 'Work';
+
+  @override
+  String get noteTypePersonal => 'Personal';
+
+  @override
+  String get noteContentRequired =>
+      'Add a title or write something to save this.';
+
+  @override
+  String noteDates(String created, String updated) {
+    return 'Created $created · Updated $updated';
+  }
+
+  @override
+  String get noteFormatHeading => 'Heading';
+
+  @override
+  String get noteFormatBold => 'Bold';
+
+  @override
+  String get noteFormatItalic => 'Italic';
+
+  @override
+  String get noteFormatBulletList => 'Bulleted list';
+
+  @override
+  String get noteFormatNumberedList => 'Numbered list';
+
+  @override
+  String get noteFormatLink => 'Link';
+
+  @override
+  String get noteLinkDialogTitle => 'Add link';
+
+  @override
+  String get noteLinkUrlLabel => 'Link URL';
+
+  @override
+  String get noteLinkTextLabel => 'Link text';
+
+  @override
+  String get noteLinkInsert => 'Insert';
+
+  @override
+  String get noteDraftTitle => 'Unsaved draft';
+
+  @override
+  String get noteDraftContinue => 'Continue';
+
+  @override
+  String get noteFavoriteAdd => 'Add to favorites';
+
+  @override
+  String get noteFavoriteRemove => 'Remove from favorites';
+
+  @override
+  String notesSelectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get notesExitSelection => 'Clear selection';
+
+  @override
+  String notesDeleteManyTitle(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Move $n notes to Recently Deleted?',
+      one: 'Move to Recently Deleted?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notesDeletedManyMessage(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Moved $n notes to Recently Deleted',
+      one: 'Moved to Recently Deleted',
+    );
+    return '$_temp0';
+  }
 }

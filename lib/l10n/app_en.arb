@@ -735,5 +735,172 @@
   "undo": "Undo",
   "@undo": {
     "description": "Certificate edit, delete and Undo"
+  },
+  "notesTitle": "Notes",
+  "@notesTitle": {
+    "description": "Notes: \"Notes\""
+  },
+  "notesTagline": "Thoughts worth keeping and coming back to.",
+  "@notesTagline": {
+    "description": "Notes: \"Thoughts worth keeping and coming back to.\""
+  },
+  "notesAdd": "Add note",
+  "@notesAdd": {
+    "description": "Notes: \"Add note\""
+  },
+  "notesNewTitle": "New note",
+  "@notesNewTitle": {
+    "description": "Notes: \"New note\""
+  },
+  "notesEditTitle": "Edit note",
+  "@notesEditTitle": {
+    "description": "Notes: \"Edit note\""
+  },
+  "notesEmptyTitle": "No notes yet",
+  "@notesEmptyTitle": {
+    "description": "Notes: \"No notes yet\""
+  },
+  "notesEmptyBody": "Write your first note.",
+  "@notesEmptyBody": {
+    "description": "Notes: \"Write your first note.\""
+  },
+  "notesHintTitle": "Ideas for the weekend",
+  "@notesHintTitle": {
+    "description": "Notes: \"Ideas for the weekend\""
+  },
+  "fieldBody": "Body",
+  "@fieldBody": {
+    "description": "Notes: \"Body\""
+  },
+  "notesHintBody": "Write your note",
+  "@notesHintBody": {
+    "description": "Notes: \"Write your note\""
+  },
+  "notesModeWrite": "Write",
+  "@notesModeWrite": {
+    "description": "Notes: \"Write\""
+  },
+  "notesModePreview": "Preview",
+  "@notesModePreview": {
+    "description": "Notes: \"Preview\""
+  },
+  "fieldType": "Type",
+  "@fieldType": {
+    "description": "Notes: \"Type\""
+  },
+  "noteTypeIdea": "Idea",
+  "@noteTypeIdea": {
+    "description": "Notes: \"Idea\""
+  },
+  "noteTypeWork": "Work",
+  "@noteTypeWork": {
+    "description": "Notes: \"Work\""
+  },
+  "noteTypePersonal": "Personal",
+  "@noteTypePersonal": {
+    "description": "Notes: \"Personal\""
+  },
+  "noteContentRequired": "Add a title or write something to save this.",
+  "@noteContentRequired": {
+    "description": "Notes: \"Add a title or write something to save this.\""
+  },
+  "noteDates": "Created {created} · Updated {updated}",
+  "@noteDates": {
+    "description": "Created and updated dates on the note reading view",
+    "placeholders": {
+      "created": {
+        "type": "String"
+      },
+      "updated": {
+        "type": "String"
+      }
+    }
+  },
+  "noteFormatHeading": "Heading",
+  "@noteFormatHeading": {
+    "description": "Notes formatting toolbar: \"Heading\""
+  },
+  "noteFormatBold": "Bold",
+  "@noteFormatBold": {
+    "description": "Notes formatting toolbar: \"Bold\""
+  },
+  "noteFormatItalic": "Italic",
+  "@noteFormatItalic": {
+    "description": "Notes formatting toolbar: \"Italic\""
+  },
+  "noteFormatBulletList": "Bulleted list",
+  "@noteFormatBulletList": {
+    "description": "Notes formatting toolbar: \"Bulleted list\""
+  },
+  "noteFormatNumberedList": "Numbered list",
+  "@noteFormatNumberedList": {
+    "description": "Notes formatting toolbar: \"Numbered list\""
+  },
+  "noteFormatLink": "Link",
+  "@noteFormatLink": {
+    "description": "Notes formatting toolbar: \"Link\""
+  },
+  "noteLinkDialogTitle": "Add link",
+  "@noteLinkDialogTitle": {
+    "description": "Notes link dialog: \"Add link\""
+  },
+  "noteLinkUrlLabel": "Link URL",
+  "@noteLinkUrlLabel": {
+    "description": "Notes link dialog: \"Link URL\""
+  },
+  "noteLinkTextLabel": "Link text",
+  "@noteLinkTextLabel": {
+    "description": "Notes link dialog: \"Link text\""
+  },
+  "noteLinkInsert": "Insert",
+  "@noteLinkInsert": {
+    "description": "Notes link dialog: \"Insert\""
+  },
+  "noteDraftTitle": "Unsaved draft",
+  "@noteDraftTitle": {
+    "description": "Notes draft banner: \"Unsaved draft\""
+  },
+  "noteDraftContinue": "Continue",
+  "@noteDraftContinue": {
+    "description": "Notes draft banner: \"Continue\""
+  },
+  "noteFavoriteAdd": "Add to favorites",
+  "@noteFavoriteAdd": {
+    "description": "Notes: \"Add to favorites\""
+  },
+  "noteFavoriteRemove": "Remove from favorites",
+  "@noteFavoriteRemove": {
+    "description": "Notes: \"Remove from favorites\""
+  },
+  "notesSelectedCount": "{count} selected",
+  "@notesSelectedCount": {
+    "description": "Notes multi-select count in top bar",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notesExitSelection": "Clear selection",
+  "@notesExitSelection": {
+    "description": "Notes multi-select exit button tooltip"
+  },
+  "notesDeleteManyTitle": "{n, plural, one{Move to Recently Deleted?} other{Move {n} notes to Recently Deleted?}}",
+  "@notesDeleteManyTitle": {
+    "description": "Delete dialog title for one or many notes",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "notesDeletedManyMessage": "{n, plural, one{Moved to Recently Deleted} other{Moved {n} notes to Recently Deleted}}",
+  "@notesDeletedManyMessage": {
+    "description": "Undo snackbar message for one or many deleted notes",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
   }
 }

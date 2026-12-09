@@ -10,9 +10,11 @@ import 'package:my_hub/features/certificates/domain/entities/share_origin.dart';
 import 'package:my_hub/features/certificates/domain/repositories/attachment_repository.dart';
 import 'package:my_hub/features/certificates/domain/repositories/certificate_repository.dart';
 import 'package:my_hub/features/certificates/domain/repositories/certificate_sharing.dart';
-import 'package:my_hub/features/certificates/domain/repositories/link_opener.dart';
 import 'package:my_hub/shared/certificate_count/domain/certificate_count.dart';
+import 'package:my_hub/shared/link_opener/domain/repositories/link_opener.dart';
 import 'package:my_hub/shared/local_data/domain/repositories/local_data.dart';
+
+import 'note_fakes.dart';
 
 CertificateFile aFile({
   String name = 'proof.jpg',
@@ -262,10 +264,12 @@ class FakeCount implements CertificateCount {
 }
 
 class FakeLocalData implements LocalData {
-  FakeLocalData([this.certificates]);
+  FakeLocalData([this.certificates, this.notes, this.noteDrafts]);
 
   /// Emptied by an erasure, when given.
   final FakeCertificates? certificates;
+  final FakeNoteRepository? notes;
+  final FakeNoteDraftRepository? noteDrafts;
   int erasures = 0;
   bool fails = false;
 
@@ -275,6 +279,9 @@ class FakeLocalData implements LocalData {
     erasures++;
     certificates?.items.clear();
     certificates?.deleted.clear();
+    notes?.items.clear();
+    notes?.deleted.clear();
+    noteDrafts?.drafts.clear();
     return const Success(null);
   }
 }

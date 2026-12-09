@@ -3,9 +3,9 @@ import 'dart:ui';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_hub/core/result.dart';
 import 'package:my_hub/features/certificates/data/datasources/certificate_sharing_gateway.dart';
-import 'package:my_hub/features/certificates/data/datasources/link_opener_gateway.dart';
 import 'package:my_hub/features/certificates/domain/entities/certificate_file.dart';
 import 'package:my_hub/features/certificates/domain/entities/share_origin.dart';
+import 'package:my_hub/shared/link_opener/data/datasources/link_opener_gateway.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 

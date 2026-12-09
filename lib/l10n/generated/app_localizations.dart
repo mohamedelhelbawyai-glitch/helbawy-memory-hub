@@ -1105,6 +1105,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Undo'**
   String get undo;
+
+  /// Notes: "Notes"
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get notesTitle;
+
+  /// Notes: "Thoughts worth keeping and coming back to."
+  ///
+  /// In en, this message translates to:
+  /// **'Thoughts worth keeping and coming back to.'**
+  String get notesTagline;
+
+  /// Notes: "Add note"
+  ///
+  /// In en, this message translates to:
+  /// **'Add note'**
+  String get notesAdd;
+
+  /// Notes: "New note"
+  ///
+  /// In en, this message translates to:
+  /// **'New note'**
+  String get notesNewTitle;
+
+  /// Notes: "Edit note"
+  ///
+  /// In en, this message translates to:
+  /// **'Edit note'**
+  String get notesEditTitle;
+
+  /// Notes: "No notes yet"
+  ///
+  /// In en, this message translates to:
+  /// **'No notes yet'**
+  String get notesEmptyTitle;
+
+  /// Notes: "Write your first note."
+  ///
+  /// In en, this message translates to:
+  /// **'Write your first note.'**
+  String get notesEmptyBody;
+
+  /// Notes: "Ideas for the weekend"
+  ///
+  /// In en, this message translates to:
+  /// **'Ideas for the weekend'**
+  String get notesHintTitle;
+
+  /// Notes: "Body"
+  ///
+  /// In en, this message translates to:
+  /// **'Body'**
+  String get fieldBody;
+
+  /// Notes: "Write your note"
+  ///
+  /// In en, this message translates to:
+  /// **'Write your note'**
+  String get notesHintBody;
+
+  /// Notes: "Write"
+  ///
+  /// In en, this message translates to:
+  /// **'Write'**
+  String get notesModeWrite;
+
+  /// Notes: "Preview"
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get notesModePreview;
+
+  /// Notes: "Type"
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get fieldType;
+
+  /// Notes: "Idea"
+  ///
+  /// In en, this message translates to:
+  /// **'Idea'**
+  String get noteTypeIdea;
+
+  /// Notes: "Work"
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get noteTypeWork;
+
+  /// Notes: "Personal"
+  ///
+  /// In en, this message translates to:
+  /// **'Personal'**
+  String get noteTypePersonal;
+
+  /// Notes: "Add a title or write something to save this."
+  ///
+  /// In en, this message translates to:
+  /// **'Add a title or write something to save this.'**
+  String get noteContentRequired;
+
+  /// Created and updated dates on the note reading view
+  ///
+  /// In en, this message translates to:
+  /// **'Created {created} · Updated {updated}'**
+  String noteDates(String created, String updated);
+
+  /// Notes formatting toolbar: "Heading"
+  ///
+  /// In en, this message translates to:
+  /// **'Heading'**
+  String get noteFormatHeading;
+
+  /// Notes formatting toolbar: "Bold"
+  ///
+  /// In en, this message translates to:
+  /// **'Bold'**
+  String get noteFormatBold;
+
+  /// Notes formatting toolbar: "Italic"
+  ///
+  /// In en, this message translates to:
+  /// **'Italic'**
+  String get noteFormatItalic;
+
+  /// Notes formatting toolbar: "Bulleted list"
+  ///
+  /// In en, this message translates to:
+  /// **'Bulleted list'**
+  String get noteFormatBulletList;
+
+  /// Notes formatting toolbar: "Numbered list"
+  ///
+  /// In en, this message translates to:
+  /// **'Numbered list'**
+  String get noteFormatNumberedList;
+
+  /// Notes formatting toolbar: "Link"
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get noteFormatLink;
+
+  /// Notes link dialog: "Add link"
+  ///
+  /// In en, this message translates to:
+  /// **'Add link'**
+  String get noteLinkDialogTitle;
+
+  /// Notes link dialog: "Link URL"
+  ///
+  /// In en, this message translates to:
+  /// **'Link URL'**
+  String get noteLinkUrlLabel;
+
+  /// Notes link dialog: "Link text"
+  ///
+  /// In en, this message translates to:
+  /// **'Link text'**
+  String get noteLinkTextLabel;
+
+  /// Notes link dialog: "Insert"
+  ///
+  /// In en, this message translates to:
+  /// **'Insert'**
+  String get noteLinkInsert;
+
+  /// Notes draft banner: "Unsaved draft"
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved draft'**
+  String get noteDraftTitle;
+
+  /// Notes draft banner: "Continue"
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get noteDraftContinue;
+
+  /// Notes: "Add to favorites"
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favorites'**
+  String get noteFavoriteAdd;
+
+  /// Notes: "Remove from favorites"
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favorites'**
+  String get noteFavoriteRemove;
+
+  /// Notes multi-select count in top bar
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String notesSelectedCount(int count);
+
+  /// Notes multi-select exit button tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Clear selection'**
+  String get notesExitSelection;
+
+  /// Delete dialog title for one or many notes
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{Move to Recently Deleted?} other{Move {n} notes to Recently Deleted?}}'**
+  String notesDeleteManyTitle(int n);
+
+  /// Undo snackbar message for one or many deleted notes
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{Moved to Recently Deleted} other{Moved {n} notes to Recently Deleted}}'**
+  String notesDeletedManyMessage(int n);
 }
 
 class _AppLocalizationsDelegate

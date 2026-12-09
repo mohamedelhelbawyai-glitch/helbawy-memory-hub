@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_icon.dart';
 import '../../../../utils/assets/app_assets_icons.dart';
 import '../../../../utils/style/app_dimensions.dart';
 import '../../../../utils/style/theme_context.dart';
-import 'certificate_card.dart';
 
 class CertificateLinkRow extends StatelessWidget {
   const CertificateLinkRow({
@@ -26,7 +26,7 @@ class CertificateLinkRow extends StatelessWidget {
     return Semantics(
       button: true,
       hint: AppLocalizations.of(context).linkOpen,
-      child: CertificateCard(
+      child: AppCard(
         onTap: onOpen,
         child: Row(
           spacing: AppSpacing.s12,

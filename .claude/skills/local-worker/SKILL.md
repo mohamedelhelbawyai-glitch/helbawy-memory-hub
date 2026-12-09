@@ -1,61 +1,67 @@
 ---
 name: local-worker
-description: Hand bounded, low-judgment text tasks (summarize a long file or log, extract fields, classify items, draft boilerplate, first-pass scan) to the local qwen3.5 model via Ollama, so large inputs never enter Claude's context. Use when a task would otherwise mean reading a big file or output just to get a short answer. Not for planning, multi-step reasoning, final code edits, or anything needing judgment.
+description: Hand bounded coding, boilerplate drafting, file updates, verification retries, log digests, summaries, and JSON extraction to the local qwen3.5 model via Ollama, so bulk work stays local and off Claude tokens.
 ---
 
 # Local worker (Ollama, qwen3.5)
 
-Goal: save Claude tokens. Claude stays the orchestrator; a local model on this Mac
-(Apple M5, 16 GB, qwen3.5 9B, 32k context, ~19 tok/s) does the bulk reading.
-Claude reads only the short answer.
+Goal: save Claude tokens. A local model on this Mac (Apple M5, 16 GB, `qwen3.5:9b`, 32k context) handles bulk reading, JSON extraction, boilerplate/code file creation, and `--verify` fix retries locally.
 
 ## How to call
 
 ```bash
-python3 ~/.claude/skills/local-worker/local-worker.py "TASK" path/to/file [more files]
-some_command 2>&1 | python3 ~/.claude/skills/local-worker/local-worker.py "TASK"
+python3 .claude/skills/local-worker/local-worker.py "TASK" path/to/file [more files]
+some_command 2>&1 | python3 .claude/skills/local-worker/local-worker.py "TASK"
+
+# Write directly to a target file with safe validation & verify-with-rollback:
+python3 .claude/skills/local-worker/local-worker.py \
+  --task-file brief.txt \
+  --write lib/features/notes/domain/entities/note_type.dart \
+  --diff \
+  --verify "flutter analyze lib/features/notes/domain/entities/note_type.dart" \
+  --retries 1 \
+  --max 4096 \
+  lib/features/certificates/domain/entities/certificate_type.dart
 ```
 
-Options: `--think` (slower, for harder extraction), `--max N` (output token cap,
-default 2048), `-m MODEL`. A stats line goes to stderr.
+Options:
+- `-m MODEL`: Ollama model (default: `$LOCAL_WORKER_MODEL` or `qwen3.5:9b`). Automatically resolves untagged aliases (e.g. `qwen3.5` -> `qwen3.5:9b`) via `/api/tags` on 404.
+- `--think`: enable thinking mode (slower, helpful for trickier code/extraction).
+- `--max N`: output token cap (default `2048`; raise to `4096`–`8192` for full Dart files).
+- `--task-file PATH`: load a structured brief from `PATH` instead of passing a huge inline CLI string.
+- `--write PATH`: write output to `PATH` (creates parent dirs). Refuses to write if empty, `BLOCKED:`, or truncated (`eval_count >= --max`). Strips outer markdown fences by default (`--no-strip-fences` to keep).
+- `--dry-run`: with `--write`, print unified diff without modifying `PATH`.
+- `--diff`: with `--write`, print unified diff to stderr after writing.
+- `--verify CMD` & `--retries N` (`0`–`3`): run `CMD` after writing; on failure, feed errors back to Ollama up to `N` retries; if still failing, restore the original file (or delete newly created file) and exit `4`.
+- `--json`: enable Ollama JSON mode and validate JSON before returning.
+- `--system TEXT`: override the default system prompt.
 
-Write TASK as a precise instruction with an explicit output format, for example:
-- "List every ERROR line's timestamp and message as `time | message`. Max 20 lines."
-- "Summarize what this module does in 5 bullets. Name the public functions."
-- "Return JSON: {\"name\":..., \"version\":..., \"dependencies\":[...]} from this file."
-- "Classify each line as BUG, FEATURE, or QUESTION. Output `n: LABEL` per line."
+Exit codes: `0` success, `2` bad usage / input over token budget, `3` Ollama unreachable / API error, `4` `BLOCKED:`, empty, truncated, invalid JSON, or `--verify` failed (rolled back).
 
 ## When to delegate
 
-Good fits (the input is big, the answer is small):
-- Long logs, test output, build output → errors and causes
-- Large files you only need an overview of, or a few facts from
-- Many similar items to label, sort, or extract from
-- First drafts of boilerplate, docstrings, commit-message summaries of a diff
+Good fits:
+- Long logs, test output, build output -> errors and causes
+- Boilerplate, models, DTOs, mappers, repository impls, test skeletons, and doc drafts copied from a pattern file (use `--write` + `--verify` + `--retries 1`)
+- Structured field extraction (`--json`)
+- Summaries and diffs
 
 Do it yourself instead when:
-- The input is short (under ~2k tokens). Delegating costs more than reading it.
-- The task needs judgment, design, multi-step reasoning, or careful code edits.
-- Being wrong would be costly and you couldn't check the answer cheaply.
+- The input is tiny (under ~1k tokens) and a one-line direct edit is faster
+- Cross-cutting architecture, ambiguous requirements, or subtle security/concurrency logic
 
 ## Rules
 
-- The input limit is about 28k tokens (~100 KB). On "input too large", split the input (e.g. with
-  `split -l` or by file) and run the worker per chunk, then combine the short answers.
-- The local model is much weaker than Claude. Treat its output as a lead, not a fact:
-  spot-check claims that matter (a quick grep on a quoted line or name).
-- Exit code 3 means Ollama isn't running: tell the user to open the Ollama app.
-- Everything stays on this computer. Nothing is sent to a cloud service.
-- This is a Bash call, not a subagent, so the user's subagent-approval rule does not apply.
+- Input limit is ~28k tokens (`CTX - --max - 256`). Split larger inputs into chunks.
+- Always attach an existing pattern file when generating Dart/test code with `--write`.
+- Exit code `3` means Ollama is unreachable (`http://localhost:11434` blocked in sandbox or Ollama app stopped).
+- Everything stays local on this machine; nothing is sent to a cloud service.
+- This is a shell call, not a subagent, so the subagent-approval rule does not apply.
 
 ## Agentic option (use rarely)
 
-For a task that needs tools (searching a repo, opening several files) you can run a
-separate headless Claude Code on the local model:
-
 ```bash
-ollama launch claude --model qwen3.5 --yes -- -p "TASK"
+ollama launch claude --model qwen3.5:9b --yes -- -p "TASK"
 ```
 
-A 9B model is unreliable at multi-step tool use, so prefer the script above. Use this
-only for simple search-and-report tasks, and verify the result.
+A 9B model is unreliable at multi-step tool use, so prefer `local-worker.py --write --verify --retries 1`.

@@ -6,14 +6,14 @@ import '../../../../core/clock.dart';
 import '../../../../core/result.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../navigation/app_routes.dart';
+import '../../../../shared/widgets/discard_changes_dialog.dart';
+import '../../../../shared/widgets/item_gone.dart';
 import '../../../../shared/widgets/layout/app_page.dart';
+import '../../../../shared/widgets/saved_snack_bar.dart';
 import '../../../../shared/widgets/stored_data_error.dart';
 import '../bloc/certificate_form_bloc.dart';
 import '../widgets/certificate_form_view.dart';
-import '../widgets/certificate_gone.dart';
 import '../widgets/certificates_skeleton.dart';
-import '../widgets/discard_changes_dialog.dart';
-import '../widgets/saved_snack_bar.dart';
 
 /// A new or edited certificate. Leaving with changes asks first; during a save
 /// there is no leaving, since the save would still happen.
@@ -38,7 +38,7 @@ class CertificateFormPage extends StatelessWidget {
           child: CertificatesSkeleton(),
         ),
         CertificateFormNotFoundState() => const _EditProblem(
-          child: CertificateGone(),
+          child: ItemGone(backRoute: AppRoutes.certificates),
         ),
         CertificateFormLoadErrorState() => _EditProblem(
           child: StoredDataError(

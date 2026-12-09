@@ -17,6 +17,14 @@ abstract final class AppRoutes {
 
   static String certificateFile(int id) => '${certificate(id)}/file';
 
+  static const notes = '/notes';
+  static const noteNew = '$notes/new';
+
+  static String note(int id) => '$notes/$id';
+
+  static String noteEdit(int id, {bool focusBody = false}) =>
+      '${note(id)}/edit${focusBody ? '?focus=body' : ''}';
+
   static const _purpose = 'purpose';
 
   static String pinVerifyFor(PinPurpose purpose) =>

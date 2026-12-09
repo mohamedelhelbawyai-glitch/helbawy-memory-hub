@@ -60,4 +60,5 @@ abstract final class AppSizes {
   static const double filePreviewHeight = 188;
   static const double swipeActionWidth = 88;
   static const double undoLineHeight = 3;
+  static const double notePreviewMinHeight = 140;
 }

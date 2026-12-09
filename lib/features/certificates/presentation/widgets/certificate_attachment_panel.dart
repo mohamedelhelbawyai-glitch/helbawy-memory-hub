@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_icon.dart';
 import '../../../../shared/widgets/dashed_border.dart';
+import '../../../../shared/widgets/form_field_label.dart';
+import '../../../../shared/widgets/inline_problem.dart';
 import '../../../../utils/assets/app_assets_icons.dart';
 import '../../../../utils/style/app_dimensions.dart';
 import '../../../../utils/style/theme_context.dart';
 import '../../domain/entities/certificate_draft.dart';
 import '../../domain/entities/certificate_file.dart';
-import 'certificate_card.dart';
 import 'certificate_file_name.dart';
 import 'certificate_file_tile.dart';
-import 'certificate_problem.dart';
-import 'form_field_label.dart';
 
 /// The file of the form: choose one, or see, replace and remove it.
 class CertificateAttachmentPanel extends StatelessWidget {
@@ -53,7 +53,7 @@ class CertificateAttachmentPanel extends StatelessWidget {
             ),
           },
           if (isAttaching) const LinearProgressIndicator(),
-          if (problem != null) CertificateProblem(problem),
+          if (problem != null) InlineProblem(problem),
         ],
       ),
     );
@@ -111,7 +111,7 @@ class _ChosenFile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final palette = context.colors;
-    return CertificateCard(
+    return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.s12,

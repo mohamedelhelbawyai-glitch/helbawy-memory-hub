@@ -59,6 +59,7 @@ abstract final class AppAssetsIcons {
   static const String clock = '$_folder/clock.svg';
   static const String tag = '$_folder/tag.svg';
   static const String star = '$_folder/star.svg';
+  static const String starFilled = '$_folder/star-filled.svg';
   static const String bookmark = '$_folder/bookmark.svg';
   static const String image = '$_folder/image.svg';
   static const String file = '$_folder/file.svg';
@@ -163,6 +164,7 @@ abstract final class AppAssetsIcons {
     clock,
     tag,
     star,
+    starFilled,
     bookmark,
     image,
     file,

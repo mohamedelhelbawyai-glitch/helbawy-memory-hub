@@ -7,8 +7,8 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../../support/temp_storage.dart';
 
-Future<void> _createNotes(DatabaseExecutor db) =>
-    db.execute('CREATE TABLE notes (body TEXT)');
+Future<void> _createDummyNext(DatabaseExecutor db) =>
+    db.execute('CREATE TABLE dummy_next (body TEXT)');
 
 Future<void> _broken(DatabaseExecutor db) => db.execute('NOT SQL');
 
@@ -24,10 +24,10 @@ void main() {
   Future<int> rows(AppDatabase database) async =>
       (await (await database.open()).query('file_cleanup')).length;
 
-  test('creates schema version 1 and marks it with the sidecar', () async {
+  test('creates schema version 2 and marks it with the sidecar', () async {
     final db = await storage.database().open();
 
-    expect(await db.getVersion(), 1);
+    expect(await db.getVersion(), 2);
     final tables = await db.query('sqlite_master', columns: ['name']);
     expect(
       tables.map((row) => row['name']),
@@ -37,9 +37,142 @@ void main() {
         'certificates_listing',
         'certificate_tags',
         'certificate_files',
+        'notes',
+        'notes_listing',
+        'note_tags',
+        'note_drafts',
       ]),
     );
     expect(storage.sidecar.existsSync(), isTrue);
+  });
+
+  test(
+    'upgrades from v1 to v2 keeping existing certificates data intact',
+    () async {
+      final v1 = storage.database(migrations: [appMigrations.first]);
+      final v1Db = await v1.open();
+      expect(await v1Db.getVersion(), 1);
+      await v1Db.insert('file_cleanup', {'relative_path': 'pending/a.pdf'});
+      final certId = await v1Db.insert('certificates', {
+        'title': 'Cloud',
+        'issuer': 'Academy',
+        'issue_date': '2025-03-14',
+        'created_at': 1000,
+        'updated_at': 1000,
+      });
+      await v1Db.insert('certificate_tags', {
+        'certificate_id': certId,
+        'position': 0,
+        'label': 'aws',
+      });
+      await v1Db.insert('certificate_files', {
+        'certificate_id': certId,
+        'relative_path': 'attachments/a/proof.pdf',
+        'name': 'proof.pdf',
+        'kind': 'pdf',
+        'size_bytes': 1024,
+      });
+      await v1.close();
+
+      final v2 = storage.database();
+      final v2Db = await v2.open();
+
+      expect(await v2Db.getVersion(), 2);
+      final tables = await v2Db.query('sqlite_master', columns: ['name']);
+      expect(
+        tables.map((row) => row['name']),
+        containsAll(['notes', 'notes_listing', 'note_tags', 'note_drafts']),
+      );
+      expect(
+        (await v2Db.query('file_cleanup')).single['relative_path'],
+        'pending/a.pdf',
+      );
+      expect((await v2Db.query('certificates')).single['title'], 'Cloud');
+      expect((await v2Db.query('certificate_tags')).single['label'], 'aws');
+      expect(
+        (await v2Db.query('certificate_files')).single['name'],
+        'proof.pdf',
+      );
+    },
+  );
+
+  test('enforces notes CHECK constraints and ON DELETE CASCADE', () async {
+    final db = await storage.database().open();
+
+    await expectLater(
+      db.insert('notes', {
+        'title': 'T',
+        'body': 'B',
+        'note_type': 'invalid',
+        'created_at': 1,
+        'updated_at': 1,
+      }),
+      throwsA(isA<DatabaseException>()),
+    );
+    await expectLater(
+      db.insert('notes', {
+        'title': 'T',
+        'body': 'B',
+        'note_type': 'idea',
+        'is_favorite': 2,
+        'created_at': 1,
+        'updated_at': 1,
+      }),
+      throwsA(isA<DatabaseException>()),
+    );
+
+    final noteId = await db.insert('notes', {
+      'title': 'T',
+      'body': 'B',
+      'note_type': 'idea',
+      'created_at': 1,
+      'updated_at': 1,
+    });
+    await db.insert('note_tags', {
+      'note_id': noteId,
+      'position': 0,
+      'label': 'tag',
+    });
+
+    await expectLater(
+      db.insert('note_drafts', {
+        'draft_key': 'new',
+        'note_id': noteId,
+        'title': 'T',
+        'body': 'B',
+        'note_type': 'idea',
+        'tags_json': '[]',
+        'updated_at': 1,
+      }),
+      throwsA(isA<DatabaseException>()),
+    );
+    await expectLater(
+      db.insert('note_drafts', {
+        'draft_key': 'edit:${noteId + 1}',
+        'note_id': noteId,
+        'title': 'T',
+        'body': 'B',
+        'note_type': 'idea',
+        'tags_json': '[]',
+        'updated_at': 1,
+      }),
+      throwsA(isA<DatabaseException>()),
+    );
+
+    await db.insert('note_drafts', {
+      'draft_key': 'edit:$noteId',
+      'note_id': noteId,
+      'title': 'Edited',
+      'body': 'B',
+      'note_type': 'work',
+      'tags_json': '[]',
+      'updated_at': 2,
+    });
+
+    await db.delete('notes', where: 'id = ?', whereArgs: [noteId]);
+
+    expect(await db.query('note_tags'), isEmpty);
+    expect(await db.query('note_drafts'), isEmpty);
   });
 
   test('turns foreign keys on and keeps temporary data in memory', () async {
@@ -63,16 +196,19 @@ void main() {
     await first.close();
 
     final upgraded = storage.database(
-      migrations: [...appMigrations, _createNotes],
+      migrations: [...appMigrations, _createDummyNext],
     );
 
     expect(await rows(upgraded), 1);
-    expect(await (await upgraded.open()).getVersion(), 2);
+    expect(
+      await (await upgraded.open()).getVersion(),
+      appMigrations.length + 1,
+    );
   });
 
   test('refuses a database from a newer version', () async {
     final newer = storage.database(
-      migrations: [...appMigrations, _createNotes],
+      migrations: [...appMigrations, _createDummyNext],
     );
     await addRow(newer);
     await newer.close();
@@ -80,7 +216,7 @@ void main() {
     await expectLater(storage.database().open(), throwsA(anything));
     expect(
       await rows(
-        storage.database(migrations: [...appMigrations, _createNotes]),
+        storage.database(migrations: [...appMigrations, _createDummyNext]),
       ),
       1,
     );

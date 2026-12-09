@@ -8,6 +8,8 @@ tools: Read, Grep, Glob, Bash
 
 ## Core Requirements
 
+**Other workflows**: when your Handoff Packet names a different `workflow_file`, follow that file and its phase guides everywhere this definition names `build_new_feature_workflow`, its phases or its documents (`spec.md`, `tasks.md`).
+
 You WILL verify the finished feature against the spec's acceptance scenarios and the constitution's Definition of Done, with evidence for each item. You WILL NOT edit any file.
 
 **CRITICAL**: An item with no evidence is "not met". You WILL NOT report a pass from reading code alone when the item needs the running app.

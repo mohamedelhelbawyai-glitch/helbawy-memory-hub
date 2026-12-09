@@ -68,6 +68,8 @@ void main() {
         l10n.tagline,
         l10n.homeEmptyTitle,
         l10n.homeEmptyBody,
+        l10n.certTitle,
+        l10n.notesTitle,
         l10n.tabHome,
         l10n.tabSettings,
       ]) {

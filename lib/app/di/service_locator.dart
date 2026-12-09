@@ -4,14 +4,12 @@ import '../../core/clock.dart';
 import '../../features/certificates/data/datasources/attachment_picker_gateway.dart';
 import '../../features/certificates/data/datasources/certificate_local_datasource.dart';
 import '../../features/certificates/data/datasources/certificate_sharing_gateway.dart';
-import '../../features/certificates/data/datasources/link_opener_gateway.dart';
 import '../../features/certificates/data/repositories/attachment_repository_impl.dart';
 import '../../features/certificates/data/repositories/certificate_count_impl.dart';
 import '../../features/certificates/data/repositories/certificate_repository_impl.dart';
 import '../../features/certificates/domain/repositories/attachment_repository.dart';
 import '../../features/certificates/domain/repositories/certificate_repository.dart';
 import '../../features/certificates/domain/repositories/certificate_sharing.dart';
-import '../../features/certificates/domain/repositories/link_opener.dart';
 import '../../features/certificates/domain/usecases/attach_file.dart';
 import '../../features/certificates/domain/usecases/delete_certificate.dart';
 import '../../features/certificates/domain/usecases/discard_attachment.dart';
@@ -32,6 +30,33 @@ import '../../features/certificates/presentation/bloc/certificates_list_cubit.da
 import '../../features/app_lock/presentation/bloc/pin_entry_bloc.dart';
 import '../../features/app_lock/presentation/bloc/pin_setup_bloc.dart';
 import '../../features/home/presentation/bloc/home_certificates_cubit.dart';
+import '../../features/home/presentation/bloc/home_notes_cubit.dart';
+import '../../features/notes/presentation/bloc/note_deletion_cubit.dart';
+import '../../features/notes/presentation/bloc/note_detail_cubit.dart';
+import '../../features/notes/presentation/bloc/note_form_bloc.dart';
+import '../../features/notes/presentation/bloc/notes_list_cubit.dart';
+import '../../features/notes/data/datasources/note_local_datasource.dart';
+import '../../features/notes/data/repositories/note_count_impl.dart';
+import '../../features/notes/data/repositories/note_draft_repository_impl.dart';
+import '../../features/notes/data/repositories/note_repository_impl.dart';
+import '../../features/notes/domain/repositories/note_draft_repository.dart';
+import '../../features/notes/domain/repositories/note_repository.dart';
+import '../../features/notes/domain/usecases/delete_notes.dart';
+import '../../features/notes/domain/usecases/discard_note_draft.dart';
+import '../../features/notes/domain/usecases/get_active_note_draft.dart';
+import '../../features/notes/domain/usecases/get_note.dart';
+import '../../features/notes/domain/usecases/get_note_draft.dart';
+import '../../features/notes/domain/usecases/load_notes.dart';
+import '../../features/notes/domain/usecases/open_note_link.dart';
+import '../../features/notes/domain/usecases/restore_notes.dart';
+import '../../features/notes/domain/usecases/save_new_note.dart';
+import '../../features/notes/domain/usecases/save_note_draft.dart';
+import '../../features/notes/domain/usecases/set_note_favorite.dart';
+import '../../features/notes/domain/usecases/update_note.dart';
+import '../../features/notes/domain/usecases/validate_note.dart';
+import '../../features/notes/domain/usecases/validate_note_link.dart';
+import '../../features/notes/domain/usecases/watch_note_drafts.dart';
+import '../../features/notes/domain/usecases/watch_notes.dart';
 import '../../features/welcome/presentation/bloc/welcome_cubit.dart';
 import '../../handlers/biometric_handler.dart';
 import '../../handlers/database/app_database.dart';
@@ -43,9 +68,12 @@ import '../../handlers/secure_storage_handler.dart';
 import '../../shared/blocs/app_lock/app_lock_bloc.dart';
 import '../../shared/blocs/settings/settings_cubit.dart';
 import '../../shared/certificate_count/domain/certificate_count.dart';
+import '../../shared/link_opener/data/datasources/link_opener_gateway.dart';
+import '../../shared/link_opener/domain/repositories/link_opener.dart';
 import '../../shared/local_data/data/repositories/local_data_repository_impl.dart';
 import '../../shared/local_data/data/repositories/startup_cleanup.dart';
 import '../../shared/local_data/domain/repositories/local_data.dart';
+import '../../shared/note_count/domain/note_count.dart';
 import '../../shared/preferences/data/repositories/preferences_repository_impl.dart';
 import '../../shared/preferences/domain/repositories/preferences_repository.dart';
 import '../../shared/preferences/domain/usecases/finish_welcome.dart';
@@ -87,6 +115,9 @@ void registerDependencies(
   CertificateCount? certificateCount,
   CertificateSharing? sharing,
   LinkOpener? linkOpener,
+  NoteRepository? notes,
+  NoteDraftRepository? noteDrafts,
+  NoteCount? noteCount,
 }) {
   locator
     ..registerSingleton<Clock>(clock ?? DateTime.now)
@@ -120,8 +151,15 @@ void registerDependencies(
     sharing: sharing,
     linkOpener: linkOpener,
   );
+  _registerNoteData(
+    locator,
+    notes: notes,
+    noteDrafts: noteDrafts,
+    count: noteCount,
+  );
   _registerUseCases(locator);
   _registerCertificateUseCases(locator);
+  _registerNoteUseCases(locator);
   _registerStateHolders(locator);
   _registerCertificateStateHolders(locator);
 }
@@ -177,6 +215,55 @@ void _registerCertificateData(
     );
 }
 
+void _registerNoteData(
+  GetIt locator, {
+  NoteRepository? notes,
+  NoteDraftRepository? noteDrafts,
+  NoteCount? count,
+}) {
+  locator
+    ..registerLazySingleton(() => NoteLocalDatasource(locator()))
+    ..registerLazySingleton<NoteDraftRepository>(
+      () =>
+          noteDrafts ??
+          NoteDraftRepositoryImpl(locator(), locator(), locator()),
+    )
+    ..registerLazySingleton<NoteRepository>(
+      () =>
+          notes ??
+          NoteRepositoryImpl(
+            locator(),
+            locator(),
+            locator(),
+            onDraftsChanged: () {
+              final drafts = locator<NoteDraftRepository>();
+              if (drafts is NoteDraftRepositoryImpl) drafts.notifyChanged();
+            },
+          ),
+    )
+    ..registerLazySingleton<NoteCount>(() => count ?? NoteCountImpl(locator()));
+}
+
+void _registerNoteUseCases(GetIt locator) {
+  locator
+    ..registerFactory(() => LoadNotes(locator()))
+    ..registerFactory(() => GetNote(locator()))
+    ..registerFactory(() => WatchNotes(locator()))
+    ..registerFactory(() => const ValidateNote())
+    ..registerFactory(() => const ValidateNoteLink())
+    ..registerFactory(() => SaveNewNote(locator()))
+    ..registerFactory(() => UpdateNote(locator()))
+    ..registerFactory(() => SetNoteFavorite(locator()))
+    ..registerFactory(() => DeleteNotes(locator()))
+    ..registerFactory(() => RestoreNotes(locator()))
+    ..registerFactory(() => OpenNoteLink(locator()))
+    ..registerFactory(() => GetActiveNoteDraft(locator()))
+    ..registerFactory(() => GetNoteDraft(locator()))
+    ..registerFactory(() => SaveNoteDraft(locator()))
+    ..registerFactory(() => DiscardNoteDraft(locator()))
+    ..registerFactory(() => WatchNoteDrafts(locator()));
+}
+
 void _registerCertificateUseCases(GetIt locator) {
   locator
     ..registerFactory(() => LoadCertificates(locator()))
@@ -196,6 +283,17 @@ void _registerCertificateUseCases(GetIt locator) {
 void _registerCertificateStateHolders(GetIt locator) {
   locator
     ..registerFactory(() => HomeCertificatesCubit(locator()))
+    ..registerFactory(() => HomeNotesCubit(locator()))
+    ..registerFactory(
+      () => NotesListCubit(
+        loadNotes: locator(),
+        watchNotes: locator(),
+        setFavorite: locator(),
+        getActiveDraft: locator(),
+        watchDrafts: locator(),
+        discardDraft: locator(),
+      ),
+    )
     ..registerFactory(
       () => CertificatesListCubit(
         loadCertificates: locator(),
@@ -219,6 +317,34 @@ void _registerCertificateStateHolders(GetIt locator) {
         deleteCertificate: locator(),
         restoreCertificate: locator(),
         clock: locator(),
+      ),
+    )
+    ..registerFactory(
+      () => NoteDeletionCubit(
+        deleteNotes: locator(),
+        restoreNotes: locator(),
+        clock: locator(),
+      ),
+    )
+    ..registerFactoryParam<NoteFormBloc, int?, void>(
+      (noteId, _) => NoteFormBloc(
+        noteId: noteId,
+        getNote: locator(),
+        saveNewNote: locator(),
+        updateNote: locator(),
+        validateNote: locator(),
+        getDraft: locator(),
+        saveDraft: locator(),
+        discardDraft: locator(),
+      ),
+    )
+    ..registerFactoryParam<NoteDetailCubit, int, void>(
+      (id, _) => NoteDetailCubit(
+        id,
+        getNote: locator(),
+        watchNotes: locator(),
+        setFavorite: locator(),
+        openLink: locator(),
       ),
     )
     ..registerFactoryParam<CertificateDetailCubit, int, void>(

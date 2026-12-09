@@ -5,12 +5,12 @@ import '../../../../core/result.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../shared/widgets/layout/app_page.dart';
+import '../../../../shared/widgets/storage_full_banner.dart';
 import '../../../../utils/style/app_dimensions.dart';
 import '../../../../utils/style/app_motion.dart';
 import '../../domain/usecases/validate_certificate.dart';
 import '../bloc/certificate_form_bloc.dart';
 import 'certificate_form_fields.dart';
-import 'storage_full_banner.dart';
 
 /// The form being edited, with its banner and actions.
 class CertificateFormView extends StatefulWidget {

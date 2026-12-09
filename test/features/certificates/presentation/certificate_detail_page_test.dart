@@ -12,9 +12,9 @@ import 'package:my_hub/features/certificates/domain/usecases/watch_certificates.
 import 'package:my_hub/features/certificates/presentation/bloc/certificate_detail_cubit.dart';
 import 'package:my_hub/features/certificates/presentation/pages/certificate_detail_page.dart';
 import 'package:my_hub/features/certificates/presentation/widgets/certificate_file_preview.dart';
-import 'package:my_hub/features/certificates/presentation/widgets/certificate_gone.dart';
 import 'package:my_hub/features/certificates/presentation/widgets/certificates_skeleton.dart';
 import 'package:my_hub/l10n/generated/app_localizations.dart';
+import 'package:my_hub/shared/widgets/item_gone.dart';
 import 'package:my_hub/shared/widgets/stored_data_error.dart';
 import 'package:my_hub/utils/style/theme/app_theme.dart';
 
@@ -200,7 +200,7 @@ void main() {
   testWidgets('a missing certificate leads back to the list', (tester) async {
     await pumpPage(tester, page(-1));
 
-    expect(find.byType(CertificateGone), findsOneWidget);
+    expect(find.byType(ItemGone), findsOneWidget);
     expect(find.text(l10n.goneTitle), findsOneWidget);
     expect(find.text(l10n.goneBody), findsOneWidget);
     expect(find.text(l10n.backToList), findsOneWidget);

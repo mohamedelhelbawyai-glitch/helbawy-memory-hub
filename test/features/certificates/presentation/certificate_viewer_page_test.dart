@@ -7,8 +7,8 @@ import 'package:my_hub/features/certificates/domain/usecases/get_certificate.dar
 import 'package:my_hub/features/certificates/domain/usecases/watch_certificates.dart';
 import 'package:my_hub/features/certificates/presentation/bloc/certificate_viewer_cubit.dart';
 import 'package:my_hub/features/certificates/presentation/pages/certificate_viewer_page.dart';
-import 'package:my_hub/features/certificates/presentation/widgets/certificate_gone.dart';
 import 'package:my_hub/l10n/generated/app_localizations.dart';
+import 'package:my_hub/shared/widgets/item_gone.dart';
 import 'package:my_hub/shared/widgets/shimmer_container.dart';
 import 'package:my_hub/utils/style/theme/app_theme.dart';
 
@@ -89,7 +89,7 @@ void main() {
   testWidgets('a missing certificate is gone', (tester) async {
     await pumpPage(tester, page());
 
-    expect(find.byType(CertificateGone), findsOneWidget);
+    expect(find.byType(ItemGone), findsOneWidget);
   });
 
   testWidgets('shows a placeholder while reading', (tester) async {

@@ -6,6 +6,7 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../navigation/app_routes.dart';
 import '../../../../shared/widgets/app_empty_state.dart';
 import '../../../../shared/widgets/stored_data_error.dart';
+import '../../../../shared/widgets/swipe_to_delete.dart';
 import '../../../../utils/assets/app_assets_icons.dart';
 import '../../../../utils/style/app_dimensions.dart';
 import '../bloc/certificates_list_cubit.dart';
@@ -13,7 +14,6 @@ import 'add_certificate_button.dart';
 import 'certificate_delete_dialog.dart';
 import 'certificate_row.dart';
 import 'certificates_skeleton.dart';
-import 'swipe_to_delete.dart';
 import 'today_builder.dart';
 
 /// The body of the list for each of its states.

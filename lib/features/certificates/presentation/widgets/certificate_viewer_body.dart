@@ -2,14 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../../navigation/app_routes.dart';
 import '../../../../shared/widgets/app_empty_state.dart';
+import '../../../../shared/widgets/item_gone.dart';
 import '../../../../shared/widgets/shimmer_container.dart';
 import '../../../../shared/widgets/stored_data_error.dart';
 import '../../../../utils/assets/app_assets_icons.dart';
 import '../../../../utils/style/app_dimensions.dart';
 import '../../domain/entities/certificate_file.dart';
 import '../bloc/certificate_viewer_cubit.dart';
-import 'certificate_gone.dart';
 import 'certificate_image.dart';
 import 'certificate_pdf_pages.dart';
 import 'certificate_pdf_views.dart';
@@ -56,7 +57,7 @@ class CertificateViewerBody extends StatelessWidget {
         ),
       ),
       CertificateViewerNotFoundState() => const _Message(
-        child: CertificateGone(),
+        child: ItemGone(backRoute: AppRoutes.certificates),
       ),
       CertificateViewerErrorState() => _Message(
         child: StoredDataError(onRetry: cubit.load),

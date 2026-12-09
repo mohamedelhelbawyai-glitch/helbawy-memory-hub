@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../../shared/utils/date_format.dart';
 import '../../../../shared/widgets/app_icon.dart';
+import '../../../../shared/widgets/form_field_label.dart';
 import '../../../../utils/assets/app_assets_icons.dart';
-import 'certificate_date_format.dart';
-import 'form_field_label.dart';
 
 /// A calendar date that can be picked and cleared.
 class CertificateDateInput extends StatelessWidget {
@@ -56,9 +56,7 @@ class CertificateDateInput extends StatelessWidget {
                   ),
           ),
           child: Text(
-            value == null
-                ? l10n.datePick
-                : formatCertificateDate(context, value),
+            value == null ? l10n.datePick : formatShortDate(context, value),
           ),
         ),
       ),

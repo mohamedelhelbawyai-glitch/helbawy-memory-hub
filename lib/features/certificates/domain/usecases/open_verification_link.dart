@@ -1,5 +1,5 @@
 import '../../../../core/result.dart';
-import '../repositories/link_opener.dart';
+import '../../../../shared/link_opener/domain/repositories/link_opener.dart';
 
 /// Opens a certificate's verification page.
 final class OpenVerificationLink {

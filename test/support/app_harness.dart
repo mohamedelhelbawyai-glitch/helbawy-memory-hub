@@ -7,9 +7,12 @@ import 'package:my_hub/handlers/preferences_handler.dart';
 
 import 'certificate_fakes.dart';
 import 'fakes.dart';
+import 'note_fakes.dart';
 
 class AppHarness {
-  AppHarness(this.tester);
+  AppHarness(this.tester) {
+    notes.drafts = noteDrafts;
+  }
 
   final WidgetTester tester;
   final biometrics = FakeBiometrics();
@@ -20,7 +23,9 @@ class AppHarness {
   final attachments = FakeAttachments();
   final sharing = FakeSharing();
   final links = FakeLinks();
-  late final localData = FakeLocalData(certificates);
+  final notes = FakeNoteRepository();
+  late final noteDrafts = FakeNoteDraftRepository(notes: notes);
+  late final localData = FakeLocalData(certificates, notes, noteDrafts);
 
   /// Replaces the preference store, for example with one that cannot write.
   PreferencesHandler? preferences;
@@ -60,6 +65,8 @@ class AppHarness {
       attachments: attachments,
       sharing: sharing,
       linkOpener: links,
+      notes: notes,
+      noteDrafts: noteDrafts,
     );
     final preferences = this.preferences;
     if (preferences != null) {

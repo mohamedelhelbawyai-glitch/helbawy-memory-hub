@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/clock.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../shared/widgets/section_caption.dart';
+import '../../../../shared/widgets/tag_pill.dart';
 import '../../../../utils/style/app_dimensions.dart';
 import '../../../../utils/style/theme_context.dart';
 import '../../domain/entities/certificate_detail.dart';
@@ -14,7 +15,6 @@ import 'certificate_link_row.dart';
 import 'certificate_pdf_views.dart';
 import 'certificate_status_badge.dart';
 import 'labelled_section.dart';
-import 'tag_pill.dart';
 import 'today_builder.dart';
 
 /// Every filled value of a certificate; empty ones are left out.

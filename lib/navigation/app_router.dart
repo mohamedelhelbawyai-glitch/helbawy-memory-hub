@@ -20,7 +20,14 @@ import '../features/app_lock/presentation/pages/lock_page.dart';
 import '../features/app_lock/presentation/pages/pin_setup_page.dart';
 import '../features/app_lock/presentation/pages/pin_verify_page.dart';
 import '../features/home/presentation/bloc/home_certificates_cubit.dart';
+import '../features/home/presentation/bloc/home_notes_cubit.dart';
 import '../features/home/presentation/pages/home_page.dart';
+import '../features/notes/presentation/bloc/note_detail_cubit.dart';
+import '../features/notes/presentation/bloc/note_form_bloc.dart';
+import '../features/notes/presentation/bloc/notes_list_cubit.dart';
+import '../features/notes/presentation/pages/note_detail_page.dart';
+import '../features/notes/presentation/pages/note_form_page.dart';
+import '../features/notes/presentation/pages/notes_list_page.dart';
 import '../features/settings/presentation/pages/settings_page.dart';
 import '../features/welcome/presentation/bloc/welcome_cubit.dart';
 import '../features/welcome/presentation/pages/welcome_page.dart';
@@ -59,6 +66,47 @@ GoRouter buildAppRouter({
 
   // Nested under Home, so Home stays underneath. Screens without tabs use the
   // root navigator.
+  final notes = GoRoute(
+    path: _under(AppRoutes.home, AppRoutes.notes),
+    builder: (context, state) => BlocProvider(
+      create: (_) => locator<NotesListCubit>()..load(),
+      child: const NotesListPage(),
+    ),
+    routes: [
+      // Before `:id`, which would otherwise take "new" for an id.
+      GoRoute(
+        path: _under(AppRoutes.notes, AppRoutes.noteNew),
+        parentNavigatorKey: rootNavigator,
+        builder: (context, state) => BlocProvider(
+          create: (_) =>
+              locator<NoteFormBloc>(param1: null)
+                ..add(const NoteFormStartedEvent()),
+          child: const NoteFormPage(),
+        ),
+      ),
+      GoRoute(
+        path: ':id',
+        builder: (context, state) => BlocProvider(
+          create: (_) => locator<NoteDetailCubit>(param1: idOf(state))..load(),
+          child: const NoteDetailPage(),
+        ),
+        routes: [
+          GoRoute(
+            path: 'edit',
+            parentNavigatorKey: rootNavigator,
+            builder: (context, state) => BlocProvider(
+              create: (_) =>
+                  locator<NoteFormBloc>(param1: idOf(state))
+                    ..add(const NoteFormStartedEvent()),
+              child: NoteFormPage(
+                focusBody: state.uri.queryParameters['focus'] == 'body',
+              ),
+            ),
+          ),
+        ],
+      ),
+    ],
+  );
   final certificates = GoRoute(
     path: _under(AppRoutes.home, AppRoutes.certificates),
     builder: (context, state) => BlocProvider(
@@ -127,11 +175,18 @@ GoRouter buildAppRouter({
             routes: [
               GoRoute(
                 path: AppRoutes.home,
-                builder: (context, state) => BlocProvider(
-                  create: (_) => locator<HomeCertificatesCubit>()..load(),
+                builder: (context, state) => MultiBlocProvider(
+                  providers: [
+                    BlocProvider(
+                      create: (_) => locator<HomeCertificatesCubit>()..load(),
+                    ),
+                    BlocProvider(
+                      create: (_) => locator<HomeNotesCubit>()..load(),
+                    ),
+                  ],
                   child: const HomePage(),
                 ),
-                routes: [certificates],
+                routes: [certificates, notes],
               ),
             ],
           ),

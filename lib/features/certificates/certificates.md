@@ -28,7 +28,7 @@ The owner keeps certificates with their details and one attached file. They are 
 - A save with a file is crash safe: list the final path in `file_cleanup`, move, write rows and unlist in one transaction.
 - A damaged or lost database shows the load error, never the empty state, and the file is kept.
 - An edit changes stored files only when the save succeeds; the replaced file is listed for removal in the same transaction and deleted after it.
-- The Undo snack bar lives in `lib/app/certificate_undo_listener.dart`. Messages show one at a time; Undo returns, for the time left, after a message that replaced it. `AppGate` clears messages on lock.
+- The Undo snack bar lives in `lib/app/app_undo_listener.dart`, shared with Notes. Messages show one at a time, and a new delete in either area withdraws the other's offer; Undo returns, for the time left, after a message that replaced it. `AppGate` clears messages on lock.
 - Pickers' copies are deleted only when they are inside the transient directory.
 - `CertificatePdfViews` is the seam for PDF drawing, which needs a device.
 - Arabic uses Western digits: `useWesternDigits()` in `lib/app/app_locale.dart`.
@@ -39,7 +39,7 @@ The owner keeps certificates with their details and one attached file. They are 
 - `presentation/`: `bloc/`, `pages/`, `widgets/`.
 
 ## Depends on
-`core/`, `handlers/database/`, `handlers/file_store_handler.dart`, `shared/local_data/`, `shared/certificate_count/`, shared widgets, `navigation/app_routes.dart`.
+`core/`, `handlers/database/`, `handlers/file_store_handler.dart`, `shared/local_data/`, `shared/certificate_count/`, `shared/link_opener/` and `shared/utils/` (promoted from this feature for Notes), shared widgets (`SwipeToDelete`, `TagEditor`, `AppTextInput`, `ItemGone` and others, also promoted), `navigation/app_routes.dart`.
 
 ## Status
 Slices A and B of WI-0003 built. Pickers, camera denial, share sheet, PDF rendering, swipe, Undo timing across a real suspend and the bundled SQLite at run time are pending device QA.

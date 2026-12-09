@@ -5,13 +5,13 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/clock.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../navigation/app_routes.dart';
+import '../../../../shared/widgets/item_gone.dart';
 import '../../../../shared/widgets/layout/app_page.dart';
 import '../../../../shared/widgets/stored_data_error.dart';
 import '../bloc/certificate_detail_cubit.dart';
 import '../widgets/certificate_delete_dialog.dart';
 import '../widgets/certificate_detail_actions.dart';
 import '../widgets/certificate_detail_view.dart';
-import '../widgets/certificate_gone.dart';
 import '../widgets/certificate_pdf_views.dart';
 import '../widgets/certificates_skeleton.dart';
 
@@ -45,7 +45,9 @@ class CertificateDetailPage extends StatelessWidget {
           builder: (context, state) => switch (state) {
             CertificateDetailInitialState() ||
             CertificateDetailLoadingState() => const CertificatesSkeleton(),
-            CertificateDetailNotFoundState() => const CertificateGone(),
+            CertificateDetailNotFoundState() => const ItemGone(
+              backRoute: AppRoutes.certificates,
+            ),
             CertificateDetailErrorState() => StoredDataError(
               onRetry: context.read<CertificateDetailCubit>().load,
             ),

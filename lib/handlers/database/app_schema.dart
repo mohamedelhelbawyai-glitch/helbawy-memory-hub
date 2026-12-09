@@ -4,7 +4,7 @@ typedef Migration = Future<void> Function(DatabaseExecutor db);
 
 /// The schema version is the length of this list. A released migration is never
 /// edited: later features append one.
-const List<Migration> appMigrations = [_createCertificates];
+const List<Migration> appMigrations = [_createCertificates, _createNotes];
 
 Future<void> _createCertificates(DatabaseExecutor db) async {
   const statements = [
@@ -44,6 +44,49 @@ CREATE TABLE certificate_files (
   name TEXT NOT NULL,
   kind TEXT NOT NULL CHECK (kind IN ('pdf','jpg','png')),
   size_bytes INTEGER NOT NULL
+)''',
+  ];
+  for (final statement in statements) {
+    await db.execute(statement);
+  }
+}
+
+Future<void> _createNotes(DatabaseExecutor db) async {
+  const statements = [
+    '''
+CREATE TABLE notes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  note_type TEXT NOT NULL CHECK (note_type IN ('idea', 'work', 'personal')),
+  is_favorite INTEGER NOT NULL DEFAULT 0 CHECK (is_favorite IN (0, 1)),
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  deleted_at INTEGER
+)''',
+    '''
+CREATE INDEX notes_listing
+ON notes (deleted_at, updated_at, created_at, id)''',
+    '''
+CREATE TABLE note_tags (
+  note_id INTEGER NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
+  position INTEGER NOT NULL,
+  label TEXT NOT NULL,
+  PRIMARY KEY (note_id, position)
+)''',
+    '''
+CREATE TABLE note_drafts (
+  draft_key TEXT PRIMARY KEY,
+  note_id INTEGER UNIQUE REFERENCES notes(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  note_type TEXT NOT NULL CHECK (note_type IN ('idea', 'work', 'personal')),
+  tags_json TEXT NOT NULL,
+  updated_at INTEGER NOT NULL,
+  CHECK (
+    (draft_key = 'new' AND note_id IS NULL) OR
+    (draft_key = 'edit:' || note_id AND note_id IS NOT NULL)
+  )
 )''',
   ];
   for (final statement in statements) {

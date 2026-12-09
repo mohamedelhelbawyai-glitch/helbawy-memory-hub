@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/clock.dart';
 import '../features/certificates/presentation/bloc/certificate_deletion_cubit.dart';
+import '../features/notes/presentation/bloc/note_deletion_cubit.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../navigation/app_router.dart';
 import '../navigation/refresh_listenable.dart';
@@ -14,7 +15,7 @@ import '../shared/blocs/settings/settings_cubit.dart';
 import '../shared/preferences/domain/entities/app_preferences.dart';
 import '../utils/style/theme/app_theme.dart';
 import 'app_locale.dart';
-import 'certificate_undo_listener.dart';
+import 'app_undo_listener.dart';
 import 'widgets/app_gate.dart';
 
 /// Owns the app-wide state holders and the router.
@@ -32,6 +33,8 @@ class _MyHubAppState extends State<MyHubApp> {
   late final AppLockBloc _lock = widget.locator<AppLockBloc>();
   late final CertificateDeletionCubit _deletion = widget
       .locator<CertificateDeletionCubit>();
+  late final NoteDeletionCubit _noteDeletion = widget
+      .locator<NoteDeletionCubit>();
   late final RefreshListenable _refresh = RefreshListenable([
     _settings.stream,
     _lock.stream,
@@ -59,6 +62,7 @@ class _MyHubAppState extends State<MyHubApp> {
     _settings.close();
     _lock.close();
     _deletion.close();
+    _noteDeletion.close();
     super.dispose();
   }
 
@@ -69,6 +73,7 @@ class _MyHubAppState extends State<MyHubApp> {
         BlocProvider.value(value: _settings),
         BlocProvider.value(value: _lock),
         BlocProvider.value(value: _deletion),
+        BlocProvider.value(value: _noteDeletion),
       ],
       child: BlocBuilder<SettingsCubit, SettingsState>(
         builder: (context, state) {
@@ -102,7 +107,7 @@ class _MyHubAppState extends State<MyHubApp> {
                   child: AppGate(
                     router: _router,
                     messengerKey: _messengerKey,
-                    child: CertificateUndoListener(
+                    child: AppUndoListener(
                       router: _router,
                       messengerKey: _messengerKey,
                       clock: widget.locator<Clock>(),

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/certificates/presentation/bloc/certificate_deletion_cubit.dart';
+import '../../features/notes/presentation/bloc/note_deletion_cubit.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../navigation/app_routes.dart';
 import '../../shared/blocs/app_lock/app_lock_bloc.dart';
@@ -131,6 +132,7 @@ class _AppGateState extends State<AppGate> {
           listener: (context, state) async {
             // What was deleted is erased, so there is nothing left to undo.
             context.read<CertificateDeletionCubit>().clear();
+            context.read<NoteDeletionCubit>().clear();
             await context.read<SettingsCubit>().reload();
             if (!mounted) return;
             // Drops any PIN screen still open over the welcome.

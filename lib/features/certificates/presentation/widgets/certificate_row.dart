@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../../../../shared/utils/date_format.dart';
+import '../../../../shared/widgets/app_card.dart';
+import '../../../../shared/widgets/tag_pill.dart';
 import '../../../../utils/style/app_dimensions.dart';
 import '../../../../utils/style/theme_context.dart';
 import '../../domain/entities/certificate.dart';
 import '../../domain/entities/certificate_status.dart';
-import 'certificate_card.dart';
-import 'certificate_date_format.dart';
 import 'certificate_file_tile.dart';
 import 'certificate_status_badge.dart';
-import 'tag_pill.dart';
 
 class CertificateRow extends StatelessWidget {
   const CertificateRow({
@@ -29,7 +29,7 @@ class CertificateRow extends StatelessWidget {
     final file = certificate.file;
     final tags = certificate.tags;
     final hidden = tags.length - _shownTags;
-    return CertificateCard(
+    return AppCard(
       onTap: onTap,
       child: Row(
         spacing: AppSpacing.s12,
@@ -53,7 +53,7 @@ class CertificateRow extends StatelessWidget {
                   style: context.typography.caption,
                 ),
                 Text(
-                  formatCertificateDate(context, certificate.issueDate),
+                  formatShortDate(context, certificate.issueDate),
                   style: context.typography.caption,
                 ),
                 Wrap(
