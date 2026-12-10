@@ -1,0 +1,12 @@
+ROLE: Dart file writer (Flutter, shared presentation helper).
+GOAL: Write lib/shared/goal_overview/presentation/widgets/goal_status_label.dart with one top-level function goalStatusLabel.
+CONTEXT: Package my_hub. Relative imports. `enum GoalStatus { inProgress, planned, done, abandoned }` is in lib/shared/goal_overview/domain/entities/goal_status.dart. AppLocalizations (lib/l10n/generated/app_localizations.dart) has getters goalStatusInProgress, goalStatusPlanned, goalStatusDone, goalStatusAbandoned. The switch-expression style of the attached certificate_status_badge.dart is the pattern.
+INPUT: certificate_status_badge.dart = style pattern.
+STEPS:
+1. Imports: `import '../../../../l10n/generated/app_localizations.dart';` and `import '../../domain/entities/goal_status.dart';`
+2. Doc `/// The name of [status] as the owner reads it.`
+3. `String goalStatusLabel(AppLocalizations l10n, GoalStatus status) => switch (status) { GoalStatus.inProgress => l10n.goalStatusInProgress, GoalStatus.planned => l10n.goalStatusPlanned, GoalStatus.done => l10n.goalStatusDone, GoalStatus.abandoned => l10n.goalStatusAbandoned };`
+MUST: exactly this function and imports.
+MUST NOT: add a class, flutter imports, or other comments.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

@@ -1,0 +1,19 @@
+ROLE: Technical writer (feature context file, Markdown).
+GOAL: Write lib/features/goals/goals.md, the context file of the Goals feature, in the same shape as notes.md.
+CONTEXT: Plain English, short sentences, no emojis. Facts to use (do not add others):
+- Purpose: the owner records goals with a title, why it matters, area, target date, status (In progress, Planned, Done, Abandoned), progress 0-100%, milestones, tags and a star; stored locally in SQLite (`my_hub.db`, tables `goals` and `goal_milestones`, schema version 3); no network. Spec: `specs/004-goals/`.
+- Flows (built in Slice A): Home row "Goals" with the count -> list (`/goals`) opening on In progress; four status tabs with counts; rows with title, area and date, progress bar, status and due badges, up to 2 tags +N, star that never reorders. Add (`/goals/new`, no tabs): title (80 characters), why it matters, area, optional target date, milestones (add, tick, drag or Move up / Move down, remove), tags; a past date asks "Save anyway" or "Change date" (D1); saving at 100% asks "Mark as Done" or "Not now" (D2); after saving the list shows the goal's tab with "Saved" (D9). Detail (`/goals/:id`): status badge, full title, tags, area and target date with days left / Due today / Overdue by N days (date alone for Done and Abandoned), progress slider in 5% steps that saves on release and moves Planned to In progress (D4, D7), slider off for Done / Abandoned and when milestones set progress, milestone ticks that recompute progress (also for Done goals), "Goal reached. Nice work." / "You set this goal aside.", why it matters, star; failed saves revert and say "Could not save. Try again."; missing goal shows "This item is gone".
+- Rules: progress with milestones = done share rounded half up (D5); milestones with an empty title are dropped on save; completion date set on Done and cleared on leaving Done (D3); due badges only for open goals, counted by local calendar day (D20); setting the star does not change Updated (D19); form entries survive background and App lock but not closing the app (D16); repeated taps ignored while running (D17).
+- State holders table: `GoalsListCubit` (list, tab, star), `GoalDetailCubit` (one goal: progress, milestones, star, the Done question), `GoalFormBloc` (new goal form, past-date and Done questions, save).
+- Decisions: point to D1-D20 in `specs/004-goals/spec.md` and the plan `specs/004-goals/plan.md`; list only the key ones: D1, D2, D5, D7, D8 (milestone order only in the form), D9, D14 (Home empty state only when all three areas are 0), D16.
+- Layers: `domain/` entities (`Goal`, `GoalMilestone`, `GoalDraft`, `GoalProgress`, `GoalCompletion`, `GoalListQuery`), repository interface, one use case per action; `data/` row models, SQL datasource, `GoalRepositoryImpl`, `GoalCountImpl`, `GoalsInProgressImpl`; `presentation/` `bloc/`, `pages/`, `widgets/`.
+- Depends on: `core/`, `handlers/database/`, `shared/goal_overview/` (status, due, summary, count and in-progress interfaces, and the shared row widgets used by Home), `shared/local_data/`, shared widgets, `navigation/app_routes.dart`. Home reads goals only through `shared/goal_overview/`.
+- Status: Slice A of WI-0005 built (T001-T109): list by status, add, detail tracking, Home Goals row. Slice B pending: edit, status chips, delete with Undo, Home "Goals in progress", search, filter and sort.
+INPUT: notes.md = pattern (same headings: Purpose, Flows, State holders, Decisions, Layers, Depends on, Status).
+STEPS:
+1. Title `# goals`.
+2. One section per pattern heading, filled only with the facts above.
+MUST: every heading of the pattern; the state holder table; the Slice A / Slice B status.
+MUST NOT: invent features, files or decisions; use emojis.
+OUTPUT: only the Markdown content, no code fences around it, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

@@ -1,0 +1,30 @@
+ROLE: Dart file writer (Flutter StatefulWidget).
+GOAL: Write lib/features/goals/presentation/widgets/goal_milestone_row.dart: GoalMilestoneRow, one milestone in the goal form.
+CONTEXT: Package my_hub, relative imports, design tokens only. Available:
+- ../../domain/entities/goal_milestone_draft.dart: GoalMilestoneDraft { int key; String title; bool isDone; }.
+- ../../../../shared/utils/typed_text_direction.dart: `TextDirection? typedTextDirection(String text)`.
+- ../../../../shared/widgets/app_icon.dart: `AppIcon(String path)` (const constructor).
+- ../../../../utils/assets/app_assets_icons.dart: AppAssetsIcons.gripVertical, chevronUp, chevronDown, x.
+- ../../../../utils/style/app_dimensions.dart: AppSizes.touchTarget (double).
+- l10n: goalMilestoneHint, goalMilestoneMoveUp, goalMilestoneMoveDown, goalMilestoneRemove.
+The attached goal_favorite_button.dart shows the IconButton style with touch-target constraints.
+INPUT: goal_favorite_button.dart = IconButton pattern.
+STEPS:
+1. Imports in this order: 'package:flutter/material.dart'; blank; '../../../../l10n/generated/app_localizations.dart'; '../../../../shared/utils/typed_text_direction.dart'; '../../../../shared/widgets/app_icon.dart'; '../../../../utils/assets/app_assets_icons.dart'; '../../../../utils/style/app_dimensions.dart'; '../../domain/entities/goal_milestone_draft.dart'.
+2. Doc `/// One milestone in the form: drag handle, done box, title, move and remove.\n/// When the title would be too narrow beside the controls, it takes its own\n/// line under them.`
+3. `class GoalMilestoneRow extends StatefulWidget { const GoalMilestoneRow({super.key, required this.milestone, required this.index, required this.isLast, required this.onDoneChanged, required this.onTitleChanged, required this.onMoveUp, required this.onMoveDown, required this.onRemove}); final GoalMilestoneDraft milestone; /// Its place in the list; the first cannot move up. final int index; /// The last cannot move down. final bool isLast; final ValueChanged<bool> onDoneChanged; final ValueChanged<String> onTitleChanged; final VoidCallback onMoveUp; final VoidCallback onMoveDown; final VoidCallback onRemove; @override State<GoalMilestoneRow> createState() => _GoalMilestoneRowState(); }`
+4. `class _GoalMilestoneRowState extends State<GoalMilestoneRow> {`
+   `/// The title needs this many touch targets of width beside the controls.` `static const _titleTouchTargets = 2;`
+   `late final _title = TextEditingController(text: widget.milestone.title);`
+   `@override void dispose() { _title.dispose(); super.dispose(); }`
+   build:
+   `final l10n = AppLocalizations.of(context);`
+   `final leading = [ReorderableDragStartListener(index: widget.index, child: const SizedBox.square(dimension: AppSizes.touchTarget, child: Center(child: AppIcon(AppAssetsIcons.gripVertical)))), Checkbox(value: widget.milestone.isDone, onChanged: (isDone) => widget.onDoneChanged(isDone ?? false))];`
+   `final trailing = [_RowButton(tooltip: l10n.goalMilestoneMoveUp, iconPath: AppAssetsIcons.chevronUp, onPressed: widget.index == 0 ? null : widget.onMoveUp), _RowButton(tooltip: l10n.goalMilestoneMoveDown, iconPath: AppAssetsIcons.chevronDown, onPressed: widget.isLast ? null : widget.onMoveDown), _RowButton(tooltip: l10n.goalMilestoneRemove, iconPath: AppAssetsIcons.x, onPressed: widget.onRemove)];`
+   `final title = TextField(controller: _title, textDirection: typedTextDirection(_title.text), decoration: InputDecoration(hintText: l10n.goalMilestoneHint), onChanged: widget.onTitleChanged);`
+   `return LayoutBuilder(builder: (context, constraints) { final controlsWidth = AppSizes.touchTarget * (leading.length + trailing.length); final titleWidth = MediaQuery.textScalerOf(context).scale(AppSizes.touchTarget * _titleTouchTargets); if (constraints.maxWidth - controlsWidth >= titleWidth) { return Row(children: [...leading, Expanded(child: title), ...trailing]); } return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Row(children: [...leading, const Spacer(), ...trailing]), title]); });`
+5. `class _RowButton extends StatelessWidget { const _RowButton({required this.tooltip, required this.iconPath, required this.onPressed}); final String tooltip; final String iconPath; /// Null when the button does nothing here. final VoidCallback? onPressed;` build: `IconButton(onPressed: onPressed, tooltip: tooltip, constraints: const BoxConstraints(minWidth: AppSizes.touchTarget, minHeight: AppSizes.touchTarget), icon: AppIcon(iconPath))`.
+MUST: exactly these members and doc comments; dispose the controller.
+MUST NOT: read a bloc, hard-code colors, sizes or strings, add other comments.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

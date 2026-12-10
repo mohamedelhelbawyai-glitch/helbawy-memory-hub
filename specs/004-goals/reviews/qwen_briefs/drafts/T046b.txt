@@ -1,0 +1,137 @@
+test(
+  'delete hides the goal from list, count and in-progress',
+  () async {
+    final id = value(await repository.create(reading));
+    value(await repository.delete(id));
+    expect(value(await repository.list()), isEmpty);
+    expect(value(await repository.count()), 0);
+    expect(value(await repository.listInProgress(limit: 3)), isEmpty);
+    expect(await repository.delete(id), failsWith(FailureKind.notFound));
+  },
+);
+
+test(
+  'restore brings every value back unchanged',
+  () async {
+    final id = value(await repository.create(reading));
+    value(await repository.setFavorite(id, isFavorite: true));
+    final before = value(await repository.find(id));
+    clock.advance(const Duration(minutes: 5));
+    value(await repository.delete(id));
+    value(await repository.restore(id));
+    expect(value(await repository.find(id)), before);
+    expect(await repository.restore(id), failsWith(FailureKind.notFound));
+  },
+);
+
+test(
+  'listInProgress returns at most the limit, newest updated first',
+  () async {
+    for (final title in ['a', 'b', 'c', 'd']) {
+      await repository.create(GoalDraft(title: title, status: GoalStatus.inProgress, progress: 10));
+      clock.advance(const Duration(seconds: 1));
+    }
+    await repository.create(const GoalDraft(title: 'planned'));
+    expect(value(await repository.listInProgress(limit: 3)).map((goal) => goal.title), ['d', 'c', 'b']);
+  },
+);
+
+test(
+  'SQLITE_FULL and ENOSPC map to storageFull, other write errors to saveFailed',
+  () async {
+    final db = await database.open();
+    final pages = (await db.rawQuery('PRAGMA page_count'))
+        .single
+        .values
+        .single;
+    await db.rawQuery('PRAGMA max_page_count = $pages');
+
+    expect(
+      await repository.create(GoalDraft(title: 'Huge', whyItMatters: 'x' * 200000)),
+      failsWith(FailureKind.storageFull),
+    );
+
+    await db.rawQuery('PRAGMA max_page_count = 1073741823');
+    await db.execute(
+      'CREATE TRIGGER abort_goals BEFORE INSERT ON goals '
+      "BEGIN SELECT RAISE(ABORT, 'broken'); END",
+    );
+
+    expect(
+      await repository.create(const GoalDraft(title: 'Fail')),
+      failsWith(FailureKind.saveFailed),
+    );
+  },
+);
+
+test(
+  'a damaged database maps reads to storageUnreadable',
+  () async {
+    await repository.create(const GoalDraft(title: 'Kept'));
+    await database.close();
+    storage.databaseFile.writeAsStringSync('garbage ' * 200);
+    (repository, draftRepository) = build(storage.database());
+
+    expect(await repository.list(), failsWith(FailureKind.storageUnreadable));
+    expect(await repository.count(), failsWith(FailureKind.storageUnreadable));
+    expect(await repository.find(1), failsWith(FailureKind.storageUnreadable));
+  },
+);
+
+test(
+  'GoalCountImpl.watch emits now and after each change',
+  () async {
+    final counts = <int>[];
+    final sub = GoalCountImpl(repository)
+        .watch()
+        .listen((result) => counts.add(value(result)));
+    addTearDown(sub.cancel);
+
+    Future<void> reaches(int length) async {
+      while (counts.length < length) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+    }
+
+    await reaches(1);
+    final id = value(await repository.create(const GoalDraft(title: 'One')));
+    await reaches(2);
+    await repository.delete(id);
+    await reaches(3);
+    await repository.restore(id);
+    await reaches(4);
+
+    expect(counts, [0, 1, 0, 1]);
+  },
+);
+
+test(
+  'GoalsInProgressImpl.watch emits now and after each change',
+  () async {
+    final lists = <List<String>>[];
+    final sub = GoalsInProgressImpl(repository).watch(limit: 3).listen((result) => lists.add([for (final goal in value(result)) goal.title]));
+    addTearDown(sub.cancel);
+
+    Future<void> reaches(int length) async {
+      while (lists.length < length) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+    }
+
+    await reaches(1);
+    final id = value(await repository.create(reading));
+    await reaches(2);
+    value(await GoalsInProgressImpl(repository).setFavorite(id, isFavorite: true));
+    await reaches(3);
+    expect(lists, [[], ['Read 24 books'], ['Read 24 books']]);
+  },
+);
+}
+
+final class _FullDiskDatasource extends GoalLocalDatasource {
+  _FullDiskDatasource(super.database);
+
+  @override
+  Future<int> insert(GoalDraft draft, {required DateTime now}) =>
+      throw const FileSystemException('full', 'db', OSError('No space', 28));
+}

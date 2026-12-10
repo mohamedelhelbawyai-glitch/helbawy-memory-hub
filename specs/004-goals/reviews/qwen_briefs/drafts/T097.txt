@@ -1,0 +1,1 @@
+GoRoute(path: ':id', builder: (context, state) => BlocProvider(key: ValueKey(idOf(state)), create: (_) => locator<GoalDetailCubit>(param1: idOf(state))..load(), child: GoalDetailPage(clock: clock),),),

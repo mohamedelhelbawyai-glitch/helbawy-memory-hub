@@ -1,0 +1,21 @@
+ROLE: Dart file writer (domain use case).
+GOAL: Write lib/features/goals/domain/usecases/save_new_goal.dart.
+CONTEXT: Use cases are thin `final class`es with a const constructor, one per file, copying the attached pattern save_new_note.dart. GoalRepository (../repositories/goal_repository.dart) has: changes, list(), listInProgress, count(), find(int), create(GoalDraft), update, saveTracking(Goal) -> Future<Result<void>>, markDone(int), setFavorite(int, {required bool isFavorite}), delete, restore. Result (../../../../core/result.dart) is sealed with `Success(value)` and `Failed(failure)`.
+INPUT: save_new_note.dart = pattern.
+STEPS: write exactly this file content:
+import '../../../../core/result.dart';
+import '../entities/goal_draft.dart';
+import '../repositories/goal_repository.dart';
+
+final class SaveNewGoal {
+  const SaveNewGoal(this._goals);
+
+  final GoalRepository _goals;
+
+  Future<Result<int>> call(GoalDraft draft) =>
+      _goals.create(draft.resolvedForSave());
+}
+MUST: identical names, imports and code as above.
+MUST NOT: add members, imports or comments beyond the ones shown.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

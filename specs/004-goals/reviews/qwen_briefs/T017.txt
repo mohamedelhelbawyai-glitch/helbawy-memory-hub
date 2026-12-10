@@ -1,0 +1,19 @@
+ROLE: Dart unit-test writer (package my_hub).
+GOAL: Write test/shared/goal_overview/goal_due_test.dart testing GoalDue.of and GoalStatus.isOpen.
+CONTEXT: Code under test (written after this test):
+- package:my_hub/shared/goal_overview/domain/entities/goal_status.dart: `enum GoalStatus { inProgress, planned, done, abandoned; bool get isOpen; }` (isOpen true only for planned and inProgress).
+- package:my_hub/shared/goal_overview/domain/entities/goal_due.dart: `sealed class GoalDue { static const soonDays = 14; static GoalDue? of({required GoalStatus status, required DateTime? targetDate, required DateTime today}); }` with subclasses `final class GoalDueToday extends GoalDue` (const GoalDueToday()), `final class GoalDaysLeft extends GoalDue` (const GoalDaysLeft(this.days); final int days; bool get isSoon => days <= soonDays), `final class GoalOverdue extends GoalDue` (const GoalOverdue(this.days); final int days). of returns null when the status is not open or targetDate is null; otherwise days = whole calendar days from today to targetDate: 0 → GoalDueToday, >0 → GoalDaysLeft(days), <0 → GoalOverdue(-days).
+INPUT: certificate_status_test.dart = pattern (a `today` with a late time, a helper building dates by day offset).
+STEPS:
+1. `final today = DateTime(2026, 12, 5, 23, 59);` and helper `GoalDue? dueIn(int days, {GoalStatus status = GoalStatus.inProgress}) => GoalDue.of(status: status, targetDate: DateTime(2026, 12, 5 + days), today: today);`
+2. test('no target date has no due badge'): GoalDue.of(status: GoalStatus.inProgress, targetDate: null, today: today) isNull.
+3. test('Done and Abandoned goals have no due badge'): dueIn(-3, status: GoalStatus.done) isNull; dueIn(-3, status: GoalStatus.abandoned) isNull; dueIn(3, status: GoalStatus.done) isNull.
+4. test('today is due today'): expect(dueIn(0), isA<GoalDueToday>()); also for status planned.
+5. test('tomorrow is one day left and soon'): `final due = dueIn(1) as GoalDaysLeft;` expect due.days 1 and due.isSoon isTrue.
+6. test('14 days left is soon, 15 is not'): (dueIn(14) as GoalDaysLeft).isSoon isTrue; (dueIn(15) as GoalDaysLeft).isSoon isFalse; (dueIn(15) as GoalDaysLeft).days == 15.
+7. test('yesterday is overdue by one day'): `final due = dueIn(-1) as GoalOverdue;` expect due.days 1.
+8. test('isOpen is true only for Planned and In progress'): expect GoalStatus.planned.isOpen isTrue, inProgress isTrue, done isFalse, abandoned isFalse.
+MUST: imports flutter_test, goal_due.dart and goal_status.dart via package:my_hub/...; all tests inside `void main() { ... }`.
+MUST NOT: invent other APIs, add comments.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

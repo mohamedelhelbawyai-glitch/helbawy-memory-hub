@@ -1,0 +1,13 @@
+ROLE: Dart file writer for a Flutter app.
+GOAL: Write lib/features/goals/domain/entities/goal_milestone_draft.dart: an immutable value class GoalMilestoneDraft.
+CONTEXT: Pure Dart, no imports. Pattern: note.dart (final class, const constructor with required named fields, operator == and hashCode).
+INPUT: note.dart = pattern.
+STEPS:
+1. Doc comment `/// A milestone as edited in the goal form. [key] identifies it within one form (it is the milestone id for saved milestones).`
+2. `final class GoalMilestoneDraft` with `const GoalMilestoneDraft({required this.key, this.title = '', this.isDone = false});` and fields `final int key; final String title; final bool isDone;`
+3. `GoalMilestoneDraft copyWith({String? title, bool? isDone}) => GoalMilestoneDraft(key: key, title: title ?? this.title, isDone: isDone ?? this.isDone);`
+4. `operator ==` comparing `other is GoalMilestoneDraft && other.key == key && other.title == title && other.isDone == isDone`; `hashCode => Object.hash(key, title, isDone)`.
+MUST: @override on == and hashCode.
+MUST NOT: add imports or other members.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

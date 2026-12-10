@@ -1,0 +1,38 @@
+ROLE: Dart file editor (Flutter Cubit).
+GOAL: Return the full updated lib/features/goals/presentation/bloc/goals_list_cubit.dart with search, filter and sort methods.
+CONTEXT: GoalListQuery has copyWith({status, search, favoritesOnly, tags, sort}), withoutFilters() (keeps status and search) and cleared() (keeps status only). enum GoalSort { recentlyUpdated, titleAToZ, targetDate } is in goal_list_query.dart (already imported).
+INPUT: goals_list_cubit.dart = file to change.
+STEPS:
+1. Change the class doc to `/// The Goals list: one status tab, its counts, search, filters and sort, and the star on each row.`
+2. Replace the body of selectStatus with `_show(_query.copyWith(status: status));` (keep its doc).
+3. After selectStatus add, in this order:
+  /// Shows the goals of the tab whose title or tags contain [text].
+  void search(String text) => _show(_query.copyWith(search: text));
+
+  /// Takes the filters and sort from the sheet; keeps the tab and the search.
+  void applyQuery(GoalListQuery query) =>
+      _show(query.copyWith(status: _query.status, search: _query.search));
+
+  void removeFavoritesOnly() => _show(_query.copyWith(favoritesOnly: false));
+
+  void removeTag(String tag) =>
+      _show(_query.copyWith(tags: {..._query.tags}..remove(tag)));
+
+  void resetSort() => _show(_query.copyWith(sort: GoalSort.recentlyUpdated));
+
+  /// Drops filters and sort; keeps the search.
+  void clearFilters() => _show(_query.withoutFilters());
+
+  /// Drops filters, sort and the search.
+  void clearAll() => _show(_query.cleared());
+
+  void _show(GoalListQuery query) {
+    _query = query;
+    final current = state;
+    if (current is GoalsListLoadedState) emit(current.copyWith(query: _query));
+  }
+4. Change the doc of the `_query` field to `/// Kept here so a tab or search chosen before the first read still applies.`
+MUST: everything else unchanged and in the same order.
+MUST NOT: other changes; new imports; "..." abbreviations (the Dart spread `{..._query.tags}` is required code, keep it).
+OUTPUT: only the full Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

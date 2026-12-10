@@ -1,0 +1,19 @@
+ROLE: Dart file writer (Flutter widget).
+GOAL: Write lib/features/goals/presentation/widgets/goal_facts_card.dart with the widget GoalFactsCard showing a goal's area and target date.
+CONTEXT: Copy the style of certificate_facts_card.dart (AppCard around a Column of LabelledSections split by a Divider). Package my_hub, Flutter, design tokens only. Available APIs:
+- `Goal` (../../domain/entities/goal.dart) has `String? area`, `DateTime? targetDate`, `GoalStatus status`.
+- `sealed class GoalDue` (../../../../shared/goal_overview/domain/entities/goal_due.dart) with `static GoalDue? of({required GoalStatus status, required DateTime? targetDate, required DateTime today})` (null when the goal is Done/Abandoned or has no date) and subclasses `GoalDueToday()`, `GoalDaysLeft(int days)`, `GoalOverdue(int days)`.
+- `String formatShortDate(BuildContext context, DateTime date)` in ../../../../shared/utils/date_format.dart.
+- `TextDirection? typedTextDirection(String text)` in ../../../../shared/utils/typed_text_direction.dart.
+- AppLocalizations: `fieldArea`, `fieldTargetDate`, `goalNoValue`, `goalDueToday`, `String goalDaysLeft(int n)`, `String goalOverdueBy(int n)`, `String goalTargetDateLine(String date, String due)`.
+- `LabelledSection({required String label, required Widget child})` in ../../../../shared/widgets/labelled_section.dart; `AppCard({required Widget child})` in ../../../../shared/widgets/app_card.dart; `AppSpacing.s12` in ../../../../utils/style/app_dimensions.dart; `context.typography.body` from ../../../../utils/style/theme_context.dart.
+INPUT: certificate_facts_card.dart = pattern.
+STEPS:
+1. Imports in this order: 'package:flutter/material.dart'; blank; '../../../../l10n/generated/app_localizations.dart'; '../../../../shared/goal_overview/domain/entities/goal_due.dart'; '../../../../shared/utils/date_format.dart'; '../../../../shared/utils/typed_text_direction.dart'; '../../../../shared/widgets/app_card.dart'; '../../../../shared/widgets/labelled_section.dart'; '../../../../utils/style/app_dimensions.dart'; '../../../../utils/style/theme_context.dart'; '../../domain/entities/goal.dart'.
+2. `/// Area and target date, with how the date stands today.` `class GoalFactsCard extends StatelessWidget { const GoalFactsCard({super.key, required this.goal, required this.today}); final Goal goal; final DateTime today;`
+3. build: `final l10n = AppLocalizations.of(context); final area = goal.area;` return `AppCard(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: AppSpacing.s12, children: [ LabelledSection(label: l10n.fieldArea, child: Text(area ?? l10n.goalNoValue, textDirection: area == null ? null : typedTextDirection(area), style: context.typography.body)), const Divider(), LabelledSection(label: l10n.fieldTargetDate, child: Text(_targetDate(context, l10n), style: context.typography.body)) ]))`.
+4. `String _targetDate(BuildContext context, AppLocalizations l10n) { final date = goal.targetDate; if (date == null) return l10n.goalNoValue; final shown = formatShortDate(context, date); final due = GoalDue.of(status: goal.status, targetDate: date, today: today); return switch (due) { null => shown, GoalDueToday() => l10n.goalTargetDateLine(shown, l10n.goalDueToday), GoalDaysLeft(:final days) => l10n.goalTargetDateLine(shown, l10n.goalDaysLeft(days)), GoalOverdue(:final days) => l10n.goalTargetDateLine(shown, l10n.goalOverdueBy(days)), }; }`
+MUST: exactly one public class GoalFactsCard with the method _targetDate; the imports above.
+MUST NOT: add badges, other fields, private widget classes, or comments beyond the class doc comment.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

@@ -1,0 +1,28 @@
+void _registerGoalData(
+  GetIt locator, {
+  GoalRepository? goals,
+}) {
+  locator
+    ..registerLazySingleton(() => GoalLocalDatasource(locator()))
+    ..registerLazySingleton<GoalRepository>(
+      () =>
+          goals ??
+          GoalRepositoryImpl(locator(), locator(), locator()),
+    )
+    ..registerLazySingleton<GoalCount>(() => GoalCountImpl(locator()))
+    ..registerLazySingleton<GoalsInProgress>(() => GoalsInProgressImpl(locator()));
+}
+
+void _registerGoalUseCases(GetIt locator) {
+  locator
+    ..registerFactory(() => LoadGoals(locator()))
+    ..registerFactory(() => WatchGoals(locator()))
+    ..registerFactory(() => GetGoal(locator()))
+    ..registerFactory(() => SaveNewGoal(locator()))
+    ..registerFactory(() => SetGoalFavorite(locator()))
+    ..registerFactory(() => SetGoalProgress(locator()))
+    ..registerFactory(() => SetGoalMilestoneDone(locator()))
+    ..registerFactory(() => MarkGoalDone(locator()))
+    ..registerFactory(() => const ValidateGoal())
+    ..registerFactory(() => const CheckPastTargetDate());
+}

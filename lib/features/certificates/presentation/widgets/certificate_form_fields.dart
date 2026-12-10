@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../../shared/widgets/app_date_input.dart';
 import '../../../../shared/widgets/app_text_input.dart';
 import '../../../../shared/widgets/tag_editor.dart';
 import '../../../../utils/style/app_dimensions.dart';
@@ -10,7 +11,6 @@ import '../../domain/usecases/validate_certificate.dart';
 import '../bloc/certificate_form_bloc.dart';
 import 'attach_source_sheet.dart';
 import 'certificate_attachment_panel.dart';
-import 'certificate_date_input.dart';
 import 'certificate_form_messages.dart';
 
 /// Every field of the form, in order.
@@ -71,7 +71,7 @@ class CertificateFormFields extends StatelessWidget {
         ),
         KeyedSubtree(
           key: fieldKeys[CertificateError.issueDateMissing],
-          child: CertificateDateInput(
+          child: AppDateInput(
             label: l10n.fieldIssueDate,
             value: draft.issueDate,
             today: today,
@@ -82,7 +82,7 @@ class CertificateFormFields extends StatelessWidget {
         ),
         KeyedSubtree(
           key: fieldKeys[CertificateError.expiryBeforeIssue],
-          child: CertificateDateInput(
+          child: AppDateInput(
             label: l10n.fieldExpiryDate,
             value: draft.expiryDate,
             today: today,

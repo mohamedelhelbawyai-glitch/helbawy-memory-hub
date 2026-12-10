@@ -1,3 +1,5 @@
+import '../shared/goal_overview/domain/entities/goal_status.dart';
+
 /// Route paths for the app. Use these constants instead of raw strings.
 abstract final class AppRoutes {
   static const home = '/';
@@ -24,6 +26,31 @@ abstract final class AppRoutes {
 
   static String noteEdit(int id, {bool focusBody = false}) =>
       '${note(id)}/edit${focusBody ? '?focus=body' : ''}';
+
+  static const goals = '/goals';
+  static const goalNew = '$goals/new';
+
+  static String goal(int id) => '$goals/$id';
+
+  static String goalEdit(int id) => '${goal(id)}/edit';
+
+  static const _status = 'status';
+  static const _goal = 'goal';
+
+  /// The list after a new goal is saved, on that goal's tab.
+  static String goalsShowing(GoalStatus status, {required int goalId}) =>
+      '$goals?$_status=${status.name}&$_goal=$goalId';
+
+  /// The tab and goal asked for by [goalsShowing]; null when either is
+  /// missing or unknown.
+  static ({GoalStatus status, int goalId})? goalsShowingOf(
+    Map<String, String> query,
+  ) {
+    final status = GoalStatus.values.asNameMap()[query[_status]];
+    final goalId = int.tryParse(query[_goal] ?? '');
+    if (status == null || goalId == null) return null;
+    return (status: status, goalId: goalId);
+  }
 
   static const _purpose = 'purpose';
 

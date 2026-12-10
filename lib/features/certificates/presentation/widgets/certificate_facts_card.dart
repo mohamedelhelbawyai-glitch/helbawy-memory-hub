@@ -4,12 +4,12 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../shared/utils/date_format.dart';
 import '../../../../shared/widgets/app_badge.dart';
 import '../../../../shared/widgets/app_card.dart';
+import '../../../../shared/widgets/labelled_section.dart';
 import '../../../../utils/style/app_dimensions.dart';
 import '../../../../utils/style/theme_context.dart';
 import '../../domain/entities/certificate.dart';
 import '../../domain/entities/certificate_status.dart';
 import 'certificate_status_badge.dart';
-import 'labelled_section.dart';
 
 /// Issuer, dates and credential ID.
 class CertificateFactsCard extends StatelessWidget {

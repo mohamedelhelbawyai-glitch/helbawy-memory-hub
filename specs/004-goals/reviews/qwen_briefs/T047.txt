@@ -1,0 +1,18 @@
+ROLE: Dart file writer (data layer mapper).
+GOAL: Write lib/features/goals/data/models/goal_milestone_row_model.dart.
+CONTEXT: Pattern note_row_model.dart (abstract final class with static mapping functions). Imports (relative):
+import '../../domain/entities/goal_milestone.dart';
+import '../../domain/entities/goal_milestone_draft.dart';
+GoalMilestone(id:, title:, isDone:); GoalMilestoneDraft has key, title, isDone. Table goal_milestones columns: id, goal_id, position, title, is_done (0/1).
+INPUT: note_row_model.dart = pattern.
+STEPS: write exactly:
+/// Translates between `goal_milestones` rows and milestones.
+abstract final class GoalMilestoneRowModel {
+  static Map<String, Object?> rowOf(int goalId, int position, GoalMilestoneDraft milestone) => {'goal_id': goalId, 'position': position, 'title': milestone.title, 'is_done': milestone.isDone ? 1 : 0};
+
+  static GoalMilestone milestoneOf(Map<String, Object?> row) => GoalMilestone(id: row['id']! as int, title: row['title']! as String, isDone: (row['is_done']! as int) == 1);
+}
+MUST: the two imports and exactly this class.
+MUST NOT: add anything else.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

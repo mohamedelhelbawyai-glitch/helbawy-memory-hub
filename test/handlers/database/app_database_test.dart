@@ -24,10 +24,10 @@ void main() {
   Future<int> rows(AppDatabase database) async =>
       (await (await database.open()).query('file_cleanup')).length;
 
-  test('creates schema version 2 and marks it with the sidecar', () async {
+  test('creates schema version 3 and marks it with the sidecar', () async {
     final db = await storage.database().open();
 
-    expect(await db.getVersion(), 2);
+    expect(await db.getVersion(), 3);
     final tables = await db.query('sqlite_master', columns: ['name']);
     expect(
       tables.map((row) => row['name']),
@@ -41,6 +41,10 @@ void main() {
         'notes_listing',
         'note_tags',
         'note_drafts',
+        'goals',
+        'goals_listing',
+        'goal_milestones',
+        'goal_tags',
       ]),
     );
     expect(storage.sidecar.existsSync(), isTrue);
@@ -74,7 +78,7 @@ void main() {
       });
       await v1.close();
 
-      final v2 = storage.database();
+      final v2 = storage.database(migrations: appMigrations.take(2).toList());
       final v2Db = await v2.open();
 
       expect(await v2Db.getVersion(), 2);
@@ -173,6 +177,104 @@ void main() {
 
     expect(await db.query('note_tags'), isEmpty);
     expect(await db.query('note_drafts'), isEmpty);
+  });
+
+  test('upgrades from v2 to v3 keeping certificates and notes', () async {
+    final v2 = storage.database(migrations: appMigrations.take(2).toList());
+    final v2Db = await v2.open();
+    expect(await v2Db.getVersion(), 2);
+    await v2Db.insert('certificates', {
+      'title': 'Cloud',
+      'issuer': 'Academy',
+      'issue_date': '2025-03-14',
+      'created_at': 1000,
+      'updated_at': 1000,
+    });
+    await v2Db.insert('notes', {
+      'title': 'Idea',
+      'body': 'B',
+      'note_type': 'idea',
+      'created_at': 1000,
+      'updated_at': 1000,
+    });
+    await v2.close();
+
+    final v3Db = await storage.database().open();
+    expect(await v3Db.getVersion(), 3);
+    final tables = await v3Db.query('sqlite_master', columns: ['name']);
+    expect(
+      tables.map((row) => row['name']),
+      containsAll(['goals', 'goals_listing', 'goal_milestones', 'goal_tags']),
+    );
+    expect((await v3Db.query('certificates')).single['title'], 'Cloud');
+    expect((await v3Db.query('notes')).single['title'], 'Idea');
+  });
+
+  test('enforces goals CHECK constraints and ON DELETE CASCADE', () async {
+    final db = await storage.database().open();
+
+    Map<String, Object?> goal({
+      String status = 'planned',
+      int progress = 0,
+      int? completedAt,
+    }) => {
+      'title': 'Read',
+      'status': status,
+      'progress': progress,
+      'completed_at': completedAt,
+      'created_at': 1,
+      'updated_at': 1,
+    };
+
+    await expectLater(
+      db.insert('goals', goal(status: 'unknown')),
+      throwsA(isA<DatabaseException>()),
+    );
+    await expectLater(
+      db.insert('goals', goal(progress: -1)),
+      throwsA(isA<DatabaseException>()),
+    );
+    await expectLater(
+      db.insert('goals', goal(progress: 101)),
+      throwsA(isA<DatabaseException>()),
+    );
+    await expectLater(
+      db.insert('goals', goal(status: 'done')),
+      throwsA(isA<DatabaseException>()),
+    );
+    await expectLater(
+      db.insert('goals', goal(completedAt: 5)),
+      throwsA(isA<DatabaseException>()),
+    );
+
+    final goalId = await db.insert(
+      'goals',
+      goal(status: 'done', progress: 100, completedAt: 5),
+    );
+
+    await expectLater(
+      db.insert('goal_milestones', {
+        'goal_id': goalId,
+        'position': 0,
+        'title': '  ',
+      }),
+      throwsA(isA<DatabaseException>()),
+    );
+
+    await db.insert('goal_milestones', {
+      'goal_id': goalId,
+      'position': 0,
+      'title': 'Chapter 1',
+    });
+    await db.insert('goal_tags', {
+      'goal_id': goalId,
+      'position': 0,
+      'label': 'books',
+    });
+
+    await db.delete('goals', where: 'id = ?', whereArgs: [goalId]);
+    expect(await db.query('goal_milestones'), isEmpty);
+    expect(await db.query('goal_tags'), isEmpty);
   });
 
   test('turns foreign keys on and keeps temporary data in memory', () async {

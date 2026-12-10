@@ -1,0 +1,15 @@
+ROLE: Dart file writer (pure domain code).
+GOAL: Write lib/shared/goal_overview/domain/entities/goal_due.dart: the sealed GoalDue type and its factory GoalDue.of.
+CONTEXT: Imports (relative): '../../../../core/calendar_date.dart' (top-level `int daysBetween(DateTime from, DateTime to)`, whole calendar days) and 'goal_status.dart' (enum GoalStatus with `bool get isOpen`). Pattern certificate_status.dart shows the static `of` rule style. goal_due_test.dart is the test this file must pass.
+INPUT: certificate_status.dart = pattern; goal_due_test.dart = tests to pass.
+STEPS:
+1. Doc comment `/// How a goal's target date stands today. Only open goals with a date have one.`
+2. `sealed class GoalDue { const GoalDue(); static const soonDays = 14; static GoalDue? of({required GoalStatus status, required DateTime? targetDate, required DateTime today}) {...} }`
+   Body of of: `if (!status.isOpen || targetDate == null) return null; final days = daysBetween(today, targetDate); if (days == 0) return const GoalDueToday(); return days > 0 ? GoalDaysLeft(days) : GoalOverdue(-days);`
+3. `/// The target date is today.` `final class GoalDueToday extends GoalDue { const GoalDueToday(); }`
+4. `/// [days] whole days remain.` `final class GoalDaysLeft extends GoalDue { const GoalDaysLeft(this.days); final int days; /// Within [GoalDue.soonDays] days. bool get isSoon => days <= GoalDue.soonDays; }`
+5. `/// The target date passed [days] whole days ago.` `final class GoalOverdue extends GoalDue { const GoalOverdue(this.days); final int days; }`
+MUST: exactly these class names, members and imports.
+MUST NOT: add equality, other members or imports.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

@@ -1,0 +1,164 @@
+group('Goals list search, filter and sort', () {
+  Finder searchField() => find.byType(TextField);
+  String searchText(WidgetTester tester) => tester.widget<TextField>(searchField()).controller!.text;
+  Future<void> search(WidgetTester tester, String text) async { await tester.enterText(searchField(), text); await tester.pumpAndSettle(); }
+  Future<void> openSheet(AppHarness app) => app.tap(find.textContaining('Filter and sort'));
+  void seedTagged(AppHarness app) => app.goals.items.addAll([
+    aGoal(id: 1, title: 'Run a marathon', tags: const ['health'], updatedAt: DateTime(2026, 12, 5), targetDate: DateTime(2027, 3, 1)),
+    aGoal(id: 2, title: 'Read books', tags: const ['learning'], updatedAt: DateTime(2026, 12, 4), isFavorite: true),
+    aGoal(id: 3, title: 'Cook weekly', tags: const ['health', 'home'], updatedAt: DateTime(2026, 12, 3), targetDate: DateTime(2027, 1, 1)),
+    aGoal(id: 4, title: 'Plan a trip', status: GoalStatus.planned, tags: const ['travel']),
+  ]);
+  double topOf(WidgetTester tester, String text) => tester.getTopLeft(find.text(text)).dy;
+
+  testWidgets('search narrows the tab by title or tag, ignoring case', (tester) async {
+    final app = await openList(tester, arrange: seedTagged);
+    await search(tester, 'HEALTH');
+    expect(find.text('Run a marathon'), findsOneWidget);
+    expect(find.text('Cook weekly'), findsOneWidget);
+    expect(find.text('Read books'), findsNothing);
+    await app.close();
+  });
+
+  testWidgets('the sheet offers sort, favorites only, tags, Show N and Clear all', (tester) async {
+    final app = await openList(tester, arrange: seedTagged);
+    await openSheet(app);
+    for (final text in ['// Sort by', 'Recently updated', 'Title A to Z', 'Target date', 'Favorites only', '// Tags', '#health', '#home', '#learning', '#travel', 'Show 3']) {
+      expect(find.text(text), findsOneWidget);
+    }
+    expect(find.descendant(of: find.byType(BottomSheet), matching: find.text('Planned')), findsNothing);
+    await app.close();
+  });
+
+  testWidgets('dismissing the sheet changes nothing', (tester) async {
+    final app = await openList(tester, arrange: seedTagged);
+    await openSheet(app);
+    await app.tapText('Favorites only');
+    expect(find.text('Show 1'), findsOneWidget);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    expect(find.text('Filter and sort'), findsOneWidget);
+    expect(find.byType(InputChip), findsNothing);
+    expect(find.text('Cook weekly'), findsOneWidget);
+    await app.close();
+  });
+
+  testWidgets('Show N applies the chosen tags', (tester) async {
+    final app = await openList(tester, arrange: seedTagged);
+    await openSheet(app);
+    await app.tapText('#home');
+    await app.tapText('Show 1');
+    expect(find.text('Filter and sort (1)'), findsOneWidget);
+    expect(find.widgetWithText(InputChip, '#home'), findsOneWidget);
+    expect(find.text('Cook weekly'), findsOneWidget);
+    expect(find.text('Run a marathon'), findsNothing);
+    await app.close();
+  });
+
+  testWidgets('the sheet Clear all resets its choices', (tester) async {
+    final app = await openList(tester, arrange: seedTagged);
+    await openSheet(app);
+    await app.tapText('Favorites only');
+    await app.tapText('#home');
+    expect(find.text('Show 0'), findsOneWidget);
+    await app.tap(find.widgetWithText(TextButton, 'Clear all').last);
+    expect(find.text('Show 3'), findsOneWidget);
+    await app.close();
+  });
+
+  testWidgets('target date sort puts goals without a date last', (tester) async {
+    final app = await openList(tester, arrange: seedTagged);
+    await openSheet(app);
+    await app.tapText('Target date');
+    await app.tapText('Show 3');
+    expect(find.widgetWithText(InputChip, 'Sort by: Target date'), findsOneWidget);
+    expect(topOf(tester, 'Cook weekly'), lessThan(topOf(tester, 'Run a marathon')));
+    expect(topOf(tester, 'Run a marathon'), lessThan(topOf(tester, 'Read books')));
+    await app.close();
+  });
+
+  testWidgets('each chip removes its own filter', (tester) async {
+    final app = await openList(tester, arrange: seedTagged);
+    await openSheet(app);
+    await app.tapText('Favorites only');
+    await app.tapText('#learning');
+    await app.tapText('Show 1');
+    expect(find.text('Filter and sort (2)'), findsOneWidget);
+    await app.tap(find.descendant(of: find.widgetWithText(InputChip, 'Favorites only'), matching: find.byTooltip('Remove filter')));
+    expect(find.text('Filter and sort (1)'), findsOneWidget);
+    expect(find.widgetWithText(InputChip, 'Favorites only'), findsNothing);
+    expect(find.widgetWithText(InputChip, '#learning'), findsOneWidget);
+    await app.close();
+  });
+
+  testWidgets('the chip row Clear all keeps the search', (tester) async {
+    final app = await openList(tester, arrange: seedTagged);
+    await search(tester, 'o');
+    await openSheet(app);
+    await app.tapText('Favorites only');
+    await app.tapText('Show 1');
+    await app.tap(find.widgetWithText(TextButton, 'Clear all'));
+    expect(find.byType(InputChip), findsNothing);
+    expect(find.text('Filter and sort'), findsOneWidget);
+    expect(searchText(tester), equals('o'));
+    await app.close();
+  });
+
+  testWidgets('No matches offers Clear all that also clears the search', (tester) async {
+    final app = await openList(tester, arrange: seedTagged);
+    await search(tester, 'zzz');
+    expect(find.text('No matches'), findsOneWidget);
+    expect(find.text('Nothing in this list matches those filters. Try fewer filters or a shorter word.'), findsOneWidget);
+    await app.tap(find.widgetWithText(OutlinedButton, 'Clear all'));
+    expect(find.text('Run a marathon'), findsOneWidget);
+    expect(searchText(tester), equals(''));
+    await app.close();
+  });
+
+  testWidgets('an empty tab with a search shows the tab-empty state', (tester) async {
+    final app = await openList(tester, arrange: seedTagged);
+    await search(tester, 'run');
+    await app.tap(tab('Abandoned'));
+    expect(find.text(l10n.goalsTabSummary('Abandoned', 0)), findsOneWidget);
+    expect(find.text('No matches'), findsNothing);
+    await app.close();
+  });
+
+  testWidgets('switching tabs keeps the search and the counts ignore it', (tester) async {
+    final app = await openList(tester, arrange: seedTagged);
+    await search(tester, 'trip');
+    expect(find.text('No matches'), findsOneWidget);
+    expect(tab('3'), findsOneWidget);
+    await app.tap(tab('Planned'));
+    expect(find.text('Plan a trip'), findsOneWidget);
+    expect(searchText(tester), equals('trip'));
+    await app.close();
+  });
+
+  testWidgets('opening Goals again from Home resets everything', (tester) async {
+    final app = await openList(tester, arrange: seedTagged);
+    await search(tester, 'run');
+    await openSheet(app);
+    await app.tapText('Title A to Z');
+    await app.tapText('Show 1');
+    await go(tester, AppRoutes.home);
+    await app.tap(find.byType(HomeGoalsRow));
+    expect(searchText(tester), equals(''));
+    expect(find.byType(InputChip), findsNothing);
+    expect(find.text('Read books'), findsOneWidget);
+    await app.close();
+  });
+
+  testWidgets('detail Back keeps the tab, search and sort', (tester) async {
+    final app = await openList(tester, arrange: seedTagged);
+    await search(tester, 'run');
+    await openSheet(app);
+    await app.tapText('Title A to Z');
+    await app.tapText('Show 1');
+    await app.tapText('Run a marathon');
+    await app.tap(find.byType(BackButton));
+    expect(searchText(tester), equals('run'));
+    expect(find.widgetWithText(InputChip, 'Sort by: Title A to Z'), findsOneWidget);
+    await app.close();
+  });
+});

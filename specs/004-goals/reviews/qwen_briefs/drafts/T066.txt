@@ -1,0 +1,7 @@
+void _registerGoalStateHolders(GetIt locator) {
+  locator
+    ..registerFactory(() => GoalsListCubit(loadGoals: locator(), watchGoals: locator(), setFavorite: locator()))
+    ..registerFactoryParam<GoalDetailCubit, int, void>((id, _) => GoalDetailCubit(id, getGoal: locator(), watchGoals: locator(), setFavorite: locator(), setProgress: locator(), setMilestoneDone: locator(), markDone: locator()))
+    ..registerFactoryParam<GoalFormBloc, int?, void>((goalId, _) => GoalFormBloc(saveNewGoal: locator(), markDone: locator(), validate: locator(), checkPastTargetDate: locator(), clock: locator(), goalId: goalId))
+  ;
+}

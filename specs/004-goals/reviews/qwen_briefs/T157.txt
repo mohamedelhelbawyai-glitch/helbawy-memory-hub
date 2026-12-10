@@ -1,0 +1,16 @@
+ROLE: Markdown doc editor.
+GOAL: Return the full updated lib/features/goals/goals.md for Slice B being finished.
+CONTEXT: Feature context file of the Goals feature in a Flutter app. Slice B added: search, filter and sort on the list; Home "Goals in progress"; status done.
+INPUT: goals.md = file to change.
+STEPS:
+1. In "## Flows", after the first bullet (the Home row and list bullet), insert this bullet:
+- Search, filter and sort (list, above the tabs once there are goals): "Search in this list" matches title or tags ignoring case; "Filter and sort" opens a sheet with `// Sort by` (Recently updated, Title A to Z, Target date with no date last), "Favorites only", `// Tags` (#tag chips, any of them) and "Show N"; changes apply on "Show N" and dismissing changes nothing; active choices show as chips with "Remove filter" and "Clear all" (keeps the search); "No matches" with "Clear all" also clears the search; an empty tab wins over "No matches" (D10); tabs keep search, filters and sort and their counts ignore them; the detail's Back keeps them and opening Goals from Home resets them (D12).
+2. After the Delete bullet, add:
+- Home "Goals in progress" (owned by Home, through `shared/goal_overview/`): up to 3 In progress goals, newest updated first, below the area rows, with the same row and star; hidden when there are none.
+3. In the State holders table change the `GoalsListCubit` role to `list, tab, search, filters and sort, star`.
+4. Replace the whole "## Status" section body with:
+WI-0005 built: Slice A (T001-T109) list by status, add, detail tracking, Home Goals row; Slice B (T111-T162) edit, status chips, delete with Undo, Home "Goals in progress", search, filter and sort, UI matrix and flows. Status: done (code review, verification and registry run by the orchestrator). Device checks in `specs/004-goals/quickstart.md` are pending device QA.
+MUST: every other line unchanged.
+MUST NOT: other edits; "..." abbreviations.
+OUTPUT: only the full markdown, no code fences around it, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

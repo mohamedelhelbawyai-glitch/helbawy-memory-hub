@@ -1,0 +1,13 @@
+ROLE: Dart file editor (Flutter widget).
+GOAL: Return the full updated lib/features/goals/presentation/widgets/goal_detail_actions.dart with an Edit button after the star.
+CONTEXT: Attached note_detail_actions.dart is the pattern (Row of buttons, `onEdit` callback with the id, Edit IconButton). Available: AppIcon(String path) in '../../../../shared/widgets/app_icon.dart'; AppAssetsIcons.pencil in '../../../../utils/assets/app_assets_icons.dart'; l10n.editAction from '../../../../l10n/generated/app_localizations.dart'. The goal is `state.goal` with `id` and `isFavorite`.
+INPUT: goal_detail_actions.dart = file to change; note_detail_actions.dart = pattern.
+STEPS:
+1. Imports in order: 'package:flutter/material.dart'; 'package:flutter_bloc/flutter_bloc.dart'; blank; '../../../../l10n/generated/app_localizations.dart'; '../../../../shared/goal_overview/presentation/widgets/goal_favorite_button.dart'; '../../../../shared/widgets/app_icon.dart'; '../../../../utils/assets/app_assets_icons.dart'; '../bloc/goal_detail_cubit.dart'.
+2. Doc comment: `/// The star and Edit in the app bar, once there is a goal to act on.`
+3. Constructor `const GoalDetailActions({super.key, required this.onEdit});` with field `final ValueChanged<int> onEdit;`.
+4. build: `final l10n = AppLocalizations.of(context);` then the BlocBuilder; when loaded: `final goal = state.goal; return Row(children: [GoalFavoriteButton(isFavorite: goal.isFavorite, onPressed: context.read<GoalDetailCubit>().toggleFavorite), IconButton(tooltip: l10n.editAction, onPressed: () => onEdit(goal.id), icon: const AppIcon(AppAssetsIcons.pencil))]);`
+MUST: keep `if (state is! GoalDetailLoadedState) return const SizedBox.shrink();`.
+MUST NOT: add a Delete button yet, or anything else.
+OUTPUT: only the full Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

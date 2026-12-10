@@ -1,0 +1,9 @@
+ROLE: Dart file writer (Flutter widget).
+GOAL: Write lib/features/goals/presentation/widgets/goals_skeleton.dart: GoalsSkeleton.
+CONTEXT: Copy notes_skeleton.dart verbatim, renaming NotesSkeleton to GoalsSkeleton and the doc to `/// Placeholder rows while goals are being read.`
+INPUT: notes_skeleton.dart = pattern.
+STEPS: copy, rename class and doc.
+MUST: same imports, three ShimmerContainer rows, Semantics label loading.
+MUST NOT: change anything else.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

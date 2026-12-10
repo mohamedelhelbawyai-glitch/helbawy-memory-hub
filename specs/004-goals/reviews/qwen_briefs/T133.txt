@@ -1,0 +1,17 @@
+ROLE: Dart file editor (Flutter widget).
+GOAL: Return the full updated lib/features/goals/presentation/widgets/goal_detail_actions.dart with a Delete button after Edit.
+CONTEXT: Attached note_detail_actions.dart is the pattern (onDelete callback, Delete IconButton with AppAssetsIcons.trash2 and l10n.deleteAction).
+INPUT: goal_detail_actions.dart = file to change; note_detail_actions.dart = pattern.
+STEPS:
+1. Doc comment: `/// The star, Edit and Delete in the app bar, once there is a goal to act on.`
+2. Constructor `const GoalDetailActions({super.key, required this.onEdit, required this.onDelete});` and field `final ValueChanged<int> onDelete;` after onEdit.
+3. After the Edit IconButton in the Row add:
+            IconButton(
+              tooltip: l10n.deleteAction,
+              onPressed: () => onDelete(goal.id),
+              icon: const AppIcon(AppAssetsIcons.trash2),
+            ),
+MUST: everything else unchanged.
+MUST NOT: other changes; no "..." abbreviations.
+OUTPUT: only the full Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

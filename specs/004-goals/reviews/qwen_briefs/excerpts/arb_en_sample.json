@@ -1,0 +1,41 @@
+    "description": "Certificates: \"Expired\""
+  },
+  "expiryNone": "No expiry",
+  "@expiryNone": {
+    "description": "Certificates: \"No expiry\""
+  },
+  "expiryToday": "Expires today",
+  "@expiryToday": {
+    "description": "Certificates: \"Expires today\""
+  },
+  "goneTitle": "This item is gone",
+  "@goneTitle": {
+    "description": "Certificates: \"This item is gone\""
+  },
+  "goneBody": "It may have been deleted. Go back to the list.",
+  "@goneBody": {
+    "description": "Certificates: \"It may have been deleted. Go back to the list.\""
+  },
+  "backToList": "Back to list",
+  "@backToList": {
+    "description": "Certificates: \"Back to list\""
+  },
+  "expiresInDays": "{n, plural, one{Expires in 1 day} other{Expires in {n} days}}",
+  "@expiresInDays": {
+    "description": "Days until a certificate expires",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "expiredDaysAgo": "{n, plural, one{Expired 1 day ago} other{Expired {n} days ago}}",
+  "@expiredDaysAgo": {
+    "description": "Days since a certificate expired",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "itemCount": "{n, plural, =0{No items yet} one{1 item} other{{n} items}}",

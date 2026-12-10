@@ -902,5 +902,338 @@
         "type": "int"
       }
     }
+  },
+  "goalsTitle": "Goals",
+  "@goalsTitle": {
+    "description": "Goals section title"
+  },
+  "goalsTagline": "Where you are heading, with a date to aim for.",
+  "@goalsTagline": {
+    "description": "Goals section tagline"
+  },
+  "goalsAdd": "Add goal",
+  "@goalsAdd": {
+    "description": "Button to add a new goal"
+  },
+  "goalsNewTitle": "New goal",
+  "@goalsNewTitle": {
+    "description": "Title for the new goal creation form"
+  },
+  "goalsEditTitle": "Edit goal",
+  "@goalsEditTitle": {
+    "description": "Title for the goal editing form"
+  },
+  "goalsEmptyTitle": "No goals yet",
+  "@goalsEmptyTitle": {
+    "description": "Title shown when no goals exist"
+  },
+  "goalsEmptyBody": "Write your first goal and give it a date.",
+  "@goalsEmptyBody": {
+    "description": "Message shown when no goals exist"
+  },
+  "goalsTabSummary": "{status} · {count}",
+  "@goalsTabSummary": {
+    "description": "Summary text for the goals tab",
+    "placeholders": {
+      "status": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalsHintTitle": "Read 24 books this year",
+  "@goalsHintTitle": {
+    "description": "Example title for a reading goal"
+  },
+  "fieldWhyItMatters": "Why it matters",
+  "@fieldWhyItMatters": {
+    "description": "Label for the 'Why it matters' field"
+  },
+  "goalsHintWhy": "Why this goal matters to you",
+  "@goalsHintWhy": {
+    "description": "Placeholder text for the 'Why it matters' field"
+  },
+  "fieldArea": "Area",
+  "@fieldArea": {
+    "description": "Label for the 'Area' field"
+  },
+  "goalsHintArea": "Personal",
+  "@goalsHintArea": {
+    "description": "Placeholder text for the 'Area' field"
+  },
+  "fieldTargetDate": "Target date",
+  "@fieldTargetDate": {
+    "description": "Label for the 'Target date' field"
+  },
+  "fieldStatus": "Status",
+  "@fieldStatus": {
+    "description": "Label for the 'Status' field"
+  },
+  "fieldMilestones": "Milestones",
+  "@fieldMilestones": {
+    "description": "Label for the 'Milestones' field"
+  },
+  "fieldProgress": "Progress",
+  "@fieldProgress": {
+    "description": "Label for the 'Progress' field"
+  },
+  "goalStatusInProgress": "In progress",
+  "@goalStatusInProgress": {
+    "description": "Status value: In progress"
+  },
+  "goalStatusPlanned": "Planned",
+  "@goalStatusPlanned": {
+    "description": "Status value: Planned"
+  },
+  "goalStatusDone": "Done",
+  "@goalStatusDone": {
+    "description": "Status value: Done"
+  },
+  "goalStatusAbandoned": "Abandoned",
+  "@goalStatusAbandoned": {
+    "description": "Status value: Abandoned"
+  },
+  "goalOverdue": "Overdue",
+  "@goalOverdue": {
+    "description": "Status value: Overdue"
+  },
+  "goalDueToday": "Due today",
+  "@goalDueToday": {
+    "description": "Status value: Due today"
+  },
+  "goalDaysLeft": "{n, plural, one{1 day left} other{{n} days left}}",
+  "@goalDaysLeft": {
+    "description": "Text indicating days remaining until the target date",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "goalOverdueBy": "{n, plural, one{Overdue by 1 day} other{Overdue by {n} days}}",
+  "@goalOverdueBy": {
+    "description": "Text indicating how many days a goal is overdue",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "goalTargetDateLine": "{date} · {due}",
+  "@goalTargetDateLine": {
+    "description": "Line showing target date and due status",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "due": {
+        "type": "String"
+      }
+    }
+  },
+  "goalAreaAndDate": "{area} · {date}",
+  "@goalAreaAndDate": {
+    "description": "Line showing area and target date",
+    "placeholders": {
+      "area": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "goalNoValue": "—",
+  "@goalNoValue": {
+    "description": "Text shown when a field has no value"
+  },
+  "goalPercent": "{progress}%",
+  "@goalPercent": {
+    "description": "Progress percentage display",
+    "placeholders": {
+      "progress": {
+        "type": "int"
+      }
+    }
+  },
+  "goalProgressHelp": "Drag to set progress in steps of 5%.",
+  "@goalProgressHelp": {
+    "description": "Hint for setting progress by dragging"
+  },
+  "goalProgressByMilestones": "Set by your milestones",
+  "@goalProgressByMilestones": {
+    "description": "Text indicating progress is determined by milestones"
+  },
+  "goalMilestonesDone": "{done} / {total} done",
+  "@goalMilestonesDone": {
+    "description": "Milestone completion count",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "goalMilestonesSummary": "{done} / {total} done · Progress {progress}%",
+  "@goalMilestonesSummary": {
+    "description": "Summary of milestones and progress",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "progress": {
+        "type": "int"
+      }
+    }
+  },
+  "goalReached": "Goal reached. Nice work.",
+  "@goalReached": {
+    "description": "Message when a goal is reached"
+  },
+  "goalSetAside": "You set this goal aside.",
+  "@goalSetAside": {
+    "description": "Message when a goal is set aside"
+  },
+  "goalMilestonesEmpty": "No milestones yet. Add steps to track this goal.",
+  "@goalMilestonesEmpty": {
+    "description": "Message when no milestones exist for a goal"
+  },
+  "goalMilestoneAdd": "Add milestone",
+  "@goalMilestoneAdd": {
+    "description": "Button to add a new milestone"
+  },
+  "goalMilestoneHint": "Milestone",
+  "@goalMilestoneHint": {
+    "description": "Placeholder text for the milestone field"
+  },
+  "goalMilestoneMoveUp": "Move up",
+  "@goalMilestoneMoveUp": {
+    "description": "Button to move a milestone up in order"
+  },
+  "goalMilestoneMoveDown": "Move down",
+  "@goalMilestoneMoveDown": {
+    "description": "Button to move a milestone down in order"
+  },
+  "goalMilestoneRemove": "Remove milestone",
+  "@goalMilestoneRemove": {
+    "description": "Button to remove a milestone"
+  },
+  "goalPastDateTitle": "This date has passed",
+  "@goalPastDateTitle": {
+    "description": "Title for the past date warning dialog"
+  },
+  "goalPastDateBody": "The target date is before today. Save the goal anyway?",
+  "@goalPastDateBody": {
+    "description": "Message in the past date warning dialog"
+  },
+  "goalPastDateSave": "Save anyway",
+  "@goalPastDateSave": {
+    "description": "Button to save despite the past date"
+  },
+  "goalPastDateChange": "Change date",
+  "@goalPastDateChange": {
+    "description": "Button to change the target date"
+  },
+  "goalDoneQuestionTitle": "Mark this goal as done?",
+  "@goalDoneQuestionTitle": {
+    "description": "Title for the mark as done confirmation dialog"
+  },
+  "goalDoneQuestionBody": "Progress is at 100%.",
+  "@goalDoneQuestionBody": {
+    "description": "Message in the mark as done confirmation dialog"
+  },
+  "goalMarkDone": "Mark as Done",
+  "@goalMarkDone": {
+    "description": "Button to mark a goal as done"
+  },
+  "goalNotNow": "Not now",
+  "@goalNotNow": {
+    "description": "Button to dismiss the mark as done dialog"
+  },
+  "goalFavoriteAdd": "Add to favorites",
+  "@goalFavoriteAdd": {
+    "description": "Button to add a goal to favorites"
+  },
+  "goalFavoriteRemove": "Remove from favorites",
+  "@goalFavoriteRemove": {
+    "description": "Button to remove a goal from favorites"
+  },
+  "goalsInProgressTitle": "Goals in progress",
+  "@goalsInProgressTitle": {
+    "description": "Section title for goals currently in progress"
+  },
+  "listSearchHint": "Search in this list",
+  "@listSearchHint": {
+    "description": "Placeholder text for the search field"
+  },
+  "listFilterSort": "Filter and sort",
+  "@listFilterSort": {
+    "description": "Button to open filter and sort options"
+  },
+  "listFilterSortCount": "Filter and sort ({n})",
+  "@listFilterSortCount": {
+    "description": "Text showing the number of items after filtering and sorting",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "listSortBy": "Sort by",
+  "@listSortBy": {
+    "description": "Label for the sort option selector"
+  },
+  "listSortUpdated": "Recently updated",
+  "@listSortUpdated": {
+    "description": "Sort option value: Recently updated"
+  },
+  "listSortTitle": "Title A to Z",
+  "@listSortTitle": {
+    "description": "Sort option value: Title A to Z"
+  },
+  "listSortChip": "Sort by: {sort}",
+  "@listSortChip": {
+    "description": "Chip text showing the current sort option",
+    "placeholders": {
+      "sort": {
+        "type": "String"
+      }
+    }
+  },
+  "listFavoritesOnly": "Favorites only",
+  "@listFavoritesOnly": {
+    "description": "Filter option value: Favorites only"
+  },
+  "listClearAll": "Clear all",
+  "@listClearAll": {
+    "description": "Button to clear all filters"
+  },
+  "listShowCount": "Show {n}",
+  "@listShowCount": {
+    "description": "Text showing the number of items displayed",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "listRemoveFilter": "Remove filter",
+  "@listRemoveFilter": {
+    "description": "Button to remove a specific filter"
+  },
+  "listNoMatchesTitle": "No matches",
+  "@listNoMatchesTitle": {
+    "description": "Title shown when no items match the filters"
+  },
+  "listNoMatchesBody": "Nothing in this list matches those filters. Try fewer filters or a shorter word.",
+  "@listNoMatchesBody": {
+    "description": "Message shown when no items match the filters"
   }
 }

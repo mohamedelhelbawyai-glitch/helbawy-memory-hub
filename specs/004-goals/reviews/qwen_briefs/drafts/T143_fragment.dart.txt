@@ -1,0 +1,114 @@
+testWidgets('Goals in progress is hidden without goals in progress', (tester) async {
+    seedFinishedOwner();
+    final app = AppHarness(tester)..goals.items.addAll([
+      aGoal(id: 1, status: GoalStatus.planned),
+      aGoal(id: 2, status: GoalStatus.done),
+    ]);
+    await app.launch();
+
+    expect(find.text('// Goals in progress'), findsNothing);
+    expect(find.byType(GoalSummaryRow), findsNothing);
+    await app.close();
+  });
+
+  testWidgets('Goals in progress shows two goals below the rows', (tester) async {
+    seedFinishedOwner();
+    final app = AppHarness(tester)..goals.items.addAll([
+      aGoal(id: 1, title: 'Run A'),
+      aGoal(id: 2, title: 'Run B'),
+    ]);
+    await app.launch();
+
+    expect(find.text('// Goals in progress'), findsOneWidget);
+    expect(find.byType(GoalSummaryRow), findsNWidgets(2));
+    expect(tester.getTopLeft(find.text('// Goals in progress')).dy, greaterThan(tester.getBottomLeft(find.byType(HomeGoalsRow)).dy));
+    await app.close();
+  });
+
+  testWidgets('Goals in progress shows the three most recently updated of five', (tester) async {
+    seedFinishedOwner();
+    final app = AppHarness(tester)..goals.items.addAll([
+      for (var day = 1; day <= 5; day++) aGoal(id: day, title: 'Goal $day', updatedAt: DateTime(2026, 12, day)),
+    ]);
+    await app.launch();
+
+    expect(find.byType(GoalSummaryRow), findsNWidgets(3));
+    expect(find.text('Goal 5'), findsOneWidget);
+    expect(find.text('Goal 4'), findsOneWidget);
+    expect(find.text('Goal 3'), findsOneWidget);
+    expect(find.text('Goal 2'), findsNothing);
+    expect(find.text('Goal 1'), findsNothing);
+    expect(tester.getTopLeft(find.text('Goal 5')).dy, lessThan(tester.getTopLeft(find.text('Goal 4')).dy));
+    expect(tester.getTopLeft(find.text('Goal 4')).dy, lessThan(tester.getTopLeft(find.text('Goal 3')).dy));
+    await app.close();
+  });
+
+  testWidgets('a goal in progress looks like its list row', (tester) async {
+    seedFinishedOwner();
+    final app = AppHarness(tester)..goals.items.add(aGoal(title: 'Run A', progress: 40, tags: const ['health', 'daily', 'run']));
+    await app.launch();
+
+    final row = find.byType(GoalSummaryRow);
+    expect(find.descendant(of: row, matching: find.text('40%')), findsOneWidget);
+    expect(find.descendant(of: row, matching: find.text('In progress')), findsOneWidget);
+    expect(find.descendant(of: row, matching: find.text('#health')), findsOneWidget);
+    expect(find.descendant(of: row, matching: find.text('+1')), findsOneWidget);
+    expect(find.descendant(of: row, matching: find.byTooltip('Add to favorites')), findsOneWidget);
+    await app.close();
+  });
+
+  testWidgets('tapping a goal in progress opens it and Back returns to Home', (tester) async {
+    seedFinishedOwner();
+    final app = AppHarness(tester)..goals.items.add(aGoal(title: 'Run A'));
+    await app.launch();
+
+    await app.tapText('Run A');
+    expect(find.byTooltip('Edit'), findsOneWidget);
+    await app.tap(find.byType(BackButton));
+    expect(find.byType(HomeGoalsRow), findsOneWidget);
+    expect(find.text('Run A'), findsOneWidget);
+    await app.close();
+  });
+
+  testWidgets('the star on Home is stored and keeps the order', (tester) async {
+    seedFinishedOwner();
+    final app = AppHarness(tester)..goals.items.addAll([
+      aGoal(id: 1, title: 'Run A', updatedAt: DateTime(2026, 12, 2)),
+      aGoal(id: 2, title: 'Run B', updatedAt: DateTime(2026, 12, 3)),
+    ]);
+    await app.launch();
+
+    await app.tap(find.byTooltip('Add to favorites').last);
+    expect(app.goals.items.firstWhere((goal) => goal.id == 1).isFavorite, isTrue);
+    expect(find.byTooltip('Remove from favorites'), findsOneWidget);
+    expect(tester.getTopLeft(find.text('Run B')).dy, lessThan(tester.getTopLeft(find.text('Run A')).dy));
+    await app.close();
+  });
+
+  testWidgets('a failed star on Home says so and goes back', (tester) async {
+    seedFinishedOwner();
+    final app = AppHarness(tester)..goals.items.add(aGoal(title: 'Run A'));
+    app.goals.favoriteFailure = FailureKind.saveFailed;
+    await app.launch();
+
+    await app.tap(find.byTooltip('Add to favorites'));
+    expect(find.text('Could not save. Try again.'), findsOneWidget);
+    expect(find.byTooltip('Add to favorites'), findsOneWidget);
+    expect(find.byTooltip('Remove from favorites'), findsNothing);
+    await app.close();
+  });
+
+  testWidgets('Try again also reads the goals in progress again', (tester) async {
+    seedFinishedOwner();
+    final app = AppHarness(tester)..goals.items.add(aGoal(title: 'Run A'));
+    app.goals.isUnreadable = true;
+    await app.launch();
+
+    expect(find.byType(StoredDataError), findsOneWidget);
+    expect(find.byType(GoalSummaryRow), findsNothing);
+    app.goals.isUnreadable = false;
+    await app.tapText('Try again');
+    expect(find.byType(GoalSummaryRow), findsOneWidget);
+    expect(find.text('Run A'), findsOneWidget);
+    await app.close();
+  });

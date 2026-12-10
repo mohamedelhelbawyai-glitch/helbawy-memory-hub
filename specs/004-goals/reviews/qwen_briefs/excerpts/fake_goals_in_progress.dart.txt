@@ -1,0 +1,27 @@
+/// Goals in progress driven directly by a test.
+class FakeGoalsInProgress implements GoalsInProgress {
+  final watches = <StreamController<Result<List<GoalSummary>>>>[];
+  final limits = <int>[];
+  final favorites = <(int, bool)>[];
+  FailureKind? favoriteFailure;
+  Completer<void>? holdFavorite;
+
+  @override
+  Stream<Result<List<GoalSummary>>> watch({required int limit}) {
+    limits.add(limit);
+    final controller = StreamController<Result<List<GoalSummary>>>();
+    watches.add(controller);
+    return controller.stream;
+  }
+
+  @override
+  Future<Result<void>> setFavorite(
+    int goalId, {
+    required bool isFavorite,
+  }) async {
+    favorites.add((goalId, isFavorite));
+    await holdFavorite?.future;
+    if (favoriteFailure case final kind?) return Failed(Failure(kind));
+    return const Success(null);
+  }
+}

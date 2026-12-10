@@ -1,6 +1,6 @@
 {
-  "version": "1.0.4",
-  "updatedAt": "2026-12-09",
+  "version": "1.0.6",
+  "updatedAt": "2026-12-10",
   "features": [
     {
       "id": "FEAT-001",
@@ -33,6 +33,19 @@
       "status": "done",
       "contextFilePath": "specs/003-notes/feature_context.md",
       "notes": "WI-0004 completed 2026-12-09 (automated checks pass; device QA not run). Local SQLite migration 2 (notes, note_tags, note_drafts) in my_hub.db, zero new packages, no API. Self-contained in lib/features/notes; Home uses lib/shared/note_count."
+    },
+    {
+      "id": "FEAT-004",
+      "name": "Goals",
+      "shortDescription": "Create, list by status, track progress with milestones, edit, favorite, search/filter/sort and delete local goals with a 5-second Undo, a Home row and Home \"Goals in progress\"",
+      "dependencies": [
+        "FEAT-001",
+        "FEAT-002",
+        "FEAT-003"
+      ],
+      "status": "done",
+      "contextFilePath": "specs/004-goals/feature_context.md",
+      "notes": "WI-0005 completed 2026-12-10 (automated checks pass: format 0 changed/472, analyze 0 issues, 988 tests passed; verification specs/004-goals/verification.md; pending device QA: 11 items listed there, incl. app switcher lock, OS backup scope FR-008, SC-001 timing, airplane mode). Local SQLite migration 3 (goals, goal_milestones, goal_tags) in my_hub.db, soft delete, favorite keeps updated_at; zero new packages, no API, no platform change. Module lib/features/goals; Home uses only lib/shared/goal_overview. Plan exceptions E1-E4 (plan.md Complexity Tracking)."
     }
   ]
 }

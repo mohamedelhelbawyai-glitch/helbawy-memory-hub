@@ -1,0 +1,11 @@
+ROLE: Markdown doc editor.
+GOAL: Return the full updated lib/features/certificates/certificates.md noting the widgets and date helper moved for Goals.
+CONTEXT: For the Goals feature, `TodayBuilder`, `LabelledSection` and the date input (now `AppDateInput`) moved from this feature to `lib/shared/widgets/`, and `CertificateStatus.daysBetween` now delegates to `lib/core/calendar_date.dart`.
+INPUT: certificates.md = file to change.
+STEPS:
+1. In "## Decisions", replace the line `- Status and day counts are worked out from calendar dates; \`TodayBuilder\` refreshes them.` with `- Status and day counts are worked out from calendar dates (\`CertificateStatus.daysBetween\` delegates to \`lib/core/calendar_date.dart\`, shared with Goals); \`TodayBuilder\` refreshes them.`
+2. In "## Depends on", after `shared widgets (\`SwipeToDelete\`, \`TagEditor\`, \`AppTextInput\`, \`ItemGone\` and others, also promoted)` insert `, \`TodayBuilder\`, \`LabelledSection\` and \`AppDateInput\` (moved to \`lib/shared/widgets/\` for Goals), \`core/calendar_date.dart\`` before `, \`navigation/app_routes.dart\`.`
+MUST: every other line unchanged; keep backticks.
+MUST NOT: other edits; "..." abbreviations.
+OUTPUT: only the full markdown, no code fences around it, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

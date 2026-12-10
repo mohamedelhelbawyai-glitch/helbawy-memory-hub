@@ -1,0 +1,9 @@
+ROLE: Dart file writer (flutter_bloc state, part file).
+GOAL: Write lib/features/goals/presentation/bloc/goal_detail_state.dart, `part of 'goal_detail_cubit.dart';`.
+CONTEXT: Copy note_detail_state.dart, renaming Note → Goal, with these differences: `enum GoalDetailAction { favorite, tracking, markDone }`; GoalDetailLoadedState has fields `goal` (Goal), `failedAction` (GoalDetailAction?), `actionFailureCount` (int, default 0) and `doneQuestionCount` (int, default 0, doc: `/// Grows when a saved change leaves the goal at 100% and not Done, so the UI asks once each time.`), its copyWith takes all four (nullable), and props lists all four. No imports (part file).
+INPUT: note_detail_state.dart = pattern.
+STEPS: copy the pattern with the renames and the differences above; keep Initial, Loading, Loaded, NotFound and Error states in the same order.
+MUST: the enum, the base class and the five state classes.
+MUST NOT: add imports or the openLink action.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

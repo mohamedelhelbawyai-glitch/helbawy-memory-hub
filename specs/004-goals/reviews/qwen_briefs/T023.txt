@@ -1,0 +1,17 @@
+ROLE: Dart unit-test writer (package my_hub).
+GOAL: Write test/features/goals/domain/goal_completion_test.dart testing GoalCompletion.dateFor.
+CONTEXT: Code under test (written after this test), package:my_hub/features/goals/domain/entities/goal_completion.dart:
+  abstract final class GoalCompletion { static DateTime? dateFor({required GoalStatus newStatus, required GoalStatus? previousStatus, required DateTime? previousDate, required DateTime now}); }
+  Rule: newStatus != done → null; previousStatus == done → previousDate; otherwise → now.
+GoalStatus: package:my_hub/shared/goal_overview/domain/entities/goal_status.dart, enum GoalStatus { inProgress, planned, done, abandoned }.
+INPUT: note_draft_test.dart = pattern for style.
+STEPS: inside `void main()` declare `final now = DateTime(2026, 12, 5, 10);` and `final earlier = DateTime(2026, 11, 1, 9);` then four tests:
+1. 'becoming Done records now': dateFor(newStatus: done, previousStatus: inProgress, previousDate: null, now: now) == now.
+2. 'a new goal saved as Done records now': dateFor(newStatus: done, previousStatus: null, previousDate: null, now: now) == now.
+3. 'staying Done keeps the earlier date': dateFor(newStatus: done, previousStatus: done, previousDate: earlier, now: now) == earlier.
+4. 'leaving Done clears the date': dateFor(newStatus: abandoned, previousStatus: done, previousDate: earlier, now: now) isNull.
+5. 'a goal that is not Done has no date': dateFor(newStatus: planned, previousStatus: planned, previousDate: null, now: now) isNull.
+MUST: imports flutter_test, goal_completion.dart, goal_status.dart via package:my_hub/...
+MUST NOT: invent other APIs, add comments.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

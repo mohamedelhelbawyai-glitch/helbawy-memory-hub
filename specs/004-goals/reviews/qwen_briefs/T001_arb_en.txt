@@ -1,0 +1,19 @@
+ROLE: Flutter ARB (localization JSON) writer.
+GOAL: Produce the 65 new English ARB entries listed in l10n_keys.md as one JSON object.
+CONTEXT: Flutter gen-l10n, template file app_en.arb. Every key has a sibling "@key" object with a "description" and, when the text has placeholders, a "placeholders" object giving each placeholder's "type" ("String" or "int"). The output will be merged into app_en.arb by a script.
+INPUT:
+- l10n_keys.md: the table of keys. Columns: Key | Placeholders | English | Arabic. Use ONLY the Key, Placeholders and English columns.
+- arb_en_sample.json: a fragment of the existing app_en.arb showing the exact entry format (plural message + @ description + placeholders).
+STEPS:
+1. For each of the 65 table rows, in table order, write "key": "<English text exactly as in the English column>".
+2. Directly after it write "@key": {"description": "Goals: <short description of where the text is used>"} and add "placeholders" when the Placeholders column lists any, e.g. "placeholders": {"status": {"type": "String"}, "count": {"type": "int"}}.
+3. For goalDaysLeft and goalOverdueBy use the ICU plural text given in the English column (without the surrounding backticks).
+4. For listFilterSortCount use "Filter and sort ({n})" and for listShowCount use "Show {n}", each with placeholder n of type int (no plural).
+MUST:
+- Exactly 65 keys plus 65 "@" keys, in table order, keys spelled exactly as in the Key column.
+- English text copied character for character (keep "·", "—", "%", curly braces).
+- goalsTabSummary placeholders: status String, count int. goalTargetDateLine: date String, due String. goalAreaAndDate: area String, date String. goalPercent: progress int. goalMilestonesDone: done int, total int. goalMilestonesSummary: done int, total int, progress int. listSortChip: sort String. goalDaysLeft, goalOverdueBy, listFilterSortCount, listShowCount: n int.
+- Valid JSON: one object starting with { and ending with }.
+MUST NOT: include Arabic text, include "@@locale", include existing keys, add keys not in the table, use "..." or skip rows.
+OUTPUT: only the JSON object, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>" instead of guessing.

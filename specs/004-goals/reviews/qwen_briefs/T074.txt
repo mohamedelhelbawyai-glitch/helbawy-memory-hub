@@ -1,0 +1,28 @@
+ROLE: Dart file writer (Flutter widget).
+GOAL: Write lib/shared/goal_overview/presentation/widgets/goal_summary_row.dart: GoalSummaryRow, one goal in a list.
+CONTEXT: Copy the structure of note_row.dart (AppCard → Row with an Expanded summary column and a trailing favorite button, private `_Summary` widget, `_shownTags = 2`, tags then `+N`) WITHOUT selection. Design system only: context.typography (title, caption), context.colors.mutedForeground, AppSpacing. Relative imports from lib/shared/goal_overview/presentation/widgets/. Available:
+- ../../domain/entities/goal_summary.dart: GoalSummary { id, title, String? area, DateTime? targetDate, GoalStatus status, int progress, List<String> tags, bool isFavorite }.
+- ../../domain/entities/goal_due.dart: `static GoalDue? GoalDue.of({required GoalStatus status, required DateTime? targetDate, required DateTime today})`.
+- Same folder: GoalStatusBadge(GoalStatus) in goal_status_badge.dart; GoalDueBadge(GoalDue) in goal_due_badge.dart; GoalProgressBar(int progress) in goal_progress_bar.dart; GoalFavoriteButton({required bool isFavorite, required VoidCallback onPressed}) in goal_favorite_button.dart.
+- ../../../utils/date_format.dart: `String formatShortDate(BuildContext context, DateTime date)`.
+- ../../../utils/typed_text_direction.dart: `TextDirection? typedTextDirection(String text)`.
+- ../../../widgets/app_card.dart (AppCard(onTap:, child:)), ../../../widgets/tag_pill.dart (TagPill(String)).
+- AppLocalizations: `String goalAreaAndDate(String area, String date)`, `goalNoValue`.
+INPUT: note_row.dart = pattern; goal_summary_row_test.dart = tests to pass.
+STEPS:
+1. Imports in this order: 'package:flutter/material.dart'; blank line; '../../../../l10n/generated/app_localizations.dart'; '../../../../utils/style/app_dimensions.dart'; '../../../../utils/style/theme_context.dart'; '../../../utils/date_format.dart'; '../../../utils/typed_text_direction.dart'; '../../../widgets/app_card.dart'; '../../../widgets/tag_pill.dart'; '../../domain/entities/goal_due.dart'; '../../domain/entities/goal_summary.dart'; 'goal_due_badge.dart'; 'goal_favorite_button.dart'; 'goal_progress_bar.dart'; 'goal_status_badge.dart'.
+2. Doc `/// One goal in a list: title, area and date, progress, status, how near the date is, tags and the star.`
+3. `class GoalSummaryRow extends StatelessWidget { const GoalSummaryRow({super.key, required this.summary, required this.today, required this.onTap, required this.onToggleFavorite}); static const _shownTags = 2; final GoalSummary summary; /// Today's calendar date, for the due badge. final DateTime today; final VoidCallback onTap; final VoidCallback onToggleFavorite;` build: `AppCard(onTap: onTap, child: Row(spacing: AppSpacing.s12, children: [Expanded(child: _Summary(summary: summary, today: today)), GoalFavoriteButton(isFavorite: summary.isFavorite, onPressed: onToggleFavorite)]))`.
+4. `class _Summary extends StatelessWidget { const _Summary({required this.summary, required this.today}); final GoalSummary summary; final DateTime today;` build:
+   `final due = GoalDue.of(status: summary.status, targetDate: summary.targetDate, today: today); final hiddenTags = summary.tags.length - GoalSummaryRow._shownTags;`
+   return `Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: AppSpacing.s4, children: [`
+   - `Text(summary.title, maxLines: 1, overflow: TextOverflow.ellipsis, textDirection: typedTextDirection(summary.title), style: context.typography.title),`
+   - `Text(_metaOf(context), maxLines: 1, overflow: TextOverflow.ellipsis, style: context.typography.caption.copyWith(color: context.colors.mutedForeground)),`
+   - `GoalProgressBar(summary.progress),`
+   - `Wrap(spacing: AppSpacing.s8, runSpacing: AppSpacing.s4, children: [GoalStatusBadge(summary.status), if (due != null) GoalDueBadge(due), for (final tag in summary.tags.take(GoalSummaryRow._shownTags)) TagPill(tag), if (hiddenTags > 0) TagPill('+$hiddenTags')]),`
+   `]);`
+5. In `_Summary`: `/// "Area · date", either one alone, or a dash when neither is set.` `String _metaOf(BuildContext context) { final l10n = AppLocalizations.of(context); final area = summary.area; final targetDate = summary.targetDate; final date = targetDate == null ? null : formatShortDate(context, targetDate); return switch ((area, date)) { (final area?, final date?) => l10n.goalAreaAndDate(area, date), (final area?, null) => area, (null, final date?) => date, (null, null) => l10n.goalNoValue }; }`
+MUST: exactly these members, imports and doc comments.
+MUST NOT: add selection, long press, hard-coded colors, sizes or strings, or other comments.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

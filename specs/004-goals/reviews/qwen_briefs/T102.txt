@@ -1,0 +1,10 @@
+ROLE: Dart file writer (Flutter widget).
+GOAL: Write lib/features/home/presentation/widgets/home_goals_row.dart, the Home row that opens the goals.
+CONTEXT: Copy home_notes_row.dart exactly with these changes: class `HomeGoalsRow`; doc comment `/// The way into the goals, with how many there are.`; `AppRoutes.notes` → `AppRoutes.goals`; icon `AppAssetsIcons.notebookPen` → `AppAssetsIcons.target`; title `l10n.notesTitle` → `l10n.goalsTitle`.
+INPUT: home_notes_row.dart = pattern.
+STEPS:
+1. Copy the pattern line by line applying the changes.
+MUST: same imports, same Material/ListTile structure, `l10n.itemCount(count)` subtitle, chevronRight trailing.
+MUST NOT: add, drop or reorder anything else.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

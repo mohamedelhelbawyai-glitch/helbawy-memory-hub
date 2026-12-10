@@ -1,0 +1,8 @@
+ROLE: Dart file writer (Flutter widget).
+GOAL: Write lib/features/goals/presentation/widgets/add_goal_button.dart: AddGoalButton.
+CONTEXT: Copy add_certificate_button.dart verbatim with: class AddGoalButton, `context.go(AppRoutes.goalNew)`, label `AppLocalizations.of(context).goalsAdd`. Add doc `/// Opens the form for a new goal.` above the class.
+INPUT: add_certificate_button.dart = pattern.
+MUST: same imports.
+MUST NOT: add parameters or other comments.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

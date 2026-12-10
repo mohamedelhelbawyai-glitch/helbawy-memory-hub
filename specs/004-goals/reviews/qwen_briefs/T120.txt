@@ -1,0 +1,15 @@
+ROLE: Dart file editor (Flutter widget).
+GOAL: Return the full updated lib/features/goals/presentation/widgets/goal_form_view.dart with the edit-only parts.
+CONTEXT: GoalFormEditingState has `isNew` (bool) and `draft` (GoalDraft with `status`, `progress`, `hasMilestones`). New widgets exist: GoalStatusChips({required GoalStatus selected}) in 'goal_status_chips.dart' and GoalFormProgressSlider({required int progress}) in 'goal_form_progress_slider.dart' (same folder). l10n has goalsEditTitle and saveChanges.
+INPUT: goal_form_view.dart = the file to change.
+STEPS:
+1. Add `import 'goal_form_progress_slider.dart';` before `import 'goal_milestones_editor.dart';` and `import 'goal_status_chips.dart';` after it.
+2. AppBar title: `Text(state.isNew ? l10n.goalsNewTitle : l10n.goalsEditTitle)`.
+3. Directly after the AppDateInput(...) entry in the fields Column, insert `if (!state.isNew) GoalStatusChips(selected: draft.status),`.
+4. Directly after `GoalMilestonesEditor(draft: draft),` insert `if (!state.isNew && !draft.hasMilestones) GoalFormProgressSlider(progress: draft.progress),`.
+5. FilledButton child: `Text(state.isNew ? l10n.save : l10n.saveChanges)`.
+6. Class doc comment: `/// The goal form with its fields, banner and actions; editing adds the status chips and, without milestones, the progress slider.` (wrap at 80 columns as `///` lines).
+MUST: everything else unchanged (keys, autofocus: state.isNew, banner, buttons).
+MUST NOT: add other widgets, rename, abbreviate with "...".
+OUTPUT: only the full Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

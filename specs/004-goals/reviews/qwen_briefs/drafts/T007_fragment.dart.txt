@@ -1,0 +1,94 @@
+import 'package:my_hub/core/clock.dart';
+import 'package:my_hub/shared/widgets/app_date_input.dart';
+import 'package:my_hub/shared/widgets/confirm_dialog.dart';
+import 'package:my_hub/shared/widgets/labelled_section.dart';
+import 'package:my_hub/shared/widgets/today_builder.dart';
+
+// GROUPS
+group('TodayBuilder', () {
+  testWidgets('rebuilds with the new day when the app resumes', (tester) async {
+    var now = DateTime(2026, 12, 5, 23, 59);
+    Clock clock = () => now;
+
+    await tester.pumpWidget(app(TodayBuilder(clock: clock, builder: (_, today) => Text('${today.day}'))));
+    expect(find.text('5'), findsOneWidget);
+
+    now = DateTime(2026, 12, 6, 0, 1);
+
+    for (final state in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused, AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+      await tester.pump();
+    }
+
+    expect(find.text('6'), findsOneWidget);
+  });
+});
+
+group('LabelledSection', () {
+  testWidgets('shows the label and the child', (tester) async {
+    await tester.pumpWidget(app(const LabelledSection(label: 'facts', child: Text('child'))));
+    expect(find.text('// facts'), findsOneWidget);
+    expect(find.text('child'), findsOneWidget);
+  });
+});
+
+group('AppDateInput', () {
+  testWidgets('shows datePick until a date is set', (tester) async {
+    await tester.pumpWidget(app(AppDateInput(label: 'Date', value: null, today: DateTime(2026, 12, 5), onChanged: (_) {})));
+    expect(find.text(l10n.datePick), findsOneWidget);
+    expect(find.byTooltip(l10n.dateClear), findsNothing);
+  });
+
+  testWidgets('offers dateClear once set', (tester) async {
+    final changes = <DateTime?>[];
+    await tester.pumpWidget(app(AppDateInput(label: 'Date', value: DateTime(2026, 12, 5), today: DateTime(2026, 12, 5), onChanged: changes.add)));
+    expect(find.text(l10n.datePick), findsNothing);
+    await tester.tap(find.byTooltip(l10n.dateClear));
+    await tester.pump();
+    expect(changes, [null]);
+  });
+});
+
+group('showConfirm', () {
+  testWidgets('returns true on confirm, false on cancel and on dismiss', (tester) async {
+    final outcomes = <bool>[];
+    await tester.pumpWidget(app(Builder(builder: (context) => ElevatedButton(onPressed: () async {
+      outcomes.add(await showConfirm(context, title: 'T', body: 'B', confirmLabel: 'Yes', cancelLabel: 'No'));
+    }, child: const Text('open')))));
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Yes'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('No'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+
+    expect(outcomes, [true, false, false]);
+  });
+
+  testWidgets('shows both labels without a destructive style', (tester) async {
+    await tester.pumpWidget(app(Builder(builder: (context) => ElevatedButton(onPressed: () async {
+      await showConfirm(context, title: 'T', body: 'B', confirmLabel: 'Yes', cancelLabel: 'No');
+    }, child: const Text('open')))));
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('T'), findsOneWidget);
+    expect(find.text('B'), findsOneWidget);
+    expect(find.text('Yes'), findsOneWidget);
+    expect(find.text('No'), findsOneWidget);
+
+    final confirm = tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Yes'));
+    expect(confirm.style, isNull);
+    expect(find.widgetWithText(OutlinedButton, 'No'), findsOneWidget);
+  });
+});

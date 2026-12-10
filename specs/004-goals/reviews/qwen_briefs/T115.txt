@@ -1,0 +1,65 @@
+ROLE: Dart file editor (flutter_bloc).
+GOAL: Return the full updated lib/features/goals/presentation/bloc/goal_form_bloc.dart so the bloc also edits an existing goal (goalId != null).
+CONTEXT: Attached: goal_form_bloc.dart (file to change), certificate_form_bloc.dart (pattern for loading in _onStarted and for _store). New events GoalFormStatusChangedEvent(status) and GoalFormProgressChangedEvent(double value) and new states GoalFormLoadingState(), GoalFormNotFoundState(), GoalFormLoadErrorState.from(Failure), GoalFormClosedState({int? goalId}) already exist in the part files. Use cases: GetGoal (`Future<Result<Goal>> call(int id)`, file '../../domain/usecases/get_goal.dart'), UpdateGoal (`Future<Result<void>> call(int id, GoalDraft draft)`, file '../../domain/usecases/update_goal.dart'). GoalDraft.of(Goal) builds a draft from a goal; Goal has `milestones` (List<GoalMilestone> with int `id`). Result is sealed: Success(value) / Failed(failure), Failure has `kind` (FailureKind.notFound etc.).
+STEPS:
+1. Imports: add `import '../../domain/entities/goal.dart';` after the core imports' goal_status line group (keep alphabetical order among '../../domain/...' imports: entities/goal.dart, entities/goal_draft.dart, usecases/check_past_target_date.dart, usecases/get_goal.dart, usecases/mark_goal_done.dart, usecases/save_new_goal.dart, usecases/update_goal.dart, usecases/validate_goal.dart).
+2. Class doc comment becomes: `/// Entering a new goal, or editing the one with [goalId], which starts loading on [GoalFormStartedEvent]. Saving asks first about a target date that has passed, and after a save at 100% whether the goal is done.` (wrap at 80 columns as `///` lines).
+3. Constructor: parameters in this order: `required this._getGoal, required this._saveNewGoal, required this._updateGoal, required this._markDone, required this._validate, required this._checkPastTargetDate, required this._clock, this.goalId,`. Super initial state: `goalId == null ? const GoalFormEditingState(draft: GoalDraft(), isNew: true) : const GoalFormLoadingState()`.
+4. Replace `on<GoalFormStartedEvent>((event, emit) {});` with `on<GoalFormStartedEvent>(_onStarted);`.
+5. After the GoalFormTargetDateChangedEvent handler add:
+    on<GoalFormStatusChangedEvent>(
+      (event, emit) => _change(emit, (d) => d.withStatus(event.status)),
+    );
+    on<GoalFormProgressChangedEvent>(
+      (event, emit) => _change(emit, (d) => d.withSliderProgress(event.value)),
+    );
+6. Fields: add `final GetGoal _getGoal;` before `_saveNewGoal` and `final UpdateGoal _updateGoal;` after it. Change `final GoalDraft _opening = const GoalDraft();` to `GoalDraft _opening = const GoalDraft();` (keep its doc comment). Add getter `bool get _isNew => goalId == null;` after the fields.
+7. Add method `_onStarted` right after the `_editing` getter:
+  Future<void> _onStarted(
+    GoalFormStartedEvent event,
+    Emitter<GoalFormState> emit,
+  ) async {
+    final id = goalId;
+    if (id == null || _editing != null) return;
+    emit(const GoalFormLoadingState());
+    switch (await _getGoal(id)) {
+      case Success(value: final goal):
+        _opening = GoalDraft.of(goal);
+        _lastMilestoneKey = _largestMilestoneId(goal);
+        emit(GoalFormEditingState(draft: _opening, isNew: false));
+      case Failed(failure: Failure(kind: FailureKind.notFound)):
+        emit(const GoalFormNotFoundState());
+      case Failed(:final failure):
+        emit(GoalFormLoadErrorState.from(failure));
+    }
+  }
+
+  /// New milestones get keys above the saved ones.
+  static int _largestMilestoneId(Goal goal) => goal.milestones.fold(
+    0,
+    (largest, milestone) => milestone.id > largest ? milestone.id : largest,
+  );
+8. In `_onSaveRequested`, right after `if (editing == null) return;` add:
+    if (!_isNew && !editing.isDirty) {
+      emit(GoalFormClosedState(goalId: goalId));
+      return;
+    }
+9. In `_isPastDateUnconfirmed`, change `opening: null,` to `opening: _isNew ? null : _opening,`.
+10. In `_save`: replace `switch (await _saveNewGoal(saving.draft)) {` with `switch (await _store(saving.draft)) {`; in the Success branch use `isNew: _isNew` instead of `isNew: true`; add a branch before the generic Failed branch:
+      case Failed(failure: Failure(kind: FailureKind.notFound)):
+        emit(const GoalFormNotFoundState());
+11. Add after `_save`:
+  /// Stores the form and completes with the goal's id.
+  Future<Result<int>> _store(GoalDraft draft) async {
+    final id = goalId;
+    if (id == null) return _saveNewGoal(draft);
+    return switch (await _updateGoal(id, draft)) {
+      Success() => Success(id),
+      Failed(:final failure) => Failed(failure),
+    };
+  }
+12. In `_onMarkDoneAccepted` and `_onMarkDoneDeclined`, replace every `isNew: true` with `isNew: _isNew`.
+MUST: all existing handlers, fields, comments and methods kept; only the changes above.
+MUST NOT: add packages, other features, or rename existing members; no "..." abbreviations.
+OUTPUT: only the full Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

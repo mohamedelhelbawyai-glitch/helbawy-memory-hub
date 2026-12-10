@@ -1,0 +1,46 @@
+ROLE: Dart file editor (Flutter widget).
+GOAL: Return the full updated lib/features/goals/presentation/widgets/goal_detail_view.dart where the Done outcome line shows a check-circle icon in the success colour, as the design does.
+CONTEXT: Design: for a Done goal, a row with a 16 px check-circle icon and the text "Goal reached. Nice work.", 8 px apart, 13 px mono text, both in the success colour. The Abandoned line stays as it is. Tokens: `context.colors.success`, `context.colors.mutedForeground`, `context.typography.label` (13 px), `context.typography.body`, `AppSpacing.s8`, `AppSizes.iconSmall` (16) from '../../../../utils/style/app_dimensions.dart' (already imported); AppIcon(String path, {double? size, Color? color}) from '../../../../shared/widgets/app_icon.dart'; AppAssetsIcons.circleCheck from '../../../../utils/assets/app_assets_icons.dart'.
+INPUT: goal_detail_view.dart = file to change.
+STEPS:
+1. Add imports '../../../../shared/widgets/app_icon.dart' (after the shared/utils/typed_text_direction.dart import) and '../../../../utils/assets/app_assets_icons.dart' (before '../../../../utils/style/app_dimensions.dart').
+2. Remove the `final outcome = switch (goal.status) {...};` local.
+3. Replace the block
+        if (outcome != null)
+          Text(
+            outcome,
+            style: context.typography.body.copyWith(
+              color: context.colors.mutedForeground,
+            ),
+          ),
+with
+        if (goal.status == GoalStatus.done)
+          Row(
+            spacing: AppSpacing.s8,
+            children: [
+              AppIcon(
+                AppAssetsIcons.circleCheck,
+                size: AppSizes.iconSmall,
+                color: context.colors.success,
+              ),
+              Flexible(
+                child: Text(
+                  l10n.goalReached,
+                  style: context.typography.label.copyWith(
+                    color: context.colors.success,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        if (goal.status == GoalStatus.abandoned)
+          Text(
+            l10n.goalSetAside,
+            style: context.typography.body.copyWith(
+              color: context.colors.mutedForeground,
+            ),
+          ),
+MUST: every other line unchanged.
+MUST NOT: add new tokens, colours or widgets; no "..." abbreviations.
+OUTPUT: only the full Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

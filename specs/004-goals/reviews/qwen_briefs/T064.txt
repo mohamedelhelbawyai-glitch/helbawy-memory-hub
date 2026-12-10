@@ -1,0 +1,15 @@
+ROLE: Dart file writer (flutter_bloc states, `part of` file).
+GOAL: Write lib/features/goals/presentation/bloc/goal_form_state.dart: the new-goal states of GoalFormBloc.
+CONTEXT: Copy the style of certificate_form_state.dart exactly (Equatable, const constructors, copyWith with `X? Function()?` for nullable fields, props list). First line `part of 'goal_form_bloc.dart';`. No imports (part file; the library imports Equatable, GoalDraft, GoalError, GoalStatus, FailureKind).
+INPUT: certificate_form_state.dart = pattern to copy.
+STEPS:
+1. `sealed class GoalFormState extends Equatable { const GoalFormState(); @override List<Object?> get props => []; }`
+2. `final class GoalFormEditingState extends GoalFormState` with const constructor `({required this.draft, required this.isNew, this.errors = const {}, this.isDirty = false, this.isSaving = false, this.saveFailure, this.saveFailureCount = 0, this.rejectedSaveCount = 0, this.pastDateQuestionCount = 0})` and fields in that order:
+   `final GoalDraft draft;` `final bool isNew;` `final Set<GoalError> errors;` `final bool isDirty;` `final bool isSaving;` then `/// `storageFull` or `saveFailed`, until the next attempt.` `final FailureKind? saveFailure;` `final int saveFailureCount;` then `/// Grows with every Save refused by validation.` `final int rejectedSaveCount;` then `/// Grows with every Save stopped to ask about a past target date.` `final int pastDateQuestionCount;`
+   copyWith with every field except isNew (saveFailure as `FailureKind? Function()? saveFailure`); props with every field in order.
+3. `/// The goal is saved at 100% but not Done; asks whether to mark it done.` `final class GoalFormDoneQuestionState extends GoalFormState { const GoalFormDoneQuestionState({required this.goalId, required this.status}); final int goalId; /// The status the goal was saved with. final GoalStatus status; props [goalId, status] }`
+4. `final class GoalFormSavedState extends GoalFormState { const GoalFormSavedState({required this.goalId, required this.status, required this.isNew, this.markDoneFailed = false}); final int goalId; final GoalStatus status; final bool isNew; /// Marking it done failed; the goal itself is saved. final bool markDoneFailed; props [goalId, status, isNew, markDoneFailed] }`
+MUST: exactly these classes, fields, defaults, doc comments, copyWith and props.
+MUST NOT: add imports, Loading, NotFound, LoadError or Closed states, or other comments.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

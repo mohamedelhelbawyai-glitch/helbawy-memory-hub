@@ -1,0 +1,17 @@
+ROLE: Flutter ARB (localization JSON) writer.
+GOAL: Produce the 65 new Arabic ARB entries listed in l10n_keys.md as one flat JSON object.
+CONTEXT: Flutter gen-l10n. app_ar.arb holds only "key": "Arabic text" pairs (no "@key" description objects). The output will be merged into app_ar.arb by a script. Numbers are placeholders like {n}; keep them as placeholders (Western digits are produced at runtime).
+INPUT:
+- l10n_keys.md: the table of keys. Columns: Key | Placeholders | English | Arabic. Use ONLY the Key and Arabic columns.
+- arb_ar_sample.json: a fragment of the existing app_ar.arb showing the format, including Arabic ICU plural messages.
+STEPS:
+1. For each of the 65 table rows, in table order, write "key": "<Arabic text exactly as in the Arabic column>".
+2. When the Arabic cell has a trailing note in parentheses such as "(derived forms)" or "(derived)" or "(derived order)", drop that note; keep only the message.
+3. For goalDaysLeft and goalOverdueBy use the ICU plural text given in the Arabic column, without the surrounding backticks.
+MUST:
+- Exactly 65 keys, in table order, spelled exactly as in the Key column.
+- Arabic text copied character for character (keep "·", "—", "%", "٪", "؟", curly-brace placeholders with their Latin names such as {n}, {status}, {count}, {date}, {due}, {area}, {progress}, {done}, {total}, {sort}).
+- Valid JSON: one object starting with { and ending with }.
+MUST NOT: include English text, "@" description keys, "@@locale", keys not in the table, translate placeholder names, use "..." or skip rows.
+OUTPUT: only the JSON object, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>" instead of guessing.

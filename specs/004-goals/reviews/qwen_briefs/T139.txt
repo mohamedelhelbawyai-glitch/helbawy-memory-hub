@@ -1,0 +1,37 @@
+ROLE: Dart test writer (flutter_test, Cubit unit tests).
+GOAL: Write test/features/home/home_goals_in_progress_cubit_test.dart for HomeGoalsInProgressCubit.
+CONTEXT: Flutter app, package name my_hub. The cubit (not yet written) lives in package:my_hub/features/home/presentation/bloc/home_goals_in_progress_cubit.dart with part file home_goals_in_progress_state.dart. API:
+- `HomeGoalsInProgressCubit(GoalsInProgress goals)`; `static const shown = 3;`
+- `void load()` emits HomeGoalsInProgressLoadingState then listens to `goals.watch(limit: shown)`; each Success(list) → HomeGoalsInProgressEmptyState() when the list is empty, else HomeGoalsInProgressLoadedState(list, actionFailureCount: <kept>); Failed → HomeGoalsInProgressErrorState(message: failure.kind.name, ...). Calling load() again cancels the old subscription (that is the retry).
+- `Future<void> toggleFavorite(int goalId)`: flips isFavorite of that goal in the Loaded state at once, calls goals.setFavorite(goalId, isFavorite: newValue); on failure flips it back and increases actionFailureCount by 1.
+- States (Equatable): HomeGoalsInProgressInitialState(), HomeGoalsInProgressLoadingState(), HomeGoalsInProgressEmptyState(), HomeGoalsInProgressLoadedState(List<GoalSummary> goals, {int actionFailureCount = 0}) with fields `goals`, `actionFailureCount`, HomeGoalsInProgressErrorState.
+INPUT: home_notes_cubit_test.dart = pattern to copy (style, setUp/tearDown, emit helper). fake_goals_in_progress.dart.txt = the FakeGoalsInProgress test fake from test/support/goal_fakes.dart (fields: watches, limits, favorites, favoriteFailure, holdFavorite).
+STEPS:
+1. Imports: 'dart:async', 'package:flutter_test/flutter_test.dart', 'package:my_hub/core/result.dart', 'package:my_hub/features/home/presentation/bloc/home_goals_in_progress_cubit.dart', 'package:my_hub/shared/goal_overview/domain/entities/goal_status.dart', 'package:my_hub/shared/goal_overview/domain/entities/goal_summary.dart', '../../support/goal_fakes.dart'.
+2. Top-level helper:
+GoalSummary aSummary({int id = 1, bool isFavorite = false}) => GoalSummary(
+  id: id,
+  title: 'Goal $id',
+  area: null,
+  targetDate: null,
+  status: GoalStatus.inProgress,
+  progress: 40,
+  tags: const [],
+  isFavorite: isFavorite,
+);
+3. In main(): `late FakeGoalsInProgress goals; late HomeGoalsInProgressCubit cubit;` setUp creates them, tearDown closes the cubit. Helper `Future<void> emit(Result<List<GoalSummary>> result) async { goals.watches.last.add(result); await pumpEventQueue(); }`.
+4. Tests (one idea each, these exact names):
+ a. 'starts untouched, then loads up to three goals' — Initial; after load(): Loading state and `goals.limits` equals [3] and HomeGoalsInProgressCubit.shown is 3.
+ b. 'is empty without goals in progress' — load, emit Success(<GoalSummary>[]), expect HomeGoalsInProgressEmptyState.
+ c. 'shows the goals it is given' — load, emit Success([aSummary(id: 1), aSummary(id: 2)]), expect state == HomeGoalsInProgressLoadedState([aSummary(id: 1), aSummary(id: 2)]).
+ d. 'follows a fresh list after a change, delete or restore' — load, emit list [1,2], then emit [aSummary(id: 3)], expect Loaded([aSummary(id: 3)]); then emit [] and expect Empty.
+ e. 'reports a failure and retries by listening again' — load, emit Failed(Failure(FailureKind.storageUnreadable)), expect isA<HomeGoalsInProgressErrorState>(); load() again, emit Success([aSummary()]); expect Loaded([aSummary()]); expect goals.watches length 2 and goals.watches.first.hasListener isFalse.
+ f. 'flips the star at once' — load, emit [aSummary()], set `goals.holdFavorite = Completer<void>()`, call `final toggling = cubit.toggleFavorite(1);` then `await pumpEventQueue();` expect state == Loaded([aSummary(isFavorite: true)]) and goals.favorites equals [(1, true)]; then complete the hold and await toggling; state still Loaded([aSummary(isFavorite: true)]).
+ g. 'puts the star back and counts the failure' — load, emit [aSummary()], set goals.favoriteFailure = FailureKind.saveFailed, await cubit.toggleFavorite(1); expect state == HomeGoalsInProgressLoadedState([aSummary()], actionFailureCount: 1).
+ h. 'ignores a second tap while saving' — load, emit [aSummary()], holdFavorite = Completer, call toggleFavorite(1) twice without awaiting, pumpEventQueue, expect goals.favorites has length 1; complete the hold.
+ i. 'keeps the failure count across a fresh list' — load, emit [aSummary()], favoriteFailure = FailureKind.saveFailed, await toggleFavorite(1), emit Success([aSummary(id: 2)]); expect state == HomeGoalsInProgressLoadedState([aSummary(id: 2)], actionFailureCount: 1).
+ j. 'stops listening when closed' — load, await cubit.close(), expect goals.watches.single.hasListener isFalse.
+MUST: only the names above; use `const Failed(Failure(FailureKind.storageUnreadable))` style like the pattern; FailureKind values used: storageUnreadable, saveFailed.
+MUST NOT: invent other cubit methods, other fake fields, mocktail or bloc_test; no "..." abbreviations.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

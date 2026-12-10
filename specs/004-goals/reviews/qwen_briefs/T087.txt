@@ -1,0 +1,31 @@
+ROLE: Dart file writer (Flutter widget).
+GOAL: Write lib/features/goals/presentation/widgets/goal_form_view.dart: GoalFormView, the new-goal form with its banner and actions.
+CONTEXT: Combine certificate_form_view.dart (AppPage, StorageFullBanner, Save and Cancel buttons) and certificate_form_fields.dart (AppTextInput / AppDateInput / TagEditor wired to bloc events), as ONE StatelessWidget without scrolling to errors and without attachments. Relative imports. Available:
+- ../bloc/goal_form_bloc.dart: GoalFormBloc; GoalFormEditingState { GoalDraft draft; bool isNew; Set<GoalError> errors; bool isSaving; FailureKind? saveFailure; }; events GoalFormTextChangedEvent(GoalTextField field, String value) with enum GoalTextField { title, whyItMatters, area }, GoalFormTargetDateChangedEvent(DateTime? date), GoalFormTagAddedEvent(String tag), GoalFormTagRemovedEvent(String tag), GoalFormSaveRequestedEvent().
+- ../../domain/entities/goal_draft.dart: GoalDraft { title, whyItMatters, area, DateTime? targetDate, List<String> tags; static const maxTitleLength = 80; }.
+- ../../domain/usecases/validate_goal.dart: enum GoalError { titleRequired }.
+- ../../../../core/result.dart: FailureKind.storageFull.
+- goal_milestones_editor.dart (same folder): GoalMilestonesEditor({required GoalDraft draft}).
+- Shared widgets: AppPage (../../../../shared/widgets/layout/app_page.dart), StorageFullBanner({required VoidCallback onRetry}) (../../../../shared/widgets/storage_full_banner.dart), AppTextInput({Key? key, required String label, required ValueChanged<String> onChanged, String initialValue, String? hint, String? error, bool isOptional, bool isMultiline, int? maxLength, bool autofocus}) (../../../../shared/widgets/app_text_input.dart), AppDateInput({required String label, required DateTime? value, required DateTime today, required ValueChanged<DateTime?> onChanged, bool isOptional}) (../../../../shared/widgets/app_date_input.dart), TagEditor({required List<String> tags, required ValueChanged<String> onAdded, required ValueChanged<String> onRemoved}) (../../../../shared/widgets/tag_editor.dart). AppSpacing in ../../../../utils/style/app_dimensions.dart.
+- l10n: goalsNewTitle, fieldTitle, goalsHintTitle, titleRequired, fieldWhyItMatters, goalsHintWhy, fieldArea, goalsHintArea, fieldTargetDate, save, cancel.
+INPUT: certificate_form_view.dart and certificate_form_fields.dart = patterns.
+STEPS:
+1. Imports in this order: 'package:flutter/material.dart'; 'package:flutter_bloc/flutter_bloc.dart'; blank; '../../../../core/result.dart'; '../../../../l10n/generated/app_localizations.dart'; '../../../../shared/widgets/app_date_input.dart'; '../../../../shared/widgets/app_text_input.dart'; '../../../../shared/widgets/layout/app_page.dart'; '../../../../shared/widgets/storage_full_banner.dart'; '../../../../shared/widgets/tag_editor.dart'; '../../../../utils/style/app_dimensions.dart'; '../../domain/entities/goal_draft.dart'; '../../domain/usecases/validate_goal.dart'; '../bloc/goal_form_bloc.dart'; 'goal_milestones_editor.dart'.
+2. Doc `/// The goal form with its fields, banner and actions.` `class GoalFormView extends StatelessWidget { const GoalFormView({super.key, required this.state, required this.today}); final GoalFormEditingState state; final DateTime today;`
+3. build: `final l10n = AppLocalizations.of(context); final bloc = context.read<GoalFormBloc>(); final draft = state.draft; void save() => bloc.add(const GoalFormSaveRequestedEvent()); ValueChanged<String> changed(GoalTextField field) => (value) => bloc.add(GoalFormTextChangedEvent(field, value));`
+   return `AppPage(appBar: AppBar(title: Text(l10n.goalsNewTitle)), children: [`
+   - `if (state.saveFailure == FailureKind.storageFull) StorageFullBanner(onRetry: save),`
+   - `Column(key: const ValueKey('goal-form-fields'), crossAxisAlignment: CrossAxisAlignment.stretch, spacing: AppSpacing.s16, children: [`
+     `AppTextInput(key: const ValueKey(GoalTextField.title), initialValue: draft.title, label: l10n.fieldTitle, hint: l10n.goalsHintTitle, maxLength: GoalDraft.maxTitleLength, autofocus: state.isNew, error: state.errors.contains(GoalError.titleRequired) ? l10n.titleRequired : null, onChanged: changed(GoalTextField.title)),`
+     `AppTextInput(key: const ValueKey(GoalTextField.whyItMatters), initialValue: draft.whyItMatters, label: l10n.fieldWhyItMatters, hint: l10n.goalsHintWhy, isOptional: true, isMultiline: true, onChanged: changed(GoalTextField.whyItMatters)),`
+     `AppTextInput(key: const ValueKey(GoalTextField.area), initialValue: draft.area, label: l10n.fieldArea, hint: l10n.goalsHintArea, isOptional: true, onChanged: changed(GoalTextField.area)),`
+     `AppDateInput(label: l10n.fieldTargetDate, value: draft.targetDate, today: today, isOptional: true, onChanged: (date) => bloc.add(GoalFormTargetDateChangedEvent(date))),`
+     `GoalMilestonesEditor(draft: draft),`
+     `TagEditor(tags: draft.tags, onAdded: (tag) => bloc.add(GoalFormTagAddedEvent(tag)), onRemoved: (tag) => bloc.add(GoalFormTagRemovedEvent(tag))),`
+     `]),`
+   - `Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: AppSpacing.s8, children: [FilledButton(onPressed: state.isSaving ? null : save, child: Text(l10n.save)), OutlinedButton(onPressed: state.isSaving ? null : () => Navigator.of(context).maybePop(), child: Text(l10n.cancel))]),`
+   `]);`
+MUST: exactly these widgets, keys and imports.
+MUST NOT: add status chips, a slider, edit-only labels, attachments, or other comments.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

@@ -1,0 +1,80 @@
+ROLE: Dart file editor (Flutter app-level listener).
+GOAL: Return the full updated lib/app/app_undo_listener.dart so the one Undo offer also covers deleted goals.
+CONTEXT: GoalDeletionCubit is provided above this widget, from '../features/goals/presentation/bloc/goal_deletion_cubit.dart'. Its states: GoalDeletionIdleState, GoalDeletionPendingState (offer, deadline, undoFailureCount, goalId), GoalDeletionRestoredState (goalId); every state has deleteFailureCount. Methods: undo(), expire(), clear(). AppRoutes.goals is '/goals' and AppRoutes.goal(int id) is '/goals/<id>'. Certificate behaviour must stay byte-for-byte the same in effect; notes behaviour unchanged.
+INPUT: app_undo_listener.dart = file to change.
+STEPS:
+1. Import '../features/goals/presentation/bloc/goal_deletion_cubit.dart' after the certificate_deletion_cubit import.
+2. Class doc: replace the last sentence pair `A certificate that is back is opened when the owner was browsing; /// notes that are back stay where the owner is.` with `A certificate or goal that is back is opened when the owner was browsing; notes that are back stay where the owner is.` (re-wrap the `///` lines at 80 columns).
+3. Add getter after `_notes`: `GoalDeletionCubit get _goals => context.read<GoalDeletionCubit>();`
+4. `_offer`: switch over `(_certificates.state, _notes.state, _goals.state)`; the certificate case becomes `(final CertificateDeletionPendingState offer, _, _)`, the note case `(_, final NoteDeletionPendingState offer, _)`, and add before `_ => null`:
+      (_, _, final GoalDeletionPendingState offer) => _Offer(
+        key: offer.offer,
+        deadline: offer.deadline,
+        hasUndoFailed: offer.undoFailureCount > 0,
+        message: l10n.deletedMessage,
+      ),
+5. `_undo()` becomes:
+  void _undo() {
+    if (_certificates.state is CertificateDeletionPendingState) {
+      _certificates.undo();
+    } else if (_notes.state is NoteDeletionPendingState) {
+      _notes.undo();
+    } else {
+      _goals.undo();
+    }
+  }
+6. `_expire()` gains `_goals.expire();` as its last line.
+7. `_onCertificatesChanged`: the first line becomes
+    if (state is CertificateDeletionPendingState) {
+      _notes.clear();
+      _goals.clear();
+    }
+   and `_isBrowsing(_location)` becomes `_isBrowsingFor(_location, list: AppRoutes.certificates, detail: AppRoutes.certificate)`.
+8. `_onNotesChanged`: the first line becomes
+    if (state is NoteDeletionPendingState) {
+      _certificates.clear();
+      _goals.clear();
+    }
+9. Add after `_onNotesChanged`:
+  void _onGoalsChanged(BuildContext context, GoalDeletionState state) {
+    if (state is GoalDeletionPendingState) {
+      _certificates.clear();
+      _notes.clear();
+    }
+    if (state case GoalDeletionRestoredState(:final goalId)) {
+      if (_isUnlocked &&
+          _isBrowsingFor(
+            _location,
+            list: AppRoutes.goals,
+            detail: AppRoutes.goal,
+          )) {
+        widget.router.go(AppRoutes.goal(goalId));
+      }
+    }
+    _scheduleSync();
+  }
+10. Replace `_isBrowsing` (keep its doc comment, changing "the list or a detail screen" to "the area's list or one of its detail screens") with:
+  bool _isBrowsingFor(
+    String location, {
+    required String list,
+    required String Function(int id) detail,
+  }) {
+    if ([AppRoutes.home, AppRoutes.settings, list].contains(location)) {
+      return true;
+    }
+    final id = int.tryParse(location.split('/').last);
+    return id != null && location == detail(id);
+  }
+11. In build's listeners, after the two NoteDeletionCubit listeners add:
+        BlocListener<GoalDeletionCubit, GoalDeletionState>(
+          listenWhen: (before, after) =>
+              after.deleteFailureCount > before.deleteFailureCount,
+          listener: _reportFailedDelete,
+        ),
+        BlocListener<GoalDeletionCubit, GoalDeletionState>(
+          listener: _onGoalsChanged,
+        ),
+MUST: every other line (classes _Offer, _Shown, _sync, _show, _confirm, _onClosed, _withdraw, _reportFailedDelete, lifecycle) unchanged.
+MUST NOT: change certificate or note behaviour beyond the above; no "..." abbreviations.
+OUTPUT: only the full Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

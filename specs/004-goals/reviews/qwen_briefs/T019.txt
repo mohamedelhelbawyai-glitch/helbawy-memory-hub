@@ -1,0 +1,9 @@
+ROLE: Dart file writer for a Flutter app.
+GOAL: Write lib/shared/goal_overview/domain/repositories/goal_count.dart, a copy of note_count.dart for goals.
+CONTEXT: Same folder depth as the pattern, so the import is '../../../../core/result.dart' (the file is one level deeper than the pattern: lib/shared/goal_overview/domain/repositories/).
+INPUT: note_count.dart = pattern to copy verbatim with renames.
+STEPS: copy the pattern; rename NoteCount → GoalCount and "notes" → "goals" in the doc comments; change the import to '../../../../core/result.dart'.
+MUST: `abstract interface class GoalCount { Stream<Result<int>> watch(); }` with the doc comments "/// How many goals the owner has, for screens outside that feature." and "/// The current non-deleted count, then a new one after each change.\n  /// A failure means goals cannot be read; listen again to retry."
+MUST NOT: add members.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

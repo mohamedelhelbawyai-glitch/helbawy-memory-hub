@@ -1,0 +1,21 @@
+You are the `code-reviewer` for Phase 05 (Implement) of build_new_feature_workflow, Goals feature, Flutter repo. This is the ONE final review of the whole feature diff (user decision U15). You are READ-ONLY: do not create, edit or delete any file. Do NOT run any terminal/shell command (they are denied); use only your built-in file viewing and search/grep tools.
+
+Read first:
+1. .claude/agents/code-reviewer.md (your role and Output Format; follow it)
+2. CLAUDE.md, .claude/rules/mobile-clean-architecture.md (sections 1-5, 7, 11, 12), .claude/rules/clean-code.md (Hard rules + Review checklist)
+3. specs/004-goals/spec.md (behaviour), specs/004-goals/contracts/interfaces.md (contracts), lib/features/goals/goals.md
+
+Review these files (all new or changed since baseline commit 80e450f):
+- NEW: lib/core/calendar_date.dart; everything under lib/features/goals/ (data, domain, presentation); lib/shared/goal_overview/ (domain + presentation/widgets); lib/features/home/presentation/bloc/home_goals_cubit.dart, home_goals_state.dart, home_goals_in_progress_cubit.dart, home_goals_in_progress_state.dart; lib/features/home/presentation/widgets/home_goals_row.dart, home_goals_in_progress_section.dart
+- CHANGED shared code (highest risk, check that certificate/notes behaviour is unchanged): lib/app/app_undo_listener.dart, lib/app/app.dart, lib/app/widgets/app_gate.dart, lib/app/di/service_locator.dart, lib/handlers/database/app_schema.dart (migration 3), lib/navigation/app_router.dart, lib/navigation/app_routes.dart, lib/shared/widgets/confirm_dialog.dart, lib/features/home/presentation/pages/home_page.dart, lib/features/home/presentation/widgets/home_areas_section.dart, lib/features/certificates/domain/entities/certificate_status.dart
+- Tests (sample for weak assertions / missing cases): test/features/goals/**, test/app/goals_flow_test.dart, test/app/goals_delete_flow_test.dart, test/handlers/database/app_database_test.dart
+
+Focus on real defects, priority order:
+1. Correctness vs spec: progress rounding (nearest whole %, halves up), 5% slider steps, Planned->In progress when progress>0, "mark Done?" at 100% (asked, never automatic), no automatic status change below 100%, completion date set on Done / cleared on leaving Done, due badge only for Planned/In progress with a target date, Overdue by local calendar date, favorite does not change updated_at, delete -> soft delete + 5 s Undo, Undo restore, Reset during Undo.
+2. Data: migration 3 correct and idempotent from v2; transactions around goal + milestones + tags writes; soft-delete filters on every read; milestone order persisted; SQL injection safety (parameter binding).
+3. Async/state: closed-cubit emits, StreamSubscription/controller disposal, races (double save/delete guards), BuildContext across async gaps (mounted checks).
+4. Architecture: domain imports no Flutter/sqflite; presentation does not import data; Home does not import lib/features/goals; no mutable singletons.
+5. UI rules: no hardcoded user strings/colors/font sizes (tokens + l10n only); RTL-safe paddings (EdgeInsetsDirectional); Western digits.
+6. Shared-code regressions for certificates/notes in the changed shared files.
+
+Severity: CRITICAL / HIGH / MEDIUM / LOW. Only report what you verified in code, with file:line and a concrete failure scenario. No style nits unless they break a project rule. Max ~100 lines, ending with a single line `VERDICT: PASS` (no CRITICAL/HIGH) or `VERDICT: FAIL`.

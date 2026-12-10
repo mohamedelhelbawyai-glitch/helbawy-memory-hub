@@ -1,0 +1,29 @@
+ROLE: Dart widget-test writer (flutter_test, no mocking library).
+GOAL: Write test/features/goals/presentation/goal_delete_ui_test.dart: widget tests of deleting a goal from its detail screen.
+CONTEXT: Package my_hub. Attached note_delete_ui_test.dart is the style pattern; attached goal_detail_page_test.dart shows how a goal detail is opened (go() helper with GoRouter over AppNavigationBar, AppHarness, seedFinishedOwner, aGoal). FakeGoalRepository (app.goals) has `items`, `deleted` (Map<int, Goal>), `holdDelete` (Completer<void>?). AppHarness has tap(Finder), tapText(String), close(), launch(). Each status tab is a `Tab` whose row holds the label Text and a count Text; the In progress tab is the first Tab.
+l10n getters: deleteAction (tooltip), deleteTitle ("Move to Recently Deleted?"), deleteBody, deleteConfirm ("Move to Recently Deleted"), cancel, goalsEmptyTitle, couldNotSave.
+STEPS:
+1. Imports: dart:async, flutter/material.dart, flutter_test, go_router, my_hub l10n/generated/app_localizations.dart, navigation/app_routes.dart, shared/widgets/layout/app_navigation_bar.dart; '../../../support/app_harness.dart', '../../../support/fakes.dart', '../../../support/goal_fakes.dart'.
+2. main(): `final l10n = lookupAppLocalizations(const Locale('en')); final deleteButton = find.byTooltip(l10n.deleteAction);`
+3. Helper:
+  Future<AppHarness> openGoal(WidgetTester tester, {bool isOnlyGoal = false}) async {
+    seedFinishedOwner();
+    final app = AppHarness(tester);
+    app.goals.items.add(aGoal(id: 1, title: 'Read 24 books'));
+    if (!isOnlyGoal) app.goals.items.add(aGoal(id: 2, title: 'Run 5k'));
+    await app.launch();
+    GoRouter.of(tester.element(find.byType(AppNavigationBar))).go(AppRoutes.goal(1));
+    await tester.pumpAndSettle();
+    return app;
+  }
+  Finder inProgressCount(String count) => find.descendant(of: find.byType(Tab).first, matching: find.text(count));
+4. testWidgets (exact names; each starts with `final app = await openGoal(tester);` unless stated, ends with `await app.close();`):
+ a 'Delete asks with the undo note, and Cancel keeps the goal': await app.tap(deleteButton); expect find.text(l10n.deleteTitle) findsOneWidget; find.text(l10n.deleteBody) findsOneWidget; find.text(l10n.deleteConfirm) findsOneWidget; find.text(l10n.cancel) findsOneWidget; await app.tapText(l10n.cancel); expect(app.goals.items, hasLength(2)); find.text('Read 24 books') findsOneWidget.
+ b 'dismissing the question deletes nothing': await app.tap(deleteButton); await tester.binding.handlePopRoute(); await tester.pumpAndSettle(); expect find.text(l10n.deleteTitle) findsNothing; expect(app.goals.deleted, isEmpty).
+ c 'confirming opens the list without the goal and with fewer in the count': await app.tap(deleteButton); await app.tapText(l10n.deleteConfirm); expect(app.goals.deleted.keys, [1]); find.text('Read 24 books') findsNothing; find.text('Run 5k') findsOneWidget; expect(inProgressCount('1'), findsOneWidget).
+ d 'deleting the last goal shows the empty state': final app = await openGoal(tester, isOnlyGoal: true); tap deleteButton; tapText deleteConfirm; find.text(l10n.goalsEmptyTitle) findsOneWidget.
+ e 'a second confirm while deleting is ignored': final hold = app.goals.holdDelete = Completer<void>(); await app.tap(deleteButton); await app.tapText(l10n.deleteConfirm); await app.tap(deleteButton); await app.tapText(l10n.deleteConfirm); hold.complete(); await tester.pumpAndSettle(); expect(app.goals.deleted.keys, [1]); find.text(l10n.couldNotSave) findsNothing; find.text('Run 5k') findsOneWidget.
+MUST: all 5 tests with these names and checks.
+MUST NOT: mocks, other harness methods, comments, "..." abbreviations.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

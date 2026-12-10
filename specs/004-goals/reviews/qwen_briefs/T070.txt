@@ -1,0 +1,12 @@
+ROLE: Dart file writer (Flutter widget).
+GOAL: Write lib/shared/goal_overview/presentation/widgets/goal_status_badge.dart: GoalStatusBadge.
+CONTEXT: Copy certificate_status_badge.dart (an extension giving the badge variant + a StatelessWidget building AppBadge). Relative imports from lib/shared/goal_overview/presentation/widgets/. GoalStatus { inProgress, planned, done, abandoned } in ../../domain/entities/goal_status.dart. goalStatusLabel(AppLocalizations l10n, GoalStatus status) in goal_status_label.dart (same folder). AppBadge and AppBadgeVariant in ../../../widgets/app_badge.dart.
+INPUT: certificate_status_badge.dart = pattern.
+STEPS:
+1. Imports in this order: 'package:flutter/material.dart'; blank line; '../../../../l10n/generated/app_localizations.dart'; '../../../widgets/app_badge.dart'; '../../domain/entities/goal_status.dart'; 'goal_status_label.dart'.
+2. `extension GoalStatusStyle on GoalStatus { AppBadgeVariant get badgeVariant => switch (this) { GoalStatus.planned => AppBadgeVariant.neutral, GoalStatus.inProgress => AppBadgeVariant.outline, GoalStatus.done => AppBadgeVariant.success, GoalStatus.abandoned => AppBadgeVariant.neutral }; }`
+3. `class GoalStatusBadge extends StatelessWidget { const GoalStatusBadge(this.status, {super.key}); final GoalStatus status; build → AppBadge(goalStatusLabel(AppLocalizations.of(context), status), variant: status.badgeVariant); }`
+MUST: these names and variants.
+MUST NOT: add comments or other members.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

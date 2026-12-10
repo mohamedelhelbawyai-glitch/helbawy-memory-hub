@@ -702,4 +702,236 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get goalsTitle => 'Goals';
+
+  @override
+  String get goalsTagline => 'Where you are heading, with a date to aim for.';
+
+  @override
+  String get goalsAdd => 'Add goal';
+
+  @override
+  String get goalsNewTitle => 'New goal';
+
+  @override
+  String get goalsEditTitle => 'Edit goal';
+
+  @override
+  String get goalsEmptyTitle => 'No goals yet';
+
+  @override
+  String get goalsEmptyBody => 'Write your first goal and give it a date.';
+
+  @override
+  String goalsTabSummary(String status, int count) {
+    return '$status · $count';
+  }
+
+  @override
+  String get goalsHintTitle => 'Read 24 books this year';
+
+  @override
+  String get fieldWhyItMatters => 'Why it matters';
+
+  @override
+  String get goalsHintWhy => 'Why this goal matters to you';
+
+  @override
+  String get fieldArea => 'Area';
+
+  @override
+  String get goalsHintArea => 'Personal';
+
+  @override
+  String get fieldTargetDate => 'Target date';
+
+  @override
+  String get fieldStatus => 'Status';
+
+  @override
+  String get fieldMilestones => 'Milestones';
+
+  @override
+  String get fieldProgress => 'Progress';
+
+  @override
+  String get goalStatusInProgress => 'In progress';
+
+  @override
+  String get goalStatusPlanned => 'Planned';
+
+  @override
+  String get goalStatusDone => 'Done';
+
+  @override
+  String get goalStatusAbandoned => 'Abandoned';
+
+  @override
+  String get goalOverdue => 'Overdue';
+
+  @override
+  String get goalDueToday => 'Due today';
+
+  @override
+  String goalDaysLeft(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days left',
+      one: '1 day left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalOverdueBy(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Overdue by $n days',
+      one: 'Overdue by 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalTargetDateLine(String date, String due) {
+    return '$date · $due';
+  }
+
+  @override
+  String goalAreaAndDate(String area, String date) {
+    return '$area · $date';
+  }
+
+  @override
+  String get goalNoValue => '—';
+
+  @override
+  String goalPercent(int progress) {
+    return '$progress%';
+  }
+
+  @override
+  String get goalProgressHelp => 'Drag to set progress in steps of 5%.';
+
+  @override
+  String get goalProgressByMilestones => 'Set by your milestones';
+
+  @override
+  String goalMilestonesDone(int done, int total) {
+    return '$done / $total done';
+  }
+
+  @override
+  String goalMilestonesSummary(int done, int total, int progress) {
+    return '$done / $total done · Progress $progress%';
+  }
+
+  @override
+  String get goalReached => 'Goal reached. Nice work.';
+
+  @override
+  String get goalSetAside => 'You set this goal aside.';
+
+  @override
+  String get goalMilestonesEmpty =>
+      'No milestones yet. Add steps to track this goal.';
+
+  @override
+  String get goalMilestoneAdd => 'Add milestone';
+
+  @override
+  String get goalMilestoneHint => 'Milestone';
+
+  @override
+  String get goalMilestoneMoveUp => 'Move up';
+
+  @override
+  String get goalMilestoneMoveDown => 'Move down';
+
+  @override
+  String get goalMilestoneRemove => 'Remove milestone';
+
+  @override
+  String get goalPastDateTitle => 'This date has passed';
+
+  @override
+  String get goalPastDateBody =>
+      'The target date is before today. Save the goal anyway?';
+
+  @override
+  String get goalPastDateSave => 'Save anyway';
+
+  @override
+  String get goalPastDateChange => 'Change date';
+
+  @override
+  String get goalDoneQuestionTitle => 'Mark this goal as done?';
+
+  @override
+  String get goalDoneQuestionBody => 'Progress is at 100%.';
+
+  @override
+  String get goalMarkDone => 'Mark as Done';
+
+  @override
+  String get goalNotNow => 'Not now';
+
+  @override
+  String get goalFavoriteAdd => 'Add to favorites';
+
+  @override
+  String get goalFavoriteRemove => 'Remove from favorites';
+
+  @override
+  String get goalsInProgressTitle => 'Goals in progress';
+
+  @override
+  String get listSearchHint => 'Search in this list';
+
+  @override
+  String get listFilterSort => 'Filter and sort';
+
+  @override
+  String listFilterSortCount(int n) {
+    return 'Filter and sort ($n)';
+  }
+
+  @override
+  String get listSortBy => 'Sort by';
+
+  @override
+  String get listSortUpdated => 'Recently updated';
+
+  @override
+  String get listSortTitle => 'Title A to Z';
+
+  @override
+  String listSortChip(String sort) {
+    return 'Sort by: $sort';
+  }
+
+  @override
+  String get listFavoritesOnly => 'Favorites only';
+
+  @override
+  String get listClearAll => 'Clear all';
+
+  @override
+  String listShowCount(int n) {
+    return 'Show $n';
+  }
+
+  @override
+  String get listRemoveFilter => 'Remove filter';
+
+  @override
+  String get listNoMatchesTitle => 'No matches';
+
+  @override
+  String get listNoMatchesBody =>
+      'Nothing in this list matches those filters. Try fewer filters or a shorter word.';
 }

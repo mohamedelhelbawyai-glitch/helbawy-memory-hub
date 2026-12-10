@@ -3,16 +3,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_hub/core/result.dart';
 import 'package:my_hub/features/certificates/presentation/widgets/certificate_file_preview.dart';
 import 'package:my_hub/features/certificates/presentation/widgets/certificate_row.dart';
+import 'package:my_hub/features/goals/domain/entities/goal_milestone.dart';
+import 'package:my_hub/features/goals/presentation/bloc/goal_form_bloc.dart';
+import 'package:my_hub/features/goals/presentation/widgets/goal_milestone_row.dart';
 import 'package:my_hub/features/home/presentation/widgets/home_certificates_row.dart';
+import 'package:my_hub/features/home/presentation/widgets/home_goals_row.dart';
 import 'package:my_hub/features/home/presentation/widgets/home_notes_row.dart';
 import 'package:my_hub/features/notes/domain/entities/note_draft.dart';
 import 'package:my_hub/features/notes/presentation/widgets/note_row.dart';
 import 'package:my_hub/l10n/generated/app_localizations.dart';
+import 'package:my_hub/shared/goal_overview/domain/entities/goal_status.dart';
 
 import '../support/app_harness.dart';
 import '../support/certificate_fakes.dart';
 import '../support/certificate_form.dart';
 import '../support/fakes.dart';
+import '../support/goal_fakes.dart';
 import '../support/note_fakes.dart';
 
 /// Walks every screen on a small phone with large text. A clipped or
@@ -35,6 +41,9 @@ void main() {
         }
 
         final l10n = lookupAppLocalizations(Locale(language));
+
+        Finder goalTab(String text) =>
+            find.descendant(of: find.byType(Tab), matching: find.text(text));
 
         testWidgets('welcome and PIN setup fit: $name', (tester) async {
           useDevice(tester);
@@ -209,6 +218,218 @@ void main() {
           await app.tap(find.byTooltip(l10n.deleteAction));
           expect(find.text(l10n.deleteBody), findsOneWidget);
           await app.tapText(l10n.cancel);
+          await app.close();
+        });
+
+        testWidgets('goals screens fit: $name', (tester) async {
+          useDevice(tester);
+          seedFinishedOwner();
+          final app = AppHarness(tester);
+          app.goals.items.addAll([
+            aGoal(
+              id: 1,
+              title: 'A very long goal title that keeps going ' * 3,
+              area: 'An area with a rather long name ' * 2,
+              targetDate: DateTime(2026, 12, 20),
+              progress: 50,
+              isFavorite: true,
+              whyItMatters: 'Because it matters a lot to me. ' * 4,
+              tags: const [
+                'a rather long tag name here',
+                'cloud',
+                'three',
+                'four',
+              ],
+              milestones: [
+                GoalMilestone(
+                  id: 1,
+                  title: 'A long milestone title that wraps over lines ' * 2,
+                  isDone: true,
+                ),
+                const GoalMilestone(id: 2, title: 'Second step', isDone: false),
+              ],
+            ),
+            aGoal(
+              id: 2,
+              title: 'Planned and late',
+              status: GoalStatus.planned,
+              targetDate: DateTime(2026, 11, 1),
+              progress: 0,
+            ),
+            aGoal(
+              id: 3,
+              title: 'Done one',
+              status: GoalStatus.done,
+              progress: 100,
+            ),
+          ]);
+          await app.launch();
+          expect(find.text('// ${l10n.goalsInProgressTitle}'), findsOneWidget);
+          await app.tap(find.byType(HomeGoalsRow));
+          await app.tap(find.textContaining(l10n.listFilterSort));
+          await app.tapText(l10n.fieldTargetDate);
+          await app.tapText('#cloud');
+          await app.tapText(l10n.listFavoritesOnly);
+          await app.tapText(l10n.listShowCount(1));
+          expect(find.text(l10n.listFilterSortCount(3)), findsOneWidget);
+          await app.tap(find.widgetWithText(TextButton, l10n.listClearAll));
+          await tester.enterText(find.byType(TextField), 'zzz');
+          await tester.pumpAndSettle();
+          expect(find.text(l10n.listNoMatchesTitle), findsOneWidget);
+          await app.tap(find.widgetWithText(OutlinedButton, l10n.listClearAll));
+          await app.tap(goalTab(l10n.goalStatusAbandoned));
+          expect(
+            find.text(l10n.goalsTabSummary(l10n.goalStatusAbandoned, 0)),
+            findsOneWidget,
+          );
+          await app.tap(goalTab(l10n.goalStatusDone));
+          await app.tapText('Done one');
+          expect(find.text(l10n.goalReached), findsOneWidget);
+          await app.tap(find.byType(BackButton));
+          await app.tap(goalTab(l10n.goalStatusPlanned));
+          await app.tapText('Planned and late');
+          await app.tap(find.byTooltip(l10n.editAction));
+          expect(find.byType(Slider), findsOneWidget);
+          expect(find.text(l10n.goalProgressHelp), findsOneWidget);
+          await app.tapText(l10n.cancel);
+          await app.tap(find.byType(BackButton));
+          await app.tap(goalTab(l10n.goalStatusInProgress));
+          await app.tap(find.textContaining('A very long goal title'));
+          expect(find.text('Second step'), findsOneWidget);
+          expect(
+            find.textContaining(language == 'ar' ? 'ديسمبر 2026' : 'Dec 2026'),
+            findsWidgets,
+          );
+          expect(find.textContaining(RegExp('[٠-٩]')), findsNothing);
+          await app.tap(find.byTooltip(l10n.editAction));
+          expect(find.text(l10n.goalsEditTitle), findsOneWidget);
+          for (var step = 0; step < 4; step++) {
+            await app.tapText(l10n.goalMilestoneAdd);
+          }
+          await app.tap(
+            find.widgetWithText(ChoiceChip, l10n.goalStatusAbandoned),
+          );
+          await app.tapText(l10n.saveChanges);
+          expect(find.text(l10n.goalSetAside), findsOneWidget);
+          await app.dismissSnackBar();
+          await app.tap(find.byTooltip(l10n.deleteAction));
+          expect(find.text(l10n.deleteBody), findsOneWidget);
+          await tester.ensureVisible(find.text(l10n.deleteConfirm));
+          await app.pumpFrames();
+          await tester.tap(find.text(l10n.deleteConfirm));
+          await app.pumpFrames();
+          expect(find.text(l10n.undo), findsOneWidget);
+          await app.dismissSnackBar();
+          await app.tapText(l10n.goalsAdd);
+          expect(find.text(l10n.goalsNewTitle), findsOneWidget);
+          await tester.enterText(
+            find.descendant(
+              of: find.byKey(const ValueKey(GoalTextField.title)),
+              matching: find.byType(TextField),
+            ),
+            'New goal',
+          );
+          await tester.pump();
+          await app.tapText(l10n.datePick);
+          await tester.tap(
+            find.descendant(of: find.byType(Dialog), matching: find.text('4')),
+          );
+          await app.tap(
+            find.text(
+              MaterialLocalizations.of(tester.element(find.byType(Dialog)))
+                  .okButtonLabel,
+            ),
+          );
+          await app.tapText(l10n.goalMilestoneAdd);
+          await tester.enterText(
+            find.descendant(
+              of: find.byType(GoalMilestoneRow),
+              matching: find.byType(TextField),
+            ),
+            'Step',
+          );
+          await tester.pump();
+          await app.tap(
+            find.descendant(
+              of: find.byType(GoalMilestoneRow),
+              matching: find.byType(Checkbox),
+            ),
+          );
+          await app.tapText(l10n.save);
+          expect(find.text(l10n.goalPastDateTitle), findsOneWidget);
+          await app.tapText(l10n.goalPastDateSave);
+          expect(find.text(l10n.goalDoneQuestionTitle), findsOneWidget);
+          await app.tapText(l10n.goalNotNow);
+          await app.close();
+        });
+
+        testWidgets('goal badges, mixed text and save failures fit: $name', (
+          tester,
+        ) async {
+          useDevice(tester);
+          seedFinishedOwner();
+          final app = AppHarness(tester);
+          app.goals.items.addAll([
+            aGoal(
+              id: 1,
+              title:
+                  'قراءة أربعة وعشرين كتابًا هذا العام مع ملاحظات طويلة ' * 2,
+              area: 'تطوير ذاتي ومهارات طويلة الاسم',
+              targetDate: DateTime(2026, 12, 5),
+              updatedAt: DateTime(2026, 12, 5),
+              tags: const ['قراءة', 'عادات يومية طويلة الاسم', 'books'],
+              milestones: [
+                GoalMilestone(
+                  id: 1,
+                  title: 'إنهاء الفصل الأول من الكتاب الطويل جدًا ' * 2,
+                  isDone: false,
+                ),
+                const GoalMilestone(
+                  id: 2,
+                  title: 'Finish the English chapter',
+                  isDone: true,
+                ),
+              ],
+            ),
+            aGoal(
+              id: 2,
+              title: 'Run a marathon in the spring with friends',
+              targetDate: DateTime(2026, 12, 12),
+              updatedAt: DateTime(2026, 12, 4),
+            ),
+          ]);
+          await app.launch();
+          expect(find.text(l10n.goalDueToday), findsOneWidget);
+          expect(find.text(l10n.goalDaysLeft(7)), findsOneWidget);
+          await app.tap(find.byType(HomeGoalsRow));
+          expect(find.text(l10n.goalDueToday), findsOneWidget);
+          expect(find.text(l10n.goalDaysLeft(7)), findsOneWidget);
+          expect(
+            find.text('Run a marathon in the spring with friends'),
+            findsOneWidget,
+          );
+          await app.tap(find.textContaining('قراءة أربعة'));
+          expect(find.text('Finish the English chapter'), findsOneWidget);
+          await app.tap(find.byTooltip(l10n.editAction));
+          expect(find.text(l10n.goalsEditTitle), findsOneWidget);
+          await tester.enterText(
+            find.descendant(
+              of: find.byKey(const ValueKey(GoalTextField.title)),
+              matching: find.byType(TextField),
+            ),
+            'هدف جديد with English words',
+          );
+          await tester.pump();
+          app.goals.updateFailure = FailureKind.storageFull;
+          await app.tapText(l10n.saveChanges);
+          expect(find.text(l10n.storageFullBody), findsOneWidget);
+          app.goals.updateFailure = FailureKind.saveFailed;
+          await app.tap(find.text(l10n.saveChanges).last);
+          expect(find.text(l10n.couldNotSave), findsOneWidget);
+          await app.dismissSnackBar();
+          app.goals.updateFailure = null;
+          await app.tap(find.text(l10n.cancel).last);
+          await app.tapText(l10n.discard);
           await app.close();
         });
 

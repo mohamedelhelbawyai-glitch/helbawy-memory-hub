@@ -1,0 +1,24 @@
+ROLE: Dart file writer (Flutter widget).
+GOAL: Write lib/features/goals/presentation/widgets/goal_progress_section.dart with the StatefulWidget GoalProgressSection: the `// Progress` caption with the percent, a slider that reports its value when released, and a help line.
+CONTEXT: Package my_hub, Flutter, design tokens only, strings only from AppLocalizations. Available APIs:
+- `Goal` (../../domain/entities/goal.dart) has `int progress`, `List<GoalMilestone> milestones`, `GoalStatus status`; `GoalStatus.isOpen` (bool getter, true for Planned and In progress) comes with the Goal import through ../../../../shared/goal_overview/domain/entities/goal_status.dart (import it).
+- `GoalProgress.full` (int 100) and `GoalProgress.step` (int 5) in ../../domain/entities/goal_progress.dart.
+- AppLocalizations: `fieldProgress`, `String goalPercent(int progress)`, `goalProgressHelp`, `goalProgressByMilestones`.
+- `SectionCaption(String text)` in ../../../../shared/widgets/section_caption.dart.
+- `AppSpacing.s4` in ../../../../utils/style/app_dimensions.dart; `context.typography.title`, `context.typography.caption`, `context.colors.mutedForeground` from ../../../../utils/style/theme_context.dart.
+INPUT: certificate_facts_card.dart = style example only (imports, doc comments, tokens).
+STEPS:
+1. Imports in this order: 'package:flutter/material.dart'; blank; '../../../../l10n/generated/app_localizations.dart'; '../../../../shared/goal_overview/domain/entities/goal_status.dart'; '../../../../shared/widgets/section_caption.dart'; '../../../../utils/style/app_dimensions.dart'; '../../../../utils/style/theme_context.dart'; '../../domain/entities/goal.dart'; '../../domain/entities/goal_progress.dart'.
+2. Doc comment: `/// The goal's progress. The slider saves when released; milestones set it\n/// instead, and Done or Abandoned goals keep it.`
+   `class GoalProgressSection extends StatefulWidget { const GoalProgressSection({super.key, required this.goal, required this.onProgressSet}); final Goal goal; final ValueChanged<double> onProgressSet; @override State<GoalProgressSection> createState() => _GoalProgressSectionState(); }`
+3. `class _GoalProgressSectionState extends State<GoalProgressSection> {`
+   `static const _steps = GoalProgress.full ~/ GoalProgress.step;`
+   `late double _value = widget.goal.progress.toDouble();`
+   `/// A saved change, or a failed save putting the old value back, moves the\n  /// thumb.` `@override void didUpdateWidget(GoalProgressSection oldWidget) { super.didUpdateWidget(oldWidget); if (oldWidget.goal.progress != widget.goal.progress) { _value = widget.goal.progress.toDouble(); } }`
+   `bool get _hasMilestones => widget.goal.milestones.isNotEmpty;`
+   `bool get _canSlide => !_hasMilestones && widget.goal.status.isOpen;`
+4. build: `final l10n = AppLocalizations.of(context);` return `Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: AppSpacing.s4, children: [ Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [ SectionCaption('// ${l10n.fieldProgress}'), Text(l10n.goalPercent(_value.round()), style: context.typography.title) ]), Semantics(label: l10n.fieldProgress, child: Slider(max: GoalProgress.full.toDouble(), divisions: _steps, value: _value, onChanged: _canSlide ? (value) => setState(() => _value = value) : null, onChangeEnd: _canSlide ? widget.onProgressSet : null)), Text(_hasMilestones ? l10n.goalProgressByMilestones : l10n.goalProgressHelp, style: context.typography.caption.copyWith(color: context.colors.mutedForeground)) ])`.
+MUST: exactly the two classes above, the field and getters above, the imports above.
+MUST NOT: call a cubit, add a label to the Slider, add other text, or add comments beyond the two doc comments.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

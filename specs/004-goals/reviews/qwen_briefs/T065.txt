@@ -1,0 +1,112 @@
+ROLE: Dart file writer (flutter_bloc Bloc).
+GOAL: Write lib/features/goals/presentation/bloc/goal_form_bloc.dart: GoalFormBloc, new-goal path only.
+CONTEXT: Copy certificate_form_bloc.dart WITHOUT attachments, without the edit/load path and without close(). The part files goal_form_event.dart and goal_form_state.dart already exist (events and states as in the attached files). goal_form_bloc_test.dart is the test to pass. GoalDraft API: `const GoalDraft()`, `copyWith({String? title, String? whyItMatters, String? area, ...})`, `withTargetDate(DateTime?)`, `withTag(String)`, `withoutTag(String)`, `withMilestoneAdded(int key)`, `withMilestoneTitle(int key, String title)`, `withMilestoneDone(int key, {required bool isDone})`, `withMilestoneRemoved(int key)`, `withMilestoneMoved({required int from, required int to})`, `resolvedForSave()`, `bool get asksToMarkDone`, `GoalStatus status`, `static String limitTitle(String)`. Use cases are callable: `_saveNewGoal(draft)` → `Future<Result<int>>`; `_markDone(id)` → `Future<Result<void>>`; `_validate(draft)` → `Set<GoalError>`; `_checkPastTargetDate(draft, opening: GoalDraft?, today: DateTime)` → bool. `Result` is sealed: `Success(:final value)` / `Failed(:final failure)` with `failure.kind` (FailureKind).
+Imports (exactly, in this order):
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../core/clock.dart';
+import '../../../../core/result.dart';
+import '../../../../shared/goal_overview/domain/entities/goal_status.dart';
+import '../../domain/entities/goal_draft.dart';
+import '../../domain/usecases/check_past_target_date.dart';
+import '../../domain/usecases/mark_goal_done.dart';
+import '../../domain/usecases/save_new_goal.dart';
+import '../../domain/usecases/validate_goal.dart';
+
+part 'goal_form_event.dart';
+part 'goal_form_state.dart';
+INPUT: certificate_form_bloc.dart = pattern; goal_form_event.dart, goal_form_state.dart = the part files; goal_form_bloc_test.dart = tests to pass.
+STEPS:
+1. Doc `/// Entering a new goal. Saving asks first about a target date that has passed, and after a save at 100% whether the goal is done.` then `class GoalFormBloc extends Bloc<GoalFormEvent, GoalFormState> {`
+2. Constructor: `GoalFormBloc({required this._saveNewGoal, required this._markDone, required this._validate, required this._checkPastTargetDate, required this._clock, this.goalId}) : super(const GoalFormEditingState(draft: GoalDraft(), isNew: true)) {` registering, in order:
+   `on<GoalFormStartedEvent>((event, emit) {});`
+   `on<GoalFormTextChangedEvent>(_onTextChanged);`
+   `on<GoalFormTargetDateChangedEvent>((event, emit) => _change(emit, (d) => d.withTargetDate(event.date)));`
+   `on<GoalFormMilestoneAddedEvent>((event, emit) => _change(emit, (d) => d.withMilestoneAdded(++_lastMilestoneKey)));`
+   `on<GoalFormMilestoneTitleChangedEvent>((event, emit) => _change(emit, (d) => d.withMilestoneTitle(event.key, event.title)));`
+   `on<GoalFormMilestoneDoneChangedEvent>((event, emit) => _change(emit, (d) => d.withMilestoneDone(event.key, isDone: event.isDone)));`
+   `on<GoalFormMilestoneRemovedEvent>((event, emit) => _change(emit, (d) => d.withMilestoneRemoved(event.key)));`
+   `on<GoalFormMilestoneMovedEvent>((event, emit) => _change(emit, (d) => d.withMilestoneMoved(from: event.from, to: event.to)));`
+   `on<GoalFormTagAddedEvent>((event, emit) => _change(emit, (d) => d.withTag(event.tag)));`
+   `on<GoalFormTagRemovedEvent>((event, emit) => _change(emit, (d) => d.withoutTag(event.tag)));`
+   `on<GoalFormSaveRequestedEvent>(_onSaveRequested);`
+   `on<GoalFormSaveConfirmedEvent>(_onSaveConfirmed);`
+   `on<GoalFormMarkDoneAcceptedEvent>(_onMarkDoneAccepted);`
+   `on<GoalFormMarkDoneDeclinedEvent>(_onMarkDoneDeclined);`
+3. Fields: `final int? goalId;` `final SaveNewGoal _saveNewGoal;` `final MarkGoalDone _markDone;` `final ValidateGoal _validate;` `final CheckPastTargetDate _checkPastTargetDate;` `final Clock _clock;` then `/// What the form opened with; a difference is a change worth keeping.` `final GoalDraft _opening = const GoalDraft();` `bool _hasAttemptedSave = false;` `bool _isMarkingDone = false;` `int _lastMilestoneKey = 0;`
+4. `GoalFormEditingState? get _editing => switch (state) { final GoalFormEditingState editing => editing, _ => null };`
+5. `_onTextChanged`: like the pattern, switch on event.field: title → `draft.copyWith(title: GoalDraft.limitTitle(value))`, whyItMatters → `draft.copyWith(whyItMatters: value)`, area → `draft.copyWith(area: value)`.
+6. `_change` and `_withDraft` exactly as in the pattern (with GoalDraft types; `_withDraft` uses `_hasAttemptedSave ? _validate(draft) : const {}` and `isDirty: draft != _opening`).
+7. ```
+  Future<void> _onSaveRequested(GoalFormSaveRequestedEvent event, Emitter<GoalFormState> emit) async {
+    final editing = _readyToSave(emit);
+    if (editing == null) return;
+    if (_isPastDateUnconfirmed(editing.draft)) {
+      emit(editing.copyWith(pastDateQuestionCount: editing.pastDateQuestionCount + 1));
+      return;
+    }
+    await _save(editing, emit);
+  }
+
+  Future<void> _onSaveConfirmed(GoalFormSaveConfirmedEvent event, Emitter<GoalFormState> emit) async {
+    final editing = _readyToSave(emit);
+    if (editing == null) return;
+    await _save(editing, emit);
+  }
+```
+8. ```
+  /// The form when it can be saved now. A refused save shows its errors.
+  GoalFormEditingState? _readyToSave(Emitter<GoalFormState> emit) {
+    final editing = _editing;
+    if (editing == null || editing.isSaving) return null;
+    _hasAttemptedSave = true;
+    final errors = _validate(editing.draft);
+    if (errors.isEmpty) return editing.copyWith(errors: errors);
+    emit(editing.copyWith(errors: errors, rejectedSaveCount: editing.rejectedSaveCount + 1));
+    return null;
+  }
+
+  bool _isPastDateUnconfirmed(GoalDraft draft) {
+    final now = _clock();
+    return _checkPastTargetDate(draft, opening: null, today: DateTime(now.year, now.month, now.day));
+  }
+```
+9. ```
+  Future<void> _save(GoalFormEditingState editing, Emitter<GoalFormState> emit) async {
+    final saving = editing.copyWith(isSaving: true, saveFailure: () => null);
+    emit(saving);
+    final saved = saving.draft.resolvedForSave();
+    switch (await _saveNewGoal(saving.draft)) {
+      case Success(value: final id):
+        emit(saved.asksToMarkDone
+            ? GoalFormDoneQuestionState(goalId: id, status: saved.status)
+            : GoalFormSavedState(goalId: id, status: saved.status, isNew: true));
+      case Failed(:final failure):
+        emit(saving.copyWith(isSaving: false, saveFailure: () => failure.kind, saveFailureCount: saving.saveFailureCount + 1));
+    }
+  }
+```
+10. ```
+  /// The goal is already saved, so a failure here still ends the form.
+  Future<void> _onMarkDoneAccepted(GoalFormMarkDoneAcceptedEvent event, Emitter<GoalFormState> emit) async {
+    final question = state;
+    if (question is! GoalFormDoneQuestionState || _isMarkingDone) return;
+    _isMarkingDone = true;
+    final result = await _markDone(question.goalId);
+    emit(switch (result) {
+      Success() => GoalFormSavedState(goalId: question.goalId, status: GoalStatus.done, isNew: true),
+      Failed() => GoalFormSavedState(goalId: question.goalId, status: question.status, isNew: true, markDoneFailed: true),
+    });
+  }
+
+  void _onMarkDoneDeclined(GoalFormMarkDoneDeclinedEvent event, Emitter<GoalFormState> emit) {
+    final question = state;
+    if (question is! GoalFormDoneQuestionState || _isMarkingDone) return;
+    emit(GoalFormSavedState(goalId: question.goalId, status: question.status, isNew: true));
+  }
+```
+MUST: exactly these members, names and doc comments.
+MUST NOT: add attachments, GetGoal, UpdateGoal, load/edit code, a close() override, or other comments.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

@@ -1,0 +1,30 @@
+ROLE: Dart file writer (flutter_bloc Cubit).
+GOAL: Write lib/features/goals/presentation/bloc/goals_list_cubit.dart: GoalsListCubit with load, selectStatus and toggleFavorite.
+CONTEXT: Copy notes_list_cubit.dart WITHOUT drafts and selection. The state file goals_list_state.dart is `part of` this file (GoalsListInitialState, GoalsListLoadingState, GoalsListLoadedState(goals, {query, actionFailureCount}) with copyWith, GoalsListErrorState(message:, exception:, stackTrace:)). goals_list_cubit_test.dart is the test to pass. Imports (in this order):
+import 'dart:async';
+
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../core/result.dart';
+import '../../../../shared/goal_overview/domain/entities/goal_status.dart';
+import '../../domain/entities/goal.dart';
+import '../../domain/entities/goal_list_query.dart';
+import '../../domain/usecases/load_goals.dart';
+import '../../domain/usecases/set_goal_favorite.dart';
+import '../../domain/usecases/watch_goals.dart';
+
+part 'goals_list_state.dart';
+Goal has copyWith({bool? isFavorite, ...}), id, isFavorite. GoalListQuery has copyWith({GoalStatus? status, ...}).
+INPUT: notes_list_cubit.dart = pattern; goals_list_cubit_test.dart = tests to pass.
+STEPS:
+1. `/// The Goals list: one status tab, its counts, and the star on each row.` `class GoalsListCubit extends Cubit<GoalsListState> { GoalsListCubit({required this._loadGoals, required this._watchGoals, required this._setFavorite}) : super(const GoalsListInitialState());` fields `_loadGoals`, `_watchGoals`, `_setFavorite`, `final Set<int> _togglingIds = {};`, `StreamSubscription<void>? _changes;`, `int _reads = 0;`, and `/// Kept here so a tab chosen before the first read still applies.` `GoalListQuery _query = const GoalListQuery();`
+2. `/// Reads the goals, and again after every change. Also the retry.` `Future<void> load() async { _changes ??= _watchGoals().listen((_) => _read()); if (state is! GoalsListLoadedState) emit(const GoalsListLoadingState()); await _read(); }`
+3. `void selectStatus(GoalStatus status) { _query = _query.copyWith(status: status); final current = state; if (current is GoalsListLoadedState) emit(current.copyWith(query: _query)); }`
+4. `toggleFavorite(int id)`: copy the pattern without the `isSelecting` check, using `current.goals` and `_withFavorite(List<Goal> goals, int id, bool isFavorite)`.
+5. `_read()`: `final read = ++_reads; final goals = await _loadGoals(); if (isClosed || read != _reads) return; final current = state; emit(switch (goals) { Success(:final value) => GoalsListLoadedState(value, query: _query, actionFailureCount: current is GoalsListLoadedState ? current.actionFailureCount : 0), Failed(:final failure) => GoalsListErrorState(message: failure.kind.name, exception: failure.exception, stackTrace: failure.stackTrace) });`
+6. `close()` cancels `_changes` then `super.close()`.
+MUST: exactly these members; doc comments as given.
+MUST NOT: add drafts, selection, search or filter methods.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

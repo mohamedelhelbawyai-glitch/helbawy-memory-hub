@@ -1,0 +1,54 @@
+ROLE: Dart file writer (Flutter widget).
+GOAL: Write lib/features/home/presentation/widgets/home_goals_in_progress_section.dart.
+CONTEXT: Flutter app with flutter_bloc and go_router. Home shows, under its area rows, up to three goals in progress. The cubit is HomeGoalsInProgressCubit (attached, with its state part file). GoalSummaryRow (attached) is the shared row. LabelledSection(label:, child:) shows a '// label' heading over a child. TodayBuilder(clock:, builder: (context, today) => ...) gives today's date. Pattern for the failure snack bar: goals_list_page.dart (attached) `_hasNewFailure` / `_reportFailure`.
+INPUT: home_goals_in_progress_cubit.dart + home_goals_in_progress_state.dart = state holder; goal_summary_row.dart = row widget; goals_list_page.dart = snack bar listener pattern.
+STEPS:
+1. Imports exactly:
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/clock.dart';
+import '../../../../l10n/generated/app_localizations.dart';
+import '../../../../navigation/app_routes.dart';
+import '../../../../shared/goal_overview/presentation/widgets/goal_summary_row.dart';
+import '../../../../shared/widgets/labelled_section.dart';
+import '../../../../shared/widgets/today_builder.dart';
+import '../../../../utils/style/app_dimensions.dart';
+import '../bloc/home_goals_in_progress_cubit.dart';
+2. Doc `/// Up to three goals in progress under the areas; nothing while there are none, or while they are read or cannot be read (the areas show that).` then `class HomeGoalsInProgressSection extends StatelessWidget` with `const HomeGoalsInProgressSection({super.key, required this.clock});` and `final Clock clock;`.
+3. build returns:
+    BlocConsumer<HomeGoalsInProgressCubit, HomeGoalsInProgressState>(
+      listenWhen: _hasNewFailure,
+      listener: _reportFailure,
+      builder: (context, state) => switch (state) {
+        HomeGoalsInProgressLoadedState(:final goals) => LabelledSection(
+          label: AppLocalizations.of(context).goalsInProgressTitle,
+          child: TodayBuilder(
+            clock: clock,
+            builder: (context, today) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.s12,
+              children: [
+                for (final goal in goals)
+                  GoalSummaryRow(
+                    key: ValueKey(goal.id),
+                    summary: goal,
+                    today: today,
+                    onTap: () => context.push(AppRoutes.goal(goal.id)),
+                    onToggleFavorite: () => context
+                        .read<HomeGoalsInProgressCubit>()
+                        .toggleFavorite(goal.id),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        _ => const SizedBox.shrink(),
+      },
+    );
+4. `bool _hasNewFailure(HomeGoalsInProgressState before, HomeGoalsInProgressState after)` and `void _reportFailure(BuildContext context, HomeGoalsInProgressState state)` copied from goals_list_page.dart with the Home state types.
+MUST: names above exactly.
+MUST NOT: other widgets, strings, colors or sizes; no "..." abbreviations.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

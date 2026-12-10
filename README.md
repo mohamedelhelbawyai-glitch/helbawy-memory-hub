@@ -5,13 +5,14 @@ Helbawy Hub, a Flutter app with English and Arabic localization.
 ## What it does
 
 - First launch: choose language and theme, optionally set up an app lock. No account.
-- Home with the Certificates and Notes rows, and Settings tabs.
+- Home with the Certificates, Notes and Goals rows and up to three goals in progress, and Settings tabs.
 - Certificates: add with an attached PDF or image, list with expiry status, details, full screen viewer, share and verification link; edit; delete by button or swipe, with a 5 second Undo.
 - Notes: write with a formatting toolbar (heading, bold, italic, lists, link) and Write/Preview, type and tags; list with favorites and an unsaved-draft banner; reading view; edit; delete by button, swipe or multi-select with one 5 second Undo; drafts survive backgrounding, the app lock and restart.
+- Goals: title, why it matters, area, target date, milestones (reorder, tick), tags and a star; list by status (In progress, Planned, Done, Abandoned) with search, filters and sort; detail with a progress slider, milestone ticks and the Done question; edit with status chips; delete with the shared 5 second Undo.
 - App lock: 4-digit PIN, optional biometric unlock, "Lock after" delay, growing waits after wrong PINs. A forgotten PIN can only be solved by resetting the app, which erases its data.
 - With the lock on, the app switcher preview is hidden; on Android this also blocks screenshots.
 
-Data stays on the device: certificates and notes in a SQLite database and certificate files in app private storage. The phone's backup includes both; app preferences (Android) and unsaved attachments are excluded. Deleted certificates and notes stay stored until a reset, which erases all certificates, files, notes and drafts. Feature notes: `lib/features/*/*.md`.
+Data stays on the device: certificates, notes and goals in a SQLite database and certificate files in app private storage. The phone's backup includes both; app preferences (Android) and unsaved attachments are excluded. Deleted certificates, notes and goals stay stored until a reset, which erases all certificates, files, notes, drafts and goals. Feature notes: `lib/features/*/*.md`.
 
 ## Requirements
 
@@ -52,8 +53,8 @@ Set each environment's values, such as the API base URL, in `lib/configurations/
 | Path | Contents |
 |---|---|
 | `lib/app/` | App root, dependency setup, lock gate and startup screens |
-| `lib/features/` | Features; `certificates` and `notes` each have their own `domain`, `data` and `presentation` |
-| `lib/shared/` | Preferences, security, local data erasure and the certificate and note counts, the link opener, app-wide blocs, widgets |
+| `lib/features/` | Features; `certificates`, `notes` and `goals` each have their own `domain`, `data` and `presentation` |
+| `lib/shared/` | Preferences, security, local data erasure, the certificate and note counts and the goal overview (`goal_overview/`: count, goals in progress, shared goal row), the link opener, app-wide blocs, widgets |
 | `lib/core/`, `lib/handlers/` | Result type and clock; the database and its migrations, the file store, wrappers around storage and device APIs |
 | `lib/navigation/` | `go_router` routes and pages |
 | `lib/network/` | `dio` client and logging interceptor |

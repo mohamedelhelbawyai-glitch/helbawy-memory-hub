@@ -1,0 +1,13 @@
+ROLE: Markdown doc editor.
+GOAL: Return the full updated README.md with Goals added to the feature list and the structure table.
+CONTEXT: The app now has a Goals feature and a shared `lib/shared/goal_overview/` module.
+INPUT: README.md = file to change.
+STEPS:
+1. Change `- Home with the Certificates and Notes rows, and Settings tabs.` to `- Home with the Certificates, Notes and Goals rows and up to three goals in progress, and Settings tabs.`
+2. After the Notes bullet insert: `- Goals: title, why it matters, area, target date, milestones (reorder, tick), tags and a star; list by status (In progress, Planned, Done, Abandoned) with search, filters and sort; detail with a progress slider, milestone ticks and the Done question; edit with status chips; delete with the shared 5 second Undo.`
+3. In the paragraph starting `Data stays on the device:` change `certificates and notes in a SQLite database` to `certificates, notes and goals in a SQLite database`, `Deleted certificates and notes stay stored` to `Deleted certificates, notes and goals stay stored`, and `which erases all certificates, files, notes and drafts` to `which erases all certificates, files, notes, drafts and goals`.
+4. In the Structure table change the `lib/features/` row contents to `Features; \`certificates\`, \`notes\` and \`goals\` each have their own \`domain\`, \`data\` and \`presentation\`` and the `lib/shared/` row contents to `Preferences, security, local data erasure, the certificate and note counts and the goal overview (\`goal_overview/\`: count, goals in progress, shared goal row), the link opener, app-wide blocs, widgets`.
+MUST: every other line unchanged; keep backticks.
+MUST NOT: other edits; "..." abbreviations.
+OUTPUT: only the full markdown, no code fences around it, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

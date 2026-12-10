@@ -1,0 +1,25 @@
+ROLE: Dart file writer (repository implementation).
+GOAL: Write lib/features/goals/data/repositories/goal_repository_impl.dart: GoalRepositoryImpl implementing GoalRepository over GoalLocalDatasource.
+CONTEXT: Copy note_repository_impl.dart, renaming Note → Goal, WITHOUT `onDraftsChanged` and WITHOUT the `alsoChangesDrafts` parameter (so `_write` takes only the change function). Imports (in this order):
+import 'dart:async';
+import 'dart:io';
+
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+import '../../../../core/clock.dart';
+import '../../../../core/result.dart';
+import '../../../../shared/local_data/data/repositories/startup_cleanup.dart';
+import '../../domain/entities/goal.dart';
+import '../../domain/entities/goal_draft.dart';
+import '../../domain/repositories/goal_repository.dart';
+import '../datasources/goal_local_datasource.dart';
+Datasource methods: readVisible({int? id}) → Future<List<Goal>>; readInProgress({required int limit}); countVisible(); insert(GoalDraft, {required DateTime now}) → Future<int>; update(int, GoalDraft, {required DateTime now}); saveTracking(Goal, {required DateTime now}); markDone(int, {required DateTime now}); setFavorite(int, {required bool isFavorite}); markDeleted(int, {required DateTime now}); unmarkDeleted(int). It throws MissingGoal when the goal is missing.
+INPUT: note_repository_impl.dart = pattern.
+STEPS:
+1. `final class GoalRepositoryImpl implements GoalRepository { GoalRepositoryImpl(this._records, this._cleanup, this._now);` with the same `_noSpaceError`, `_databaseFullError`, fields `_records` (GoalLocalDatasource), `_cleanup`, `_now`, `_changes` broadcast controller and `changes` getter.
+2. @override members: list() => _read(_records.readVisible); listInProgress({required int limit}) => _read(() => _records.readInProgress(limit: limit)); count() => _read(_records.countVisible); find(int id) exactly like the pattern's find (Goal instead of Note); create(GoalDraft draft) => _write(() => _records.insert(draft, now: _now())); update(int id, GoalDraft draft) => _write(() => _records.update(id, draft, now: _now())); saveTracking(Goal goal) => _write(() => _records.saveTracking(goal, now: _now())); markDone(int id) => _write(() => _records.markDone(id, now: _now())); setFavorite(int id, {required bool isFavorite}) => _write(() => _records.setFavorite(id, isFavorite: isFavorite)); delete(int id) => _write(() => _records.markDeleted(id, now: _now())); restore(int id) => _write(() => _records.unmarkDeleted(id)).
+3. `_write<T>(Future<T> Function() change)`: same as the pattern without the drafts lines; `_read`, `_failureKindOf` (MissingGoal → notFound), `_isOutOfStorage` copied.
+MUST: all 12 members of GoalRepository with correct return types (Future<Result<List<Goal>>>, Future<Result<int>>, Future<Result<Goal>>, Future<Result<void>>).
+MUST NOT: mention drafts, add members.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

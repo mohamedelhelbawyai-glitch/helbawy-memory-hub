@@ -1,0 +1,14 @@
+ROLE: Dart file writer (pure domain code).
+GOAL: Write lib/features/goals/domain/entities/goal_progress.dart: abstract final class GoalProgress with static progress rules.
+CONTEXT: Import (relative) '../../../../shared/goal_overview/domain/entities/goal_status.dart' (enum GoalStatus { inProgress, planned, done, abandoned }). Pattern certificate_status.dart shows static rules with doc comments. goal_progress_test.dart is the test to pass.
+INPUT: certificate_status.dart = pattern; goal_progress_test.dart = tests to pass.
+STEPS:
+1. Doc `/// How goal progress is worked out: whole percent from 0 to 100.` then `abstract final class GoalProgress {`
+2. `static const step = 5;` and `static const full = 100;`
+3. `/// Share of done milestones, to the nearest whole percent (halves up).` `static int ofMilestones({required int done, required int total}) { assert(total > 0); return (done * 200 + total) ~/ (2 * total); }`
+4. `/// The slider value snapped to the nearest [step], kept within 0 to [full].` `static int snapToStep(double value) => ((value / step).round() * step).clamp(0, full);`
+5. `/// A Planned goal moves to In progress once it has progress; nothing else changes by itself.` `static GoalStatus statusAfterRise(GoalStatus status, int progress) => status == GoalStatus.planned && progress > 0 ? GoalStatus.inProgress : status;`
+MUST: exactly these members and the import.
+MUST NOT: add other members.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

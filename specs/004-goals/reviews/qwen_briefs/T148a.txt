@@ -1,0 +1,32 @@
+ROLE: Dart test writer (flutter_test, Cubit unit tests).
+GOAL: Write the first part of test/features/goals/presentation/goals_filter_test.dart: imports, main(), and a group 'GoalsListCubit search and filters' of unit tests.
+CONTEXT: Package my_hub. GoalsListCubit (attached goals_list_cubit_test.dart shows how to build it with FakeGoalRepository) gets these NEW methods:
+- `void search(String text)` — sets query.search.
+- `void applyQuery(GoalListQuery query)` — takes favoritesOnly, tags and sort from [query] and keeps the current status and search.
+- `void removeFavoritesOnly()`, `void removeTag(String tag)`, `void resetSort()` — drop one part.
+- `void clearFilters()` — drops favorites, tags and sort; keeps search and status.
+- `void clearAll()` — like clearFilters and also empties the search.
+GoalListQuery (package:my_hub/features/goals/domain/entities/goal_list_query.dart): `const GoalListQuery({GoalStatus status = GoalStatus.inProgress, String search = '', bool favoritesOnly = false, Set<String> tags = const {}, GoalSort sort = GoalSort.recentlyUpdated})`, `int get activeFilterCount`, value equality. `enum GoalSort { recentlyUpdated, titleAToZ, targetDate }` is in the same file. GoalsListLoadedState has `query`, `shown` (List<Goal> after query), `counts` (Map<GoalStatus,int>, ignores search and filters).
+INPUT: goals_list_cubit_test.dart = pattern (setUp, tearDown, loaded() helper, aGoal usage).
+STEPS:
+1. Imports: 'package:flutter_test/flutter_test.dart', 'package:my_hub/features/goals/domain/entities/goal_list_query.dart', 'package:my_hub/features/goals/domain/usecases/load_goals.dart', 'package:my_hub/features/goals/domain/usecases/set_goal_favorite.dart', 'package:my_hub/features/goals/domain/usecases/watch_goals.dart', 'package:my_hub/features/goals/presentation/bloc/goals_list_cubit.dart', 'package:my_hub/shared/goal_overview/domain/entities/goal_status.dart', '../../../support/goal_fakes.dart'.
+2. `void main() { group('GoalsListCubit search and filters', () { ... }); }` with inside the group: `late FakeGoalRepository goals; late GoalsListCubit cubit;` setUp building it like the pattern (no states list), tearDown closing it, `GoalsListLoadedState loaded() => cubit.state as GoalsListLoadedState;` and `List<String> titles() => [for (final goal in loaded().shown) goal.title];`.
+3. A helper inside the group: `Future<void> seed() async { goals.items.addAll([ aGoal(id: 1, title: 'Run a marathon', tags: const ['health'], updatedAt: DateTime(2026, 12, 5), targetDate: DateTime(2027, 3, 1)), aGoal(id: 2, title: 'Read books', tags: const ['Learning'], updatedAt: DateTime(2026, 12, 4), isFavorite: true), aGoal(id: 3, title: 'Cook weekly', tags: const ['health', 'home'], updatedAt: DateTime(2026, 12, 3), targetDate: DateTime(2027, 1, 1)), aGoal(id: 4, title: 'Plan a trip', status: GoalStatus.planned, tags: const ['travel']), ]); await cubit.load(); }`
+4. Tests, these exact names:
+ a. 'search matches title or tag, ignoring case' — seed; cubit.search('RUN'); expect titles() == ['Run a marathon']; cubit.search('learn'); expect titles() == ['Read books'].
+ b. 'search, filters and sort apply only to the selected tab and keep the counts' — seed; cubit.search('a'); expect loaded().counts[GoalStatus.inProgress] == 3 and counts[GoalStatus.planned] == 1; cubit.selectStatus(GoalStatus.planned); expect titles() == ['Plan a trip'] and loaded().query.search == 'a'.
+ c. 'applyQuery keeps the tab and the search' — seed; cubit.selectStatus(GoalStatus.planned); cubit.search('trip'); cubit.applyQuery(const GoalListQuery(favoritesOnly: true, sort: GoalSort.titleAToZ)); expect loaded().query == const GoalListQuery(status: GoalStatus.planned, search: 'trip', favoritesOnly: true, sort: GoalSort.titleAToZ).
+ d. 'tags match any of the chosen tags' — seed; cubit.applyQuery(const GoalListQuery(tags: {'Learning', 'home'})); expect titles() == ['Read books', 'Cook weekly'].
+ e. 'favorites only shows starred goals' — seed; cubit.applyQuery(const GoalListQuery(favoritesOnly: true)); expect titles() == ['Read books'].
+ f. 'target date sort puts goals without a date last' — seed; cubit.applyQuery(const GoalListQuery(sort: GoalSort.targetDate)); expect titles() == ['Cook weekly', 'Run a marathon', 'Read books'].
+ g. 'title sort is alphabetical' — seed; cubit.applyQuery(const GoalListQuery(sort: GoalSort.titleAToZ)); expect titles() == ['Cook weekly', 'Read books', 'Run a marathon'].
+ h. 'each remove drops only its own filter' — seed; cubit.applyQuery(const GoalListQuery(favoritesOnly: true, tags: {'health', 'home'}, sort: GoalSort.targetDate)); expect loaded().query.activeFilterCount == 4; cubit.removeTag('home'); expect loaded().query.tags == {'health'}; cubit.removeFavoritesOnly(); expect loaded().query.favoritesOnly isFalse; cubit.resetSort(); expect loaded().query.sort == GoalSort.recentlyUpdated; expect loaded().query.tags == {'health'}.
+ i. 'clearFilters keeps the search' — seed; cubit.search('run'); cubit.applyQuery(const GoalListQuery(favoritesOnly: true)); cubit.clearFilters(); expect loaded().query == const GoalListQuery(search: 'run').
+ j. 'clearAll also empties the search but keeps the tab' — seed; cubit.selectStatus(GoalStatus.planned); cubit.search('zzz'); cubit.applyQuery(const GoalListQuery(tags: {'travel'})); cubit.clearAll(); expect loaded().query == const GoalListQuery(status: GoalStatus.planned).
+ k. 'a reload keeps the search and filters' — seed; cubit.search('run'); cubit.applyQuery(const GoalListQuery(sort: GoalSort.titleAToZ)); goals.items.add(aGoal(id: 5, title: 'Run daily')); goals.notifyChanged(); await pumpEventQueue(); expect titles() == ['Run a marathon', 'Run daily'] and loaded().query.sort == GoalSort.titleAToZ.
+ l. 'a search before the first read still applies' — cubit.search('read'); await seed(); expect titles() == ['Read books'].
+For tests a–k call `await seed();` first.
+MUST: names above exactly; aGoal parameters used only as shown (id, title, tags, updatedAt, targetDate, isFavorite, status).
+MUST NOT: widget tests; other methods; no closing of main beyond the group — the file must end with the closing of the group then `}` of main; no "..." abbreviations.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

@@ -1,0 +1,28 @@
+ROLE: Dart test writer (flutter_test, no mocking library).
+GOAL: Write test/features/goals/presentation/goal_deletion_cubit_test.dart: tests of GoalDeletionCubit.
+CONTEXT: Copy the structure of the attached note_deletion_cubit_test.dart (scenario helper with fake timers, pending(), pass(), TestClock). Differences: one goal id instead of a list. API:
+- package:my_hub/features/goals/domain/usecases/delete_goal.dart: DeleteGoal(repo) with `static const undoWindow`.
+- package:my_hub/features/goals/domain/usecases/restore_goal.dart: RestoreGoal(repo).
+- package:my_hub/features/goals/presentation/bloc/goal_deletion_cubit.dart: GoalDeletionCubit({required DeleteGoal deleteGoal, required RestoreGoal restoreGoal, required Clock clock}); `Future<bool> delete(int goalId)`, `Future<void> undo()`, `void expire()`, `void clear()`; states GoalDeletionIdleState, GoalDeletionPendingState (goalId, deadline, offerId, undoFailureCount, deleteFailureCount), GoalDeletionRestoredState (goalId); every state has deleteFailureCount.
+- test/support/goal_fakes.dart: aGoal({int id}), FakeGoalRepository with `items` (List<Goal>), `deleted` (Map<int, Goal>), `deleteFailure`, `restoreFailure` (FailureKind?), `holdDelete` (Completer<void>?).
+- package:my_hub/utils/style/app_motion.dart: AppMotion.undo.
+STEPS:
+1. Imports: dart:async, flutter_test, my_hub core/result.dart, the three goals files above, app_motion.dart, then '../../../support/fakes.dart' and '../../../support/goal_fakes.dart'.
+2. main(): `const window = DeleteGoal.undoWindow; late FakeGoalRepository goals; late TestClock clock;` build() => GoalDeletionCubit(deleteGoal: DeleteGoal(goals), restoreGoal: RestoreGoal(goals), clock: clock.call); setUp: `goals = FakeGoalRepository()..items.addAll([aGoal(), aGoal(id: 2)]); clock = TestClock();`; scenario(), pending(), pass() exactly as in the pattern with Goal types.
+3. Tests (exact names):
+ a test 'the line lasts as long as the offer': expect(AppMotion.undo, window).
+ b scenario 'offers Undo for five seconds': expect state isA<GoalDeletionIdleState>(); expect(await cubit.delete(1), isTrue); expect(pending(cubit).goalId, 1); expect(pending(cubit).deadline, clock.now.add(window)); pass window - 1 ms → still Pending; pass 1 ms → isA<GoalDeletionIdleState>().
+ c scenario 'Undo in time restores the goal': await cubit.delete(1); await cubit.undo(); expect(cubit.state, isA<GoalDeletionRestoredState>().having((state) => state.goalId, 'goalId', 1)); expect(goals.deleted, isEmpty); expect(goals.items, hasLength(2)).
+ d scenario 'Undo after the deadline withdraws the offer': await cubit.delete(1); clock.advance(window); await cubit.undo(); expect state isA<GoalDeletionIdleState>(); expect(goals.deleted.keys, [1]).
+ e scenario 'a failed delete is counted and keeps the earlier offer': await cubit.delete(1); goals.deleteFailure = FailureKind.saveFailed; expect(await cubit.delete(2), isFalse); expect(pending(cubit).goalId, 1); expect(cubit.state.deleteFailureCount, 1).
+ f scenario 'a failed Undo is offered again for five seconds': await cubit.delete(1); await pass(tester, const Duration(seconds: 3)); goals.restoreFailure = FailureKind.saveFailed; await cubit.undo(); expect(pending(cubit).undoFailureCount, 1); expect(pending(cubit).deadline, clock.now.add(window)); await pass(tester, window); expect state isA<GoalDeletionIdleState>().
+ g scenario 'a second delete while one runs is ignored': final hold = goals.holdDelete = Completer<void>(); final first = cubit.delete(1); expect(await cubit.delete(2), isFalse); hold.complete(); expect(await first, isTrue); expect(pending(cubit).goalId, 1); expect(goals.deleted.keys, [1]).
+ h scenario 'a second Undo while one runs is ignored': await cubit.delete(1); final first = cubit.undo(); await cubit.undo(); await first; expect(cubit.state, isA<GoalDeletionRestoredState>()); expect(goals.items, hasLength(2)).
+ i scenario 'a newer delete replaces the offer with a new offerId': await cubit.delete(1); final earlier = pending(cubit).offerId; await cubit.delete(2); expect(pending(cubit).goalId, 2); expect(pending(cubit).offerId, greaterThan(earlier)).
+ j scenario 'clear withdraws the offer': await cubit.delete(1); cubit.clear(); expect state isA<GoalDeletionIdleState>(); await cubit.undo(); expect(goals.deleted.keys, [1]).
+ k scenario 'a delete finishing after clear does not bring the offer back': final hold = goals.holdDelete = Completer<void>(); final deleting = cubit.delete(1); cubit.clear(); hold.complete(); expect(await deleting, isFalse); expect state isA<GoalDeletionIdleState>().
+ l testWidgets 'closing cancels the timer': final cubit = build(); await cubit.delete(1); await cubit.close(); await tester.pump(window); expect(tester.takeException(), isNull).
+MUST: all 12 tests with those names and checks.
+MUST NOT: mocks, other APIs, comments, "..." abbreviations.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

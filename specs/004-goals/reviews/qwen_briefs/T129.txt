@@ -1,0 +1,31 @@
+ROLE: Dart file writer (flutter_bloc Cubit).
+GOAL: Write lib/features/goals/presentation/bloc/goal_deletion_cubit.dart: GoalDeletionCubit, deleting one goal with a 5-second Undo.
+CONTEXT: Copy the attached note_deletion_cubit.dart, for one goal id instead of a list, plus an `_isDeleting` guard. States are in the part file goal_deletion_state.dart (GoalDeletionIdleState, GoalDeletionPendingState({required int goalId, required DateTime deadline, required int offerId, int undoFailureCount, int deleteFailureCount}), GoalDeletionRestoredState(int goalId, {int deleteFailureCount}), each with withDeleteFailure()). Use cases: DeleteGoal ('../../domain/usecases/delete_goal.dart', `call(int id)`, `static const undoWindow`), RestoreGoal ('../../domain/usecases/restore_goal.dart', `call(int id)`).
+INPUT: note_deletion_cubit.dart = pattern to copy.
+STEPS:
+1. Imports like the pattern with delete_goal.dart and restore_goal.dart; `part 'goal_deletion_state.dart';`.
+2. Doc: `/// Deleting a goal and taking it back. It outlives the screens, so Undo` / `/// survives navigation and locking.`
+3. Constructor `GoalDeletionCubit({required this._deleteGoal, required this._restoreGoal, required this._clock}) : super(const GoalDeletionIdleState());` Fields: `final DeleteGoal _deleteGoal; final RestoreGoal _restoreGoal; final Clock _clock; Timer? _expiry; bool _isDeleting = false; bool _isRestoring = false; int _offers = 0;` and `_generation` with the pattern's comment.
+4. delete:
+  /// Completes with whether the goal was deleted and can be undone. Ignored
+  /// while another delete runs. A new delete replaces the earlier offer.
+  Future<bool> delete(int goalId) async {
+    if (_isDeleting) return false;
+    _isDeleting = true;
+    final generation = _generation;
+    final result = await _deleteGoal(goalId);
+    _isDeleting = false;
+    if (isClosed || generation != _generation) return false;
+    if (result is Failed) {
+      emit(state.withDeleteFailure());
+      return false;
+    }
+    _offerUndo(goalId, offerId: ++_offers);
+    return true;
+  }
+5. undo(), expire(), clear(), close(): same as the pattern with goalId instead of noteIds: restore uses `_restoreGoal(offer.goalId)`; the re-offer uses `_offerUndo(offer.goalId, offerId: offer.offerId, failures: offer.undoFailureCount + 1)`; success emits `GoalDeletionRestoredState(offer.goalId, deleteFailureCount: offer.deleteFailureCount)`; keep the pattern's comment inside undo, but say "that goal stays deleted".
+6. `void _offerUndo(int goalId, {int failures = 0, required int offerId})` as in the pattern with DeleteGoal.undoWindow and GoalDeletionPendingState(goalId: goalId, ...).
+MUST: every member above; pattern comments kept.
+MUST NOT: lists of ids, other features, "..." abbreviations.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

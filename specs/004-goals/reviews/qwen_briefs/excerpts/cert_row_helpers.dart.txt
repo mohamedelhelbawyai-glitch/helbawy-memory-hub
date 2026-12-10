@@ -1,0 +1,20 @@
+    description: row['description'] as String?,
+    tags: tags,
+    file: file,
+    createdAt: _decodeTime(row['created_at']! as int),
+    updatedAt: _decodeTime(row['updated_at']! as int),
+  );
+
+  static String? _optional(String value) => value.isEmpty ? null : value;
+
+  /// `YYYY-MM-DD`, which also sorts by date.
+  static String _encodeDate(DateTime date) =>
+      '${date.year.toString().padLeft(4, '0')}-'
+      '${date.month.toString().padLeft(2, '0')}-'
+      '${date.day.toString().padLeft(2, '0')}';
+
+  static DateTime _decodeDate(String date) => DateTime.parse(date);
+
+  static DateTime _decodeTime(int epochMilliseconds) =>
+      DateTime.fromMillisecondsSinceEpoch(epochMilliseconds);
+}

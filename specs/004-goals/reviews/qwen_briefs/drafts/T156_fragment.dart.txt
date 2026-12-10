@@ -1,0 +1,135 @@
+testWidgets(
+    'Edit with changes saves and moves Updated at; unchanged edit writes nothing',
+    (tester) async {
+      final app = await unlocked(tester, arrange: (app) => app.goals.items.add(aGoal(id: 1, title: 'Alpha', updatedAt: DateTime(2026, 12, 1))));
+      await openGoals(app);
+      await app.tapText('Alpha');
+      await app.tap(find.byTooltip(l10n.editAction));
+      await type(tester, titleField(), 'Alpha 2');
+      await app.tapText(l10n.saveChanges);
+      expect(find.text(l10n.savedTitle), findsOneWidget);
+      expect(app.goals.items.single.title, 'Alpha 2');
+      expect(app.goals.items.single.updatedAt.isAfter(DateTime(2026, 12, 1)), isTrue);
+      await app.dismissSnackBar();
+      await app.tap(find.byTooltip(l10n.editAction));
+      await app.tapText(l10n.saveChanges);
+      expect(find.text(l10n.savedTitle), findsNothing);
+      expect(app.goals.updated, hasLength(1));
+      expect(find.text('Alpha 2'), findsOneWidget);
+      await app.close();
+    },
+  );
+
+  testWidgets(
+    'the status chips set a goal aside and plan it again',
+    (tester) async {
+      final app = await unlocked(tester, arrange: (app) => app.goals.items.add(aGoal(id: 1, title: 'Alpha')));
+      await openGoals(app);
+      await app.tapText('Alpha');
+      await app.tap(find.byTooltip(l10n.editAction));
+      await app.tap(find.widgetWithText(ChoiceChip, l10n.goalStatusAbandoned));
+      await app.tapText(l10n.saveChanges);
+      expect(find.text(l10n.goalSetAside), findsOneWidget);
+      expect(app.goals.items.single.status, GoalStatus.abandoned);
+      await app.dismissSnackBar();
+      await app.tap(find.byTooltip(l10n.editAction));
+      await app.tap(find.widgetWithText(ChoiceChip, l10n.goalStatusPlanned));
+      await app.tapText(l10n.saveChanges);
+      expect(find.text(l10n.goalSetAside), findsNothing);
+      expect(app.goals.items.single.status, GoalStatus.planned);
+      await app.close();
+    },
+  );
+
+  testWidgets(
+    'detail Back keeps the tab, search and sort; opening from Home resets them',
+    (tester) async {
+      final app = await unlocked(tester, arrange: (app) => app.goals.items.addAll([aGoal(id: 1, title: 'Plan B', status: GoalStatus.planned), aGoal(id: 2, title: 'Plan A', status: GoalStatus.planned)]));
+      await openGoals(app);
+      await app.tap(tab(l10n.goalStatusPlanned));
+      await type(tester, find.byType(TextField), 'plan');
+      await tester.pumpAndSettle();
+      await app.tap(find.textContaining(l10n.listFilterSort));
+      await app.tapText(l10n.listSortTitle);
+      await app.tapText(l10n.listShowCount(2));
+      await app.tapText('Plan B');
+      await app.tap(find.byType(BackButton));
+      expect(selectedTab(tester), GoalStatus.planned.index);
+      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'plan');
+      expect(find.widgetWithText(InputChip, l10n.listSortChip(l10n.listSortTitle)), findsOneWidget);
+      await app.tap(find.byType(BackButton));
+      await openGoals(app);
+      expect(selectedTab(tester), GoalStatus.inProgress.index);
+      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '');
+      expect(find.byType(InputChip), findsNothing);
+      await app.close();
+    },
+  );
+
+  testWidgets('a star from Home shows on the list and the detail', (tester) async {
+    final app = await unlocked(tester, arrange: (app) => app.goals.items.add(aGoal(id: 1, title: 'Alpha')));
+    await app.tap(find.byTooltip(l10n.goalFavoriteAdd));
+    expect(app.goals.items.single.isFavorite, isTrue);
+    await openGoals(app);
+    expect(find.byTooltip(l10n.goalFavoriteRemove), findsOneWidget);
+    await app.tapText('Alpha');
+    expect(find.byTooltip(l10n.goalFavoriteRemove), findsOneWidget);
+    await app.close();
+  });
+
+  testWidgets(
+    'deleting a goal in progress leaves Home and Undo brings it back',
+    (tester) async {
+      final app = await unlocked(tester, arrange: (app) => app.goals.items.add(aGoal(id: 1, title: 'Alpha')));
+      final onHome = find.widgetWithText(GoalSummaryRow, 'Alpha');
+      expect(onHome, findsOneWidget);
+      await openGoals(app);
+      await app.tapText('Alpha');
+      await app.tap(find.byTooltip(l10n.deleteAction));
+      await tester.tap(find.text(l10n.deleteConfirm));
+      for (var frame = 0; frame < 6; frame++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.widgetWithText(GoalSummaryRow, 'Alpha', skipOffstage: false), findsNothing);
+      await tester.tap(find.widgetWithText(TextButton, l10n.undo));
+      await tester.pumpAndSettle();
+      expect(app.goals.items.single.title, 'Alpha');
+      await app.tap(find.byType(BackButton));
+      await app.tap(find.byType(BackButton));
+      expect(onHome, findsOneWidget);
+      await app.close();
+    },
+  );
+
+  testWidgets(
+    'a restart keeps every field, milestone order and tick, tag, star and status',
+    (tester) async {
+      final app = await unlocked(tester);
+      await openForm(app);
+      await type(tester, titleField(), 'Keep');
+      await addMilestone(app, tester, 'One', isDone: true);
+      await addMilestone(app, tester, 'Two');
+      await type(tester, find.descendant(of: find.byType(TagEditor), matching: find.byType(TextField)), 'books');
+      await app.tapText(l10n.tagAdd);
+      await app.tapText(l10n.save);
+      await app.dismissSnackBar();
+      await app.tapText('Keep');
+      await app.tap(find.byTooltip(l10n.goalFavoriteAdd);
+      final before = app.goals.items.single;
+      await app.launch();
+      await app.enterPin('1234');
+      final after = app.goals.items.single;
+      expect(after.title, before.title);
+      expect(after.status, before.status);
+      expect(after.progress, 50);
+      expect(after.isFavorite, isTrue);
+      expect(after.tags, ['books']);
+      expect([for (final milestone in after.milestones) (milestone.title, milestone.isDone)], [('One', true), ('Two', false)]);
+      await openGoals(app);
+      await app.tapText('Keep');
+      expect(tester.getTopLeft(find.text('One')).dy, lessThan(tester.getTopLeft(find.text('Two')).dy));
+      expect(find.byTooltip(l10n.goalFavoriteRemove), findsOneWidget);
+      expect(find.text('books'), findsOneWidget);
+      await app.close();
+    },
+  );

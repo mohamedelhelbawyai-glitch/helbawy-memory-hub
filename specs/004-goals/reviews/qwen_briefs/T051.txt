@@ -1,0 +1,14 @@
+ROLE: Dart file writer.
+GOAL: Write lib/features/goals/data/repositories/goal_count_impl.dart: a verbatim copy of note_count_impl.dart renamed for goals.
+CONTEXT: Renames: NoteCountImpl → GoalCountImpl, NoteCount → GoalCount, NoteRepository → GoalRepository, `_notes` → `_goals`. Imports become:
+import 'dart:async';
+
+import '../../../../core/result.dart';
+import '../../../../shared/goal_overview/domain/repositories/goal_count.dart';
+import '../../domain/repositories/goal_repository.dart';
+INPUT: note_count_impl.dart = file to copy.
+STEPS: copy the file with the renames and imports above; keep the latest-read-wins `reads` counter logic unchanged.
+MUST: identical logic.
+MUST NOT: change anything else.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

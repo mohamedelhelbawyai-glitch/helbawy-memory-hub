@@ -1,0 +1,45 @@
+ROLE: Dart file writer (Flutter Cubit).
+GOAL: Write lib/features/home/presentation/bloc/home_goals_in_progress_cubit.dart.
+CONTEXT: Flutter app using flutter_bloc. Copy the structure of home_notes_cubit.dart (pattern 1) and the toggleFavorite logic of goals_list_cubit.dart (pattern 2). The state part file home_goals_in_progress_state.dart (attached) already exists.
+INPUT: home_notes_cubit.dart = structure to copy; goals_list_cubit.dart = toggleFavorite / _withFavorite to copy; home_goals_in_progress_state.dart = the states; goals_in_progress.dart = the interface it uses.
+STEPS:
+1. Imports exactly:
+import 'dart:async';
+
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../core/result.dart';
+import '../../../../shared/goal_overview/domain/entities/goal_summary.dart';
+import '../../../../shared/goal_overview/domain/repositories/goals_in_progress.dart';
+
+part 'home_goals_in_progress_state.dart';
+2. Class doc `/// The newest-updated goals in progress shown on Home, with their stars.` and `class HomeGoalsInProgressCubit extends Cubit<HomeGoalsInProgressState>` with constructor `HomeGoalsInProgressCubit(this._goals) : super(const HomeGoalsInProgressInitialState());`.
+3. `/// How many goals Home shows.` `static const shown = 3;`
+4. Fields: `final GoalsInProgress _goals;`, `final Set<int> _togglingIds = {};`, `StreamSubscription<Result<List<GoalSummary>>>? _subscription;`.
+5. `load()` like HomeNotesCubit.load (same doc and comment), but `_goals.watch(limit: shown).listen((result) => emit(_stateOf(result)));`.
+6. `/// Flips the star at once and puts it back if saving fails.` `Future<void> toggleFavorite(int goalId) async` — same body as GoalsListCubit.toggleFavorite with: state type HomeGoalsInProgressLoadedState, list field `goals`, parameter name `goalId`, element variable `goal`, `_goals.setFavorite(goalId, isFavorite: isFavorite)`.
+7. `List<GoalSummary> _withFavorite(List<GoalSummary> goals, int goalId, bool isFavorite) => [for (final goal in goals) goal.id == goalId ? goal.copyWith(isFavorite: isFavorite) : goal];`
+8. `_stateOf(Result<List<GoalSummary>> result)`:
+  HomeGoalsInProgressState _stateOf(Result<List<GoalSummary>> result) {
+    final current = state;
+    return switch (result) {
+      Success(value: []) => const HomeGoalsInProgressEmptyState(),
+      Success(:final value) => HomeGoalsInProgressLoadedState(
+        value,
+        actionFailureCount: current is HomeGoalsInProgressLoadedState
+            ? current.actionFailureCount
+            : 0,
+      ),
+      Failed(:final failure) => HomeGoalsInProgressErrorState(
+        message: failure.kind.name,
+        exception: failure.exception,
+        stackTrace: failure.stackTrace,
+      ),
+    };
+  }
+9. `close()` override identical to the pattern.
+MUST: method order load, toggleFavorite, _withFavorite, _stateOf, close.
+MUST NOT: other methods or fields; other packages; "..." abbreviations.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

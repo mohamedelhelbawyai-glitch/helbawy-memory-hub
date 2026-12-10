@@ -1,0 +1,12 @@
+ROLE: Dart file writer (Flutter dialog helpers).
+GOAL: Write lib/features/goals/presentation/widgets/goal_questions.dart with two functions, askToMarkDone and askToSavePastDate.
+CONTEXT: Copy the style of note_delete_dialog.dart (top-level async function with a doc comment using a shared dialog). `Future<bool> showConfirm(BuildContext context, {required String title, required String body, required String confirmLabel, required String cancelLabel})` is in ../../../../shared/widgets/confirm_dialog.dart and completes false when dismissed. AppLocalizations has goalDoneQuestionTitle, goalDoneQuestionBody, goalMarkDone, goalNotNow, goalPastDateTitle, goalPastDateBody, goalPastDateSave, goalPastDateChange.
+INPUT: note_delete_dialog.dart = pattern.
+STEPS:
+1. Imports: 'package:flutter/widgets.dart'; blank; '../../../../l10n/generated/app_localizations.dart'; '../../../../shared/widgets/confirm_dialog.dart'.
+2. `/// Asks whether a goal at 100% is done. Dismissing it means not now.` `Future<bool> askToMarkDone(BuildContext context) { final l10n = AppLocalizations.of(context); return showConfirm(context, title: l10n.goalDoneQuestionTitle, body: l10n.goalDoneQuestionBody, confirmLabel: l10n.goalMarkDone, cancelLabel: l10n.goalNotNow); }`
+3. `/// Asks whether to save a target date that has passed. Dismissing it keeps\n/// the form open to change the date.` `Future<bool> askToSavePastDate(BuildContext context)` the same way with goalPastDateTitle, goalPastDateBody, goalPastDateSave, goalPastDateChange.
+MUST: exactly these two functions.
+MUST NOT: read a cubit, add other code or comments.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

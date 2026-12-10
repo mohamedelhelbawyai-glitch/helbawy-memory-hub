@@ -1,0 +1,58 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:my_hub/core/result.dart';
+import 'package:my_hub/features/notes/data/datasources/note_local_datasource.dart';
+import 'package:my_hub/features/notes/data/repositories/note_count_impl.dart';
+import 'package:my_hub/features/notes/data/repositories/note_draft_repository_impl.dart';
+import 'package:my_hub/features/notes/data/repositories/note_repository_impl.dart';
+import 'package:my_hub/features/notes/domain/entities/note_draft.dart';
+import 'package:my_hub/features/notes/domain/entities/note_type.dart';
+import 'package:my_hub/handlers/database/app_database.dart';
+import 'package:my_hub/handlers/preferences_handler.dart';
+import 'package:my_hub/handlers/secure_storage_handler.dart';
+import 'package:my_hub/shared/local_data/data/repositories/local_data_repository_impl.dart';
+import 'package:my_hub/shared/local_data/data/repositories/startup_cleanup.dart';
+import 'package:my_hub/shared/preferences/data/repositories/preferences_repository_impl.dart';
+import 'package:my_hub/shared/security/data/repositories/lock_repository_impl.dart';
+import 'package:my_hub/shared/security/domain/usecases/erase_app_data.dart';
+
+import '../../../support/fakes.dart';
+import '../../../support/temp_storage.dart';
+
+void main() {
+  late TempStorage storage;
+  late AppDatabase database;
+  late TestClock clock;
+  late NoteDraftRepositoryImpl draftRepository;
+  late NoteRepositoryImpl repository;
+
+  (NoteRepositoryImpl, NoteDraftRepositoryImpl) build(AppDatabase db) {
+    final datasource = NoteLocalDatasource(db);
+    final cleanup = StartupCleanup(storage.files, db);
+    final drafts = NoteDraftRepositoryImpl(datasource, cleanup, clock.call);
+    final notes = NoteRepositoryImpl(
+      datasource,
+      cleanup,
+      clock.call,
+      onDraftsChanged: drafts.notifyChanged,
+    );
+    return (notes, drafts);
+  }
+
+  setUp(() {
+    storage = TempStorage();
+    database = storage.database();
+    clock = TestClock();
+    (repository, draftRepository) = build(database);
+  });
+
+  T value<T>(Result<T> result) => switch (result) {
+    Success(:final value) => value,
+    Failed(:final failure) => fail('${failure.kind}: ${failure.exception}'),
+  };
+
+  Matcher failsWith(FailureKind kind) => isA<Failed<Object?>>().having(
+    (failed) => failed.failure.kind,
+    'kind',
+    kind,
+  );
+

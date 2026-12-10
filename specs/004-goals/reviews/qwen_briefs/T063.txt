@@ -1,0 +1,26 @@
+ROLE: Dart file writer (flutter_bloc events, `part of` file).
+GOAL: Write lib/features/goals/presentation/bloc/goal_form_event.dart: the new-goal events of GoalFormBloc.
+CONTEXT: Copy the style of certificate_form_event.dart exactly: first line `part of 'goal_form_bloc.dart';`, a sealed base class with a const constructor, `final class` events with const constructors and final fields, a blank line between constructor and fields. No imports (it is a part file).
+INPUT: certificate_form_event.dart = pattern to copy.
+STEPS:
+1. `enum GoalTextField { title, whyItMatters, area }`
+2. `sealed class GoalFormEvent { const GoalFormEvent(); }`
+3. Events, in this order, each `final class X extends GoalFormEvent`:
+ - GoalFormStartedEvent() with doc `/// Opens the form. A new goal needs nothing loaded.`
+ - GoalFormTextChangedEvent(this.field, this.value): `final GoalTextField field; final String value;`
+ - GoalFormTargetDateChangedEvent(this.date): `final DateTime? date;`
+ - GoalFormMilestoneAddedEvent()
+ - GoalFormMilestoneTitleChangedEvent(this.key, this.title): `final int key; final String title;`
+ - GoalFormMilestoneDoneChangedEvent(this.key, {required this.isDone}): `final int key; final bool isDone;`
+ - GoalFormMilestoneRemovedEvent(this.key): `final int key;`
+ - GoalFormMilestoneMovedEvent({required this.from, required this.to}) with doc `/// Moves the milestone at [from] so it ends at index [to].` fields `final int from; final int to;`
+ - GoalFormTagAddedEvent(this.tag): `final String tag;`
+ - GoalFormTagRemovedEvent(this.tag): `final String tag;`
+ - GoalFormSaveRequestedEvent()
+ - GoalFormSaveConfirmedEvent() with doc `/// "Save anyway" after the past-date question.`
+ - GoalFormMarkDoneAcceptedEvent() with doc `/// "Mark as Done" after a save at 100%.`
+ - GoalFormMarkDoneDeclinedEvent() with doc `/// "Not now" or a dismissed Done question.`
+MUST: every event above with exactly these names, parameters and doc comments; const constructors.
+MUST NOT: add imports, status or progress events, Equatable, or other comments.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

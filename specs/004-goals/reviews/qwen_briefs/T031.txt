@@ -1,0 +1,33 @@
+ROLE: Dart unit-test writer (package my_hub).
+GOAL: Write test/features/goals/domain/goal_list_query_test.dart testing GoalListQuery and GoalSort.
+CONTEXT: list_query_rules.md gives the rules. API under test (written after this test), package:my_hub/features/goals/domain/entities/goal_list_query.dart:
+  enum GoalSort { recentlyUpdated, titleAToZ, targetDate }
+  final class GoalListQuery { const GoalListQuery({GoalStatus status = GoalStatus.inProgress, String search = '', bool favoritesOnly = false, Set<String> tags = const {}, GoalSort sort = GoalSort.recentlyUpdated});
+    fields status, search, favoritesOnly, tags, sort; bool matches(Goal goal); List<Goal> select(List<Goal> goals);
+    static Map<GoalStatus, int> countByStatus(List<Goal> goals); static List<String> tagsOf(List<Goal> goals);
+    int get activeFilterCount; GoalListQuery withoutFilters(); GoalListQuery cleared();
+    GoalListQuery copyWith({GoalStatus? status, String? search, bool? favoritesOnly, Set<String>? tags, GoalSort? sort}); value equality }
+goal_test.dart shows how to build a Goal (copy its top-level helper style).
+INPUT: list_query_rules.md = rules; goal_test.dart = pattern.
+STEPS:
+1. Imports (package:my_hub/...): flutter_test; features/goals/domain/entities/goal.dart, goal_list_query.dart; shared/goal_overview/domain/entities/goal_status.dart.
+2. Top-level helper FUNCTION above main: `Goal aGoal(int id, {String title = 'Goal', GoalStatus status = GoalStatus.inProgress, List<String> tags = const [], bool isFavorite = false, DateTime? targetDate, int updated = 1, int created = 1}) => Goal(id: id, title: title, whyItMatters: null, area: null, targetDate: targetDate, status: status, progress: 0, completedAt: status == GoalStatus.done ? DateTime(2026) : null, isFavorite: isFavorite, milestones: const [], tags: tags, createdAt: DateTime(2026, 1, created), updatedAt: DateTime(2026, 2, updated));`
+   and `List<int> idsOf(List<Goal> goals) => goals.map((goal) => goal.id).toList();`
+3. `void main() {` with these tests (exact names):
+ a. 'shows only the selected tab': goals = [aGoal(1), aGoal(2, status: GoalStatus.planned)]; expect(idsOf(const GoalListQuery().select(goals)), [1]); expect(idsOf(const GoalListQuery(status: GoalStatus.planned).select(goals)), [2]).
+ b. 'search matches title or tag, ignoring case and surrounding spaces': goals = [aGoal(1, title: 'Read Books'), aGoal(2, title: 'Run', tags: ['Fitness']), aGoal(3, title: 'Cook')]; expect(idsOf(const GoalListQuery(search: '  book ').select(goals)), [1]); expect(idsOf(const GoalListQuery(search: 'FIT').select(goals)), [2]).
+ c. 'favorites only': goals = [aGoal(1), aGoal(2, isFavorite: true)]; expect(idsOf(const GoalListQuery(favoritesOnly: true).select(goals)), [2]).
+ d. 'tags match any of the chosen ones': goals = [aGoal(1, tags: ['a']), aGoal(2, tags: ['b']), aGoal(3, tags: ['c'])]; expect(idsOf(const GoalListQuery(tags: {'a', 'b'}).select(goals)), [1, 2]) — note goal 1 and 2 have equal updatedAt/createdAt so the tie goes to higher id first: expect [2, 1].
+ e. 'recently updated first, ties by created then id': goals = [aGoal(1, updated: 2), aGoal(2, updated: 3), aGoal(3, updated: 2, created: 5), aGoal(4, updated: 2, created: 5)]; expect(idsOf(const GoalListQuery().select(goals)), [2, 4, 3, 1]).
+ f. 'title A to Z ignores case, ties by updated then id': goals = [aGoal(1, title: 'beta'), aGoal(2, title: 'Alpha', updated: 1), aGoal(3, title: 'alpha', updated: 2)]; expect(idsOf(const GoalListQuery(sort: GoalSort.titleAToZ).select(goals)), [3, 2, 1]).
+ g. 'target date earliest first, no date last, ties by updated': goals = [aGoal(1), aGoal(2, targetDate: DateTime(2027, 3, 1)), aGoal(3, targetDate: DateTime(2027, 1, 1), updated: 1), aGoal(4, targetDate: DateTime(2027, 1, 1), updated: 2)]; expect(idsOf(const GoalListQuery(sort: GoalSort.targetDate).select(goals)), [4, 3, 2, 1]).
+ h. 'countByStatus has every status and ignores search and filters': goals = [aGoal(1), aGoal(2), aGoal(3, status: GoalStatus.done)]; expect(GoalListQuery.countByStatus(goals), {GoalStatus.inProgress: 2, GoalStatus.planned: 0, GoalStatus.done: 1, GoalStatus.abandoned: 0}).
+ i. 'tagsOf is distinct and sorted ignoring case': goals = [aGoal(1, tags: ['b', 'A']), aGoal(2, tags: ['b', 'c'])]; expect(GoalListQuery.tagsOf(goals), ['A', 'b', 'c']).
+ j. 'activeFilterCount counts favorites, each tag and a changed sort': expect(const GoalListQuery().activeFilterCount, 0); expect(const GoalListQuery(favoritesOnly: true, tags: {'a', 'b'}, sort: GoalSort.titleAToZ).activeFilterCount, 4).
+ k. 'withoutFilters keeps status and search': const query = GoalListQuery(status: GoalStatus.done, search: 'run', favoritesOnly: true, tags: {'a'}, sort: GoalSort.targetDate); expect(query.withoutFilters(), const GoalListQuery(status: GoalStatus.done, search: 'run')).
+ l. 'cleared also empties the search': same query; expect(query.cleared(), const GoalListQuery(status: GoalStatus.done)).
+Fix for step d: write the expectation as [2, 1] only.
+MUST: every test above; `final goals = [...]` inside each test.
+MUST NOT: invent APIs, add comments.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

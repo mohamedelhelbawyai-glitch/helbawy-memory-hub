@@ -1,0 +1,12 @@
+ROLE: Dart file writer.
+GOAL: Write lib/features/goals/domain/repositories/goal_repository.dart: the GoalRepository interface exactly as in goal_repository_contract.md.
+CONTEXT: Pattern note_repository.dart (imports then `abstract interface class`). Imports (relative, in this order):
+import '../../../../core/result.dart';
+import '../entities/goal.dart';
+import '../entities/goal_draft.dart';
+INPUT: goal_repository_contract.md = the exact interface; note_repository.dart = pattern.
+STEPS: write the three imports, a blank line, then the interface from the contract code block, keeping every doc comment and every one of the 12 members (changes, list, listInProgress, count, find, create, update, saveTracking, markDone, setFavorite, delete, restore) in that order.
+MUST: all 12 members with their exact signatures and doc comments.
+MUST NOT: add or drop members, add code fences.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

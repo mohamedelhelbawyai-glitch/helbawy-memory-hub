@@ -29,7 +29,31 @@ import '../../features/certificates/presentation/bloc/certificate_viewer_cubit.d
 import '../../features/certificates/presentation/bloc/certificates_list_cubit.dart';
 import '../../features/app_lock/presentation/bloc/pin_entry_bloc.dart';
 import '../../features/app_lock/presentation/bloc/pin_setup_bloc.dart';
+import '../../features/goals/data/datasources/goal_local_datasource.dart';
+import '../../features/goals/data/repositories/goal_count_impl.dart';
+import '../../features/goals/data/repositories/goal_repository_impl.dart';
+import '../../features/goals/data/repositories/goals_in_progress_impl.dart';
+import '../../features/goals/domain/repositories/goal_repository.dart';
+import '../../features/goals/domain/usecases/check_past_target_date.dart';
+import '../../features/goals/domain/usecases/delete_goal.dart';
+import '../../features/goals/domain/usecases/get_goal.dart';
+import '../../features/goals/domain/usecases/load_goals.dart';
+import '../../features/goals/domain/usecases/mark_goal_done.dart';
+import '../../features/goals/domain/usecases/restore_goal.dart';
+import '../../features/goals/domain/usecases/save_new_goal.dart';
+import '../../features/goals/domain/usecases/set_goal_favorite.dart';
+import '../../features/goals/domain/usecases/set_goal_milestone_done.dart';
+import '../../features/goals/domain/usecases/set_goal_progress.dart';
+import '../../features/goals/domain/usecases/update_goal.dart';
+import '../../features/goals/domain/usecases/validate_goal.dart';
+import '../../features/goals/domain/usecases/watch_goals.dart';
+import '../../features/goals/presentation/bloc/goal_deletion_cubit.dart';
+import '../../features/goals/presentation/bloc/goal_detail_cubit.dart';
+import '../../features/goals/presentation/bloc/goal_form_bloc.dart';
+import '../../features/goals/presentation/bloc/goals_list_cubit.dart';
 import '../../features/home/presentation/bloc/home_certificates_cubit.dart';
+import '../../features/home/presentation/bloc/home_goals_cubit.dart';
+import '../../features/home/presentation/bloc/home_goals_in_progress_cubit.dart';
 import '../../features/home/presentation/bloc/home_notes_cubit.dart';
 import '../../features/notes/presentation/bloc/note_deletion_cubit.dart';
 import '../../features/notes/presentation/bloc/note_detail_cubit.dart';
@@ -68,6 +92,8 @@ import '../../handlers/secure_storage_handler.dart';
 import '../../shared/blocs/app_lock/app_lock_bloc.dart';
 import '../../shared/blocs/settings/settings_cubit.dart';
 import '../../shared/certificate_count/domain/certificate_count.dart';
+import '../../shared/goal_overview/domain/repositories/goal_count.dart';
+import '../../shared/goal_overview/domain/repositories/goals_in_progress.dart';
 import '../../shared/link_opener/data/datasources/link_opener_gateway.dart';
 import '../../shared/link_opener/domain/repositories/link_opener.dart';
 import '../../shared/local_data/data/repositories/local_data_repository_impl.dart';
@@ -118,6 +144,7 @@ void registerDependencies(
   NoteRepository? notes,
   NoteDraftRepository? noteDrafts,
   NoteCount? noteCount,
+  GoalRepository? goals,
 }) {
   locator
     ..registerSingleton<Clock>(clock ?? DateTime.now)
@@ -157,11 +184,14 @@ void registerDependencies(
     noteDrafts: noteDrafts,
     count: noteCount,
   );
+  _registerGoalData(locator, goals: goals);
   _registerUseCases(locator);
   _registerCertificateUseCases(locator);
   _registerNoteUseCases(locator);
+  _registerGoalUseCases(locator);
   _registerStateHolders(locator);
   _registerCertificateStateHolders(locator);
+  _registerGoalStateHolders(locator);
 }
 
 void _registerLocalData(GetIt locator, LocalData? localData) {
@@ -264,6 +294,35 @@ void _registerNoteUseCases(GetIt locator) {
     ..registerFactory(() => WatchNoteDrafts(locator()));
 }
 
+void _registerGoalData(GetIt locator, {GoalRepository? goals}) {
+  locator
+    ..registerLazySingleton(() => GoalLocalDatasource(locator()))
+    ..registerLazySingleton<GoalRepository>(
+      () => goals ?? GoalRepositoryImpl(locator(), locator(), locator()),
+    )
+    ..registerLazySingleton<GoalCount>(() => GoalCountImpl(locator()))
+    ..registerLazySingleton<GoalsInProgress>(
+      () => GoalsInProgressImpl(locator()),
+    );
+}
+
+void _registerGoalUseCases(GetIt locator) {
+  locator
+    ..registerFactory(() => LoadGoals(locator()))
+    ..registerFactory(() => WatchGoals(locator()))
+    ..registerFactory(() => GetGoal(locator()))
+    ..registerFactory(() => SaveNewGoal(locator()))
+    ..registerFactory(() => UpdateGoal(locator()))
+    ..registerFactory(() => SetGoalFavorite(locator()))
+    ..registerFactory(() => SetGoalProgress(locator()))
+    ..registerFactory(() => SetGoalMilestoneDone(locator()))
+    ..registerFactory(() => MarkGoalDone(locator()))
+    ..registerFactory(() => DeleteGoal(locator()))
+    ..registerFactory(() => RestoreGoal(locator()))
+    ..registerFactory(() => const ValidateGoal())
+    ..registerFactory(() => const CheckPastTargetDate());
+}
+
 void _registerCertificateUseCases(GetIt locator) {
   locator
     ..registerFactory(() => LoadCertificates(locator()))
@@ -284,6 +343,7 @@ void _registerCertificateStateHolders(GetIt locator) {
   locator
     ..registerFactory(() => HomeCertificatesCubit(locator()))
     ..registerFactory(() => HomeNotesCubit(locator()))
+    ..registerFactory(() => HomeGoalsCubit(locator()))
     ..registerFactory(
       () => NotesListCubit(
         loadNotes: locator(),
@@ -363,6 +423,48 @@ void _registerCertificateStateHolders(GetIt locator) {
         watchCertificates: locator(),
       ),
     );
+}
+
+void _registerGoalStateHolders(GetIt locator) {
+  locator
+    ..registerFactory(
+      () => GoalsListCubit(
+        loadGoals: locator(),
+        watchGoals: locator(),
+        setFavorite: locator(),
+      ),
+    )
+    ..registerFactoryParam<GoalDetailCubit, int, void>(
+      (id, _) => GoalDetailCubit(
+        id,
+        getGoal: locator(),
+        watchGoals: locator(),
+        setFavorite: locator(),
+        setProgress: locator(),
+        setMilestoneDone: locator(),
+        markDone: locator(),
+      ),
+    )
+    ..registerFactoryParam<GoalFormBloc, int?, void>(
+      (goalId, _) => GoalFormBloc(
+        goalId: goalId,
+        getGoal: locator(),
+        saveNewGoal: locator(),
+        updateGoal: locator(),
+        markDone: locator(),
+        validate: locator(),
+        checkPastTargetDate: locator(),
+        clock: locator(),
+      ),
+    )
+    ..registerFactory(
+      () => GoalDeletionCubit(
+        deleteGoal: locator(),
+        restoreGoal: locator(),
+        clock: locator(),
+      ),
+    )
+    ..registerFactory(() => HomeGoalsInProgressCubit(locator()));
 }
 
 void _registerUseCases(GetIt locator) {

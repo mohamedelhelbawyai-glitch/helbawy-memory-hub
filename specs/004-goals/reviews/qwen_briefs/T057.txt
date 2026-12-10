@@ -1,0 +1,14 @@
+ROLE: Dart file writer (flutter_bloc state, part file).
+GOAL: Write lib/features/goals/presentation/bloc/goals_list_state.dart, the `part of 'goals_list_cubit.dart';` file with the GoalsList states.
+CONTEXT: Copy notes_list_state.dart (sealed Equatable base, final state classes, props, copyWith, error state with the standard fields) WITHOUT drafts, selection and the empty state. The library file goals_list_cubit.dart imports equatable, Goal, GoalListQuery and GoalStatus, so this part file has no imports.
+INPUT: notes_list_state.dart = pattern.
+STEPS:
+1. `part of 'goals_list_cubit.dart';`
+2. `sealed class GoalsListState extends Equatable { const GoalsListState(); @override List<Object?> get props => []; }`
+3. `final class GoalsListInitialState extends GoalsListState { const GoalsListInitialState(); }` and the same for GoalsListLoadingState.
+4. `/// Every visible goal and what the list shows of them. "No goals", "empty tab" and "no matches" are read from the getters.` `final class GoalsListLoadedState extends GoalsListState { const GoalsListLoadedState(this.goals, {this.query = const GoalListQuery(), this.actionFailureCount = 0}); final List<Goal> goals; final GoalListQuery query; /// Grows with every failed action, so the UI can report each one. final int actionFailureCount; Map<GoalStatus, int> get counts => GoalListQuery.countByStatus(goals); List<Goal> get shown => query.select(goals); List<String> get allTags => GoalListQuery.tagsOf(goals); bool get isEmpty => goals.isEmpty; bool get isTabEmpty => counts[query.status] == 0; GoalsListLoadedState copyWith({List<Goal>? goals, GoalListQuery? query, int? actionFailureCount}) => GoalsListLoadedState(goals ?? this.goals, query: query ?? this.query, actionFailureCount: actionFailureCount ?? this.actionFailureCount); @override List<Object?> get props => [goals, query, actionFailureCount]; }`
+5. GoalsListErrorState copied from NotesListErrorState (renamed).
+MUST: exactly these four classes plus the base.
+MUST NOT: add imports, drafts, selection or an empty state.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

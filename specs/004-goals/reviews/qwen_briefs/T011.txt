@@ -1,0 +1,14 @@
+ROLE: Flutter widget writer.
+GOAL: Write ONLY the Dart code to append to lib/shared/widgets/confirm_dialog.dart: a new function `showConfirm` and its private dialog widget `_Confirm`.
+CONTEXT: The attached confirm_dialog.dart already has `showDestructiveConfirm` and `_DestructiveConfirm`; leave them untouched. The new dialog is the non-destructive twin: same layout, but the FilledButton has NO style argument, the cancel label is a parameter, and buttons close with `Navigator.of(context).pop(...)` (like the attached discard_changes_dialog.dart) so the dialog works without a router. Existing imports (material, app_dimensions for AppSpacing) are enough; no new imports.
+INPUT: confirm_dialog.dart = file being extended and pattern; discard_changes_dialog.dart = pattern for Navigator.of(context).pop.
+STEPS:
+1. Write:
+/// Asks the owner to confirm a non-destructive choice. Completes with true
+/// only on confirmation; cancelling or dismissing completes with false.
+Future<bool> showConfirm(BuildContext context, {required String title, required String body, required String confirmLabel, required String cancelLabel}) async { final isConfirmed = await showDialog<bool>(context: context, builder: (_) => _Confirm(title: title, body: body, confirmLabel: confirmLabel, cancelLabel: cancelLabel)); return isConfirmed ?? false; }
+2. Write `class _Confirm extends StatelessWidget` with const constructor, final String fields title, body, confirmLabel, cancelLabel, and a build method returning AlertDialog(scrollable: true, title: Text(title), content: Text(body), actions: [Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: AppSpacing.s8, children: [FilledButton(onPressed: () => Navigator.of(context).pop(true), child: Text(confirmLabel)), OutlinedButton(onPressed: () => Navigator.of(context).pop(false), child: Text(cancelLabel))])]).
+MUST: names exactly `showConfirm` and `_Confirm`; the doc comment from step 1; `@override` on build.
+MUST NOT: repeat existing code, add imports, add a style to either button, use context.pop.
+OUTPUT: only the new Dart code, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

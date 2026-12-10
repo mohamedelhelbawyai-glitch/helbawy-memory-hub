@@ -1,0 +1,38 @@
+void _registerCertificateStateHolders(GetIt locator) {
+  locator
+    ..registerFactory(() => HomeCertificatesCubit(locator()))
+    ..registerFactory(() => HomeNotesCubit(locator()))
+    ..registerFactory(
+      () => NotesListCubit(
+        loadNotes: locator(),
+        watchNotes: locator(),
+        setFavorite: locator(),
+        getActiveDraft: locator(),
+        watchDrafts: locator(),
+        discardDraft: locator(),
+      ),
+    )
+    ..registerFactory(
+      () => CertificatesListCubit(
+        loadCertificates: locator(),
+    ..registerFactoryParam<NoteFormBloc, int?, void>(
+      (noteId, _) => NoteFormBloc(
+        noteId: noteId,
+        getNote: locator(),
+        saveNewNote: locator(),
+        updateNote: locator(),
+        validateNote: locator(),
+        getDraft: locator(),
+        saveDraft: locator(),
+        discardDraft: locator(),
+      ),
+    )
+    ..registerFactoryParam<NoteDetailCubit, int, void>(
+      (id, _) => NoteDetailCubit(
+        id,
+        getNote: locator(),
+        watchNotes: locator(),
+        setFavorite: locator(),
+        openLink: locator(),
+      ),
+    )

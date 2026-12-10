@@ -1,0 +1,18 @@
+You are the `coverage-reviewer` for Phase 04 (Tasks) of build_new_feature_workflow, Goals feature, in this Flutter repo. You are READ-ONLY: do not create, edit or delete any file. Do NOT run any terminal/shell command (they are denied); use only your built-in file viewing and file search/grep tools.
+
+Read:
+1. .claude/agents/coverage-reviewer.md (your role and Output Format; follow it exactly)
+2. .claude/workflows/build_new_feature/build_new_feature_workflow.md: section 6 (Rules) and Phase 04 (Exit Gate)
+3. specs/004-goals/spec.md (approved), specs/004-goals/plan.md, specs/004-goals/contracts/interfaces.md, contracts/ui-and-l10n.md, contracts/file-plan.md
+4. Under review: specs/004-goals/tasks.md (165 tasks + coverage matrix at the end)
+
+Cross-check for gaps and contradictions:
+- Every spec scenario/requirement ID (GO-01..06 incl. E-scenarios, GO-SF, GO-FAV, HOME-GO, HOME-GP, FR-001..010, SC-001..008) has >=1 task; spot-check 10 IDs by searching tasks.md for the ID and confirming the listed tasks really implement or test it.
+- Every file in contracts/file-plan.md has a task with the same path; every contract item (state holder, use case, repository method, route, l10n key group) has a task.
+- Each user story has an independent checkpoint; tests come before or with their target; [P] only on different files with no open dependency.
+- Tasks exist for docs (feature doc, feature_context), registry, DoD checks (format, analyze, tests, UI matrix light/dark x LTR/RTL, small width, large text) and the two code-review slices (A, B).
+- No task outside spec/plan scope; no dependency on a later task.
+- Known, accepted: the form bloc gets UpdateGoal in T115 (Slice B) rather than at construction in T065; do not flag this as a contradiction unless the end state differs from interfaces.md.
+
+Severity: CRITICAL / HIGH / MEDIUM / LOW; only CRITICAL/HIGH block. Cite task IDs and line numbers.
+Output your agent file's Output Format, max ~70 lines, ending with a single line `VERDICT: PASS` or `VERDICT: FAIL`.

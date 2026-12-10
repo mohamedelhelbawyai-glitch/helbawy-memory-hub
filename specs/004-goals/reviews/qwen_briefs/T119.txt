@@ -1,0 +1,12 @@
+ROLE: Dart file writer (small Flutter widget).
+GOAL: Write lib/features/goals/presentation/widgets/goal_form_progress_slider.dart: GoalFormProgressSlider, the progress slider of the goal form.
+CONTEXT: Relative imports. Attached goal_progress_section.dart is the pattern (caption row, Semantics, Slider, help text) but this one is stateless: every change goes to the bloc at once, since the form saves only on Save. Available: SectionCaption(String) in '../../../../shared/widgets/section_caption.dart'; AppSpacing.s4 in '../../../../utils/style/app_dimensions.dart'; context.typography and context.colors from '../../../../utils/style/theme_context.dart'; GoalProgress.full (int 100) and GoalProgress.step (int 5) in '../../domain/entities/goal_progress.dart'; GoalFormBloc and GoalFormProgressChangedEvent(double value) in '../bloc/goal_form_bloc.dart'; l10n.fieldProgress, l10n.goalPercent(int), l10n.goalProgressHelp.
+INPUT: goal_progress_section.dart = pattern.
+STEPS:
+1. Imports in order: 'package:flutter/material.dart'; 'package:flutter_bloc/flutter_bloc.dart'; blank; '../../../../l10n/generated/app_localizations.dart'; '../../../../shared/widgets/section_caption.dart'; '../../../../utils/style/app_dimensions.dart'; '../../../../utils/style/theme_context.dart'; '../../domain/entities/goal_progress.dart'; '../bloc/goal_form_bloc.dart'.
+2. `/// Progress set by hand in steps of 5%, for a goal without milestones.` `class GoalFormProgressSlider extends StatelessWidget { const GoalFormProgressSlider({super.key, required this.progress}); final int progress; static const _steps = GoalProgress.full ~/ GoalProgress.step; ... }`
+3. build: `final l10n = AppLocalizations.of(context); final bloc = context.read<GoalFormBloc>(); return Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: AppSpacing.s4, children: [Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [SectionCaption('// ${l10n.fieldProgress}'), Text(l10n.goalPercent(progress), style: context.typography.title)]), Semantics(label: l10n.fieldProgress, child: Slider(max: GoalProgress.full.toDouble(), divisions: _steps, value: progress.toDouble(), onChanged: (value) => bloc.add(GoalFormProgressChangedEvent(value)))), Text(l10n.goalProgressHelp, style: context.typography.caption.copyWith(color: context.colors.mutedForeground))]);`
+MUST: exactly this widget.
+MUST NOT: make it stateful, add milestone text or other members.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

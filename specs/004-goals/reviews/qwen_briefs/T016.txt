@@ -1,0 +1,14 @@
+ROLE: Dart file writer for a Flutter app.
+GOAL: Write lib/shared/goal_overview/domain/entities/goal_summary.dart: the immutable value class GoalSummary (what a goal row shows).
+CONTEXT: Pure Dart. Import only 'goal_status.dart' (same folder; it defines enum GoalStatus { inProgress, planned, done, abandoned }). Pattern: note.dart (final class, const constructor with required named fields, value equality that compares the tags list element by element, Object.hash with Object.hashAll(tags)).
+INPUT: note.dart = pattern.
+STEPS:
+1. `import 'goal_status.dart';` then doc comment `/// What a goal row shows, for the Goals list and for Home.`
+2. `final class GoalSummary` with const constructor taking required named: id, title, area, targetDate, status, progress, tags, isFavorite.
+3. Fields: `final int id; final String title; final String? area; final DateTime? targetDate; final GoalStatus status; final int progress; final List<String> tags; final bool isFavorite;` Add doc comments: area `/// Null when not filled.`, targetDate `/// A calendar date; null when there is none.`, progress `/// Whole percent, 0 to 100.`
+4. `GoalSummary copyWith({bool? isFavorite})` returning a new GoalSummary with every field copied and `isFavorite: isFavorite ?? this.isFavorite`.
+5. `operator ==` over every field (tags compared like the pattern) and `hashCode` with Object.hash(id, title, area, targetDate, status, progress, isFavorite, Object.hashAll(tags)).
+MUST: exactly these 8 fields; @override on == and hashCode.
+MUST NOT: add other members or imports.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

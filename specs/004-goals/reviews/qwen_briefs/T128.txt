@@ -1,0 +1,8 @@
+ROLE: Dart file writer (state classes, part file).
+GOAL: Write lib/features/goals/presentation/bloc/goal_deletion_state.dart: the states of GoalDeletionCubit.
+CONTEXT: Copy the attached note_deletion_state.dart exactly, with these renames: `part of 'goal_deletion_cubit.dart';`; NoteDeletion -> GoalDeletion in every class name; `final List<int> noteIds;` -> `final int goalId;` (Pending: `required this.goalId`; Restored: positional `const GoalDeletionRestoredState(this.goalId, {super.deleteFailureCount});`); `offer` becomes `Object get offer => (goalId, deadline, undoFailureCount, offerId);`; props use goalId; the Pending doc comment stays `/// A delete that can be taken back until [deadline].`.
+INPUT: note_deletion_state.dart = pattern to copy.
+MUST: GoalDeletionState (sealed, deleteFailureCount, abstract withDeleteFailure, props), GoalDeletionIdleState, GoalDeletionPendingState (goalId, deadline, offerId, undoFailureCount, deleteFailureCount, offer, withDeleteFailure, props), GoalDeletionRestoredState (goalId, withDeleteFailure, props); every doc comment of the pattern.
+MUST NOT: imports (part file), other members, "..." abbreviations other than the spread `...super.props`.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

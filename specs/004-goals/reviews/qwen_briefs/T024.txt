@@ -1,0 +1,11 @@
+ROLE: Dart file writer (pure domain code).
+GOAL: Write lib/features/goals/domain/entities/goal_completion.dart: abstract final class GoalCompletion with static dateFor.
+CONTEXT: Import (relative) '../../../../shared/goal_overview/domain/entities/goal_status.dart'. goal_completion_test.dart is the test to pass.
+INPUT: certificate_status.dart = pattern for static rule style; goal_completion_test.dart = tests to pass.
+STEPS:
+1. Doc `/// When a goal was completed: set on becoming Done, kept while Done, cleared on leaving Done.` then `abstract final class GoalCompletion {`
+2. `static DateTime? dateFor({required GoalStatus newStatus, required GoalStatus? previousStatus, required DateTime? previousDate, required DateTime now}) { if (newStatus != GoalStatus.done) return null; return previousStatus == GoalStatus.done ? previousDate : now; }`
+MUST: exactly this member and import.
+MUST NOT: add other members.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

@@ -2,14 +2,15 @@
 
 | Field | Value |
 |---|---|
-| Last created work item id | `WI-0004` |
-| Items count | `4` |
-| Updated at | `2026-12-09` |
+| Last created work item id | `WI-0005` |
+| Items count | `5` |
+| Updated at | `2026-12-10` |
 
 ## Work Items Catalog
 
 | ID | Task name | Workflow | Status | Current step | Created | Updated | File |
 |---|---|---|---|---|---|---|---|
+| `WI-0005` | Goals | build_new_feature_workflow | Completed | — | 2026-12-09 | 2026-12-10 | `work_items/WI-0005-goals.md` |
 | `WI-0004` | Notes | build_new_feature_workflow | Completed | — | 2026-12-09 | 2026-12-09 | `work_items/WI-0004-notes.md` |
 | `WI-0003` | Certificates | build_new_feature_workflow | Completed | — | 2026-12-05 | 2026-12-05 | `work_items/WI-0003-certificates.md` |
 | `WI-0002` | Welcome, Home and app lock | build_new_feature_workflow | Completed | — | 2026-12-05 | 2026-12-05 | `work_items/WI-0002-welcome-home-app-lock.md` |

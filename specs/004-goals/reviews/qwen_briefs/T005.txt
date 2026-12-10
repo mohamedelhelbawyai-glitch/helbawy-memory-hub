@@ -1,0 +1,11 @@
+ROLE: Dart library writer for a Flutter app.
+GOAL: Write lib/core/calendar_date.dart with two top-level functions for calendar-day math.
+CONTEXT: Pure Dart (no imports). Replaces the static method CertificateStatus.daysBetween shown in the pattern file; the body of daysBetween must be the same expression.
+INPUT: certificate_status.dart = pattern; copy the `daysBetween` body and its doc comment style. calendar_date_test.dart = the tests this file must pass.
+STEPS:
+1. Add `/// The same calendar day at midnight, local time.` then `DateTime dateOnly(DateTime moment) => DateTime(moment.year, moment.month, moment.day);`
+2. Add `/// Whole calendar days from [from] to [to], unmoved by daylight saving.` then `int daysBetween(DateTime from, DateTime to) => DateTime.utc(to.year, to.month, to.day).difference(DateTime.utc(from.year, from.month, from.day)).inDays;`
+MUST: exactly these two top-level functions with these names and signatures; doc comments as given.
+MUST NOT: add imports, classes, other functions, or main().
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

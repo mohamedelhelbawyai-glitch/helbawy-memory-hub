@@ -1321,6 +1321,396 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{n, plural, one{Moved to Recently Deleted} other{Moved {n} notes to Recently Deleted}}'**
   String notesDeletedManyMessage(int n);
+
+  /// Goals section title
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get goalsTitle;
+
+  /// Goals section tagline
+  ///
+  /// In en, this message translates to:
+  /// **'Where you are heading, with a date to aim for.'**
+  String get goalsTagline;
+
+  /// Button to add a new goal
+  ///
+  /// In en, this message translates to:
+  /// **'Add goal'**
+  String get goalsAdd;
+
+  /// Title for the new goal creation form
+  ///
+  /// In en, this message translates to:
+  /// **'New goal'**
+  String get goalsNewTitle;
+
+  /// Title for the goal editing form
+  ///
+  /// In en, this message translates to:
+  /// **'Edit goal'**
+  String get goalsEditTitle;
+
+  /// Title shown when no goals exist
+  ///
+  /// In en, this message translates to:
+  /// **'No goals yet'**
+  String get goalsEmptyTitle;
+
+  /// Message shown when no goals exist
+  ///
+  /// In en, this message translates to:
+  /// **'Write your first goal and give it a date.'**
+  String get goalsEmptyBody;
+
+  /// Summary text for the goals tab
+  ///
+  /// In en, this message translates to:
+  /// **'{status} · {count}'**
+  String goalsTabSummary(String status, int count);
+
+  /// Example title for a reading goal
+  ///
+  /// In en, this message translates to:
+  /// **'Read 24 books this year'**
+  String get goalsHintTitle;
+
+  /// Label for the 'Why it matters' field
+  ///
+  /// In en, this message translates to:
+  /// **'Why it matters'**
+  String get fieldWhyItMatters;
+
+  /// Placeholder text for the 'Why it matters' field
+  ///
+  /// In en, this message translates to:
+  /// **'Why this goal matters to you'**
+  String get goalsHintWhy;
+
+  /// Label for the 'Area' field
+  ///
+  /// In en, this message translates to:
+  /// **'Area'**
+  String get fieldArea;
+
+  /// Placeholder text for the 'Area' field
+  ///
+  /// In en, this message translates to:
+  /// **'Personal'**
+  String get goalsHintArea;
+
+  /// Label for the 'Target date' field
+  ///
+  /// In en, this message translates to:
+  /// **'Target date'**
+  String get fieldTargetDate;
+
+  /// Label for the 'Status' field
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get fieldStatus;
+
+  /// Label for the 'Milestones' field
+  ///
+  /// In en, this message translates to:
+  /// **'Milestones'**
+  String get fieldMilestones;
+
+  /// Label for the 'Progress' field
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get fieldProgress;
+
+  /// Status value: In progress
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get goalStatusInProgress;
+
+  /// Status value: Planned
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get goalStatusPlanned;
+
+  /// Status value: Done
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get goalStatusDone;
+
+  /// Status value: Abandoned
+  ///
+  /// In en, this message translates to:
+  /// **'Abandoned'**
+  String get goalStatusAbandoned;
+
+  /// Status value: Overdue
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get goalOverdue;
+
+  /// Status value: Due today
+  ///
+  /// In en, this message translates to:
+  /// **'Due today'**
+  String get goalDueToday;
+
+  /// Text indicating days remaining until the target date
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{1 day left} other{{n} days left}}'**
+  String goalDaysLeft(int n);
+
+  /// Text indicating how many days a goal is overdue
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{Overdue by 1 day} other{Overdue by {n} days}}'**
+  String goalOverdueBy(int n);
+
+  /// Line showing target date and due status
+  ///
+  /// In en, this message translates to:
+  /// **'{date} · {due}'**
+  String goalTargetDateLine(String date, String due);
+
+  /// Line showing area and target date
+  ///
+  /// In en, this message translates to:
+  /// **'{area} · {date}'**
+  String goalAreaAndDate(String area, String date);
+
+  /// Text shown when a field has no value
+  ///
+  /// In en, this message translates to:
+  /// **'—'**
+  String get goalNoValue;
+
+  /// Progress percentage display
+  ///
+  /// In en, this message translates to:
+  /// **'{progress}%'**
+  String goalPercent(int progress);
+
+  /// Hint for setting progress by dragging
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to set progress in steps of 5%.'**
+  String get goalProgressHelp;
+
+  /// Text indicating progress is determined by milestones
+  ///
+  /// In en, this message translates to:
+  /// **'Set by your milestones'**
+  String get goalProgressByMilestones;
+
+  /// Milestone completion count
+  ///
+  /// In en, this message translates to:
+  /// **'{done} / {total} done'**
+  String goalMilestonesDone(int done, int total);
+
+  /// Summary of milestones and progress
+  ///
+  /// In en, this message translates to:
+  /// **'{done} / {total} done · Progress {progress}%'**
+  String goalMilestonesSummary(int done, int total, int progress);
+
+  /// Message when a goal is reached
+  ///
+  /// In en, this message translates to:
+  /// **'Goal reached. Nice work.'**
+  String get goalReached;
+
+  /// Message when a goal is set aside
+  ///
+  /// In en, this message translates to:
+  /// **'You set this goal aside.'**
+  String get goalSetAside;
+
+  /// Message when no milestones exist for a goal
+  ///
+  /// In en, this message translates to:
+  /// **'No milestones yet. Add steps to track this goal.'**
+  String get goalMilestonesEmpty;
+
+  /// Button to add a new milestone
+  ///
+  /// In en, this message translates to:
+  /// **'Add milestone'**
+  String get goalMilestoneAdd;
+
+  /// Placeholder text for the milestone field
+  ///
+  /// In en, this message translates to:
+  /// **'Milestone'**
+  String get goalMilestoneHint;
+
+  /// Button to move a milestone up in order
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get goalMilestoneMoveUp;
+
+  /// Button to move a milestone down in order
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get goalMilestoneMoveDown;
+
+  /// Button to remove a milestone
+  ///
+  /// In en, this message translates to:
+  /// **'Remove milestone'**
+  String get goalMilestoneRemove;
+
+  /// Title for the past date warning dialog
+  ///
+  /// In en, this message translates to:
+  /// **'This date has passed'**
+  String get goalPastDateTitle;
+
+  /// Message in the past date warning dialog
+  ///
+  /// In en, this message translates to:
+  /// **'The target date is before today. Save the goal anyway?'**
+  String get goalPastDateBody;
+
+  /// Button to save despite the past date
+  ///
+  /// In en, this message translates to:
+  /// **'Save anyway'**
+  String get goalPastDateSave;
+
+  /// Button to change the target date
+  ///
+  /// In en, this message translates to:
+  /// **'Change date'**
+  String get goalPastDateChange;
+
+  /// Title for the mark as done confirmation dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Mark this goal as done?'**
+  String get goalDoneQuestionTitle;
+
+  /// Message in the mark as done confirmation dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Progress is at 100%.'**
+  String get goalDoneQuestionBody;
+
+  /// Button to mark a goal as done
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as Done'**
+  String get goalMarkDone;
+
+  /// Button to dismiss the mark as done dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get goalNotNow;
+
+  /// Button to add a goal to favorites
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favorites'**
+  String get goalFavoriteAdd;
+
+  /// Button to remove a goal from favorites
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favorites'**
+  String get goalFavoriteRemove;
+
+  /// Section title for goals currently in progress
+  ///
+  /// In en, this message translates to:
+  /// **'Goals in progress'**
+  String get goalsInProgressTitle;
+
+  /// Placeholder text for the search field
+  ///
+  /// In en, this message translates to:
+  /// **'Search in this list'**
+  String get listSearchHint;
+
+  /// Button to open filter and sort options
+  ///
+  /// In en, this message translates to:
+  /// **'Filter and sort'**
+  String get listFilterSort;
+
+  /// Text showing the number of items after filtering and sorting
+  ///
+  /// In en, this message translates to:
+  /// **'Filter and sort ({n})'**
+  String listFilterSortCount(int n);
+
+  /// Label for the sort option selector
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get listSortBy;
+
+  /// Sort option value: Recently updated
+  ///
+  /// In en, this message translates to:
+  /// **'Recently updated'**
+  String get listSortUpdated;
+
+  /// Sort option value: Title A to Z
+  ///
+  /// In en, this message translates to:
+  /// **'Title A to Z'**
+  String get listSortTitle;
+
+  /// Chip text showing the current sort option
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by: {sort}'**
+  String listSortChip(String sort);
+
+  /// Filter option value: Favorites only
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites only'**
+  String get listFavoritesOnly;
+
+  /// Button to clear all filters
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get listClearAll;
+
+  /// Text showing the number of items displayed
+  ///
+  /// In en, this message translates to:
+  /// **'Show {n}'**
+  String listShowCount(int n);
+
+  /// Button to remove a specific filter
+  ///
+  /// In en, this message translates to:
+  /// **'Remove filter'**
+  String get listRemoveFilter;
+
+  /// Title shown when no items match the filters
+  ///
+  /// In en, this message translates to:
+  /// **'No matches'**
+  String get listNoMatchesTitle;
+
+  /// Message shown when no items match the filters
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in this list matches those filters. Try fewer filters or a shorter word.'**
+  String get listNoMatchesBody;
 }
 
 class _AppLocalizationsDelegate

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/clock.dart';
 import '../features/certificates/presentation/bloc/certificate_deletion_cubit.dart';
+import '../features/goals/presentation/bloc/goal_deletion_cubit.dart';
 import '../features/notes/presentation/bloc/note_deletion_cubit.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../navigation/app_routes.dart';
@@ -12,8 +13,8 @@ import 'widgets/undo_message.dart';
 
 /// Shows the offer to undo a delete wherever the owner is, only while the app is
 /// unlocked. One offer shows at a time: a new delete in one area withdraws the
-/// other's. A certificate that is back is opened when the owner was browsing;
-/// notes that are back stay where the owner is.
+/// other's. A certificate or goal that is back is opened when the owner was
+/// browsing; notes that are back stay where the owner is.
 class AppUndoListener extends StatefulWidget {
   const AppUndoListener({
     super.key,
@@ -67,22 +68,29 @@ class _AppUndoListenerState extends State<AppUndoListener> {
   CertificateDeletionCubit get _certificates =>
       context.read<CertificateDeletionCubit>();
   NoteDeletionCubit get _notes => context.read<NoteDeletionCubit>();
+  GoalDeletionCubit get _goals => context.read<GoalDeletionCubit>();
 
   /// The offer on show, if any. Only one cubit holds an offer at a time.
   _Offer? get _offer {
     final l10n = AppLocalizations.of(context);
-    return switch ((_certificates.state, _notes.state)) {
-      (final CertificateDeletionPendingState offer, _) => _Offer(
+    return switch ((_certificates.state, _notes.state, _goals.state)) {
+      (final CertificateDeletionPendingState offer, _, _) => _Offer(
         key: offer.offer,
         deadline: offer.deadline,
         hasUndoFailed: offer.undoFailureCount > 0,
         message: l10n.deletedMessage,
       ),
-      (_, final NoteDeletionPendingState offer) => _Offer(
+      (_, final NoteDeletionPendingState offer, _) => _Offer(
         key: offer.offer,
         deadline: offer.deadline,
         hasUndoFailed: offer.undoFailureCount > 0,
         message: l10n.notesDeletedManyMessage(offer.noteIds.length),
+      ),
+      (_, _, final GoalDeletionPendingState offer) => _Offer(
+        key: offer.offer,
+        deadline: offer.deadline,
+        hasUndoFailed: offer.undoFailureCount > 0,
+        message: l10n.deletedMessage,
       ),
       _ => null,
     };
@@ -91,14 +99,17 @@ class _AppUndoListenerState extends State<AppUndoListener> {
   void _undo() {
     if (_certificates.state is CertificateDeletionPendingState) {
       _certificates.undo();
-    } else {
+    } else if (_notes.state is NoteDeletionPendingState) {
       _notes.undo();
+    } else {
+      _goals.undo();
     }
   }
 
   void _expire() {
     _certificates.expire();
     _notes.expire();
+    _goals.expire();
   }
 
   ScaffoldMessengerState? get _messenger => widget.messengerKey.currentState;
@@ -212,9 +223,17 @@ class _AppUndoListenerState extends State<AppUndoListener> {
     BuildContext context,
     CertificateDeletionState state,
   ) {
-    if (state is CertificateDeletionPendingState) _notes.clear();
+    if (state is CertificateDeletionPendingState) {
+      _notes.clear();
+      _goals.clear();
+    }
     if (state case CertificateDeletionRestoredState(:final certificateId)) {
-      if (_isUnlocked && _isBrowsing(_location)) {
+      if (_isUnlocked &&
+          _isBrowsingFor(
+            _location,
+            list: AppRoutes.certificates,
+            detail: AppRoutes.certificate,
+          )) {
         widget.router.go(AppRoutes.certificate(certificateId));
       }
     }
@@ -222,22 +241,43 @@ class _AppUndoListenerState extends State<AppUndoListener> {
   }
 
   void _onNotesChanged(BuildContext context, NoteDeletionState state) {
-    if (state is NoteDeletionPendingState) _certificates.clear();
+    if (state is NoteDeletionPendingState) {
+      _certificates.clear();
+      _goals.clear();
+    }
     _scheduleSync();
   }
 
-  /// Home, Settings, the list or a detail screen. Elsewhere, such as the form,
-  /// the viewer or a PIN screen, Undo restores and stays.
-  bool _isBrowsing(String location) {
-    if (const [
-      AppRoutes.home,
-      AppRoutes.settings,
-      AppRoutes.certificates,
-    ].contains(location)) {
+  void _onGoalsChanged(BuildContext context, GoalDeletionState state) {
+    if (state is GoalDeletionPendingState) {
+      _certificates.clear();
+      _notes.clear();
+    }
+    if (state case GoalDeletionRestoredState(:final goalId)) {
+      if (_isUnlocked &&
+          _isBrowsingFor(
+            _location,
+            list: AppRoutes.goals,
+            detail: AppRoutes.goal,
+          )) {
+        widget.router.go(AppRoutes.goal(goalId));
+      }
+    }
+    _scheduleSync();
+  }
+
+  /// Home, Settings, the area's list or one of its detail screens. Elsewhere,
+  /// such as the form, the viewer or a PIN screen, Undo restores and stays.
+  bool _isBrowsingFor(
+    String location, {
+    required String list,
+    required String Function(int id) detail,
+  }) {
+    if ([AppRoutes.home, AppRoutes.settings, list].contains(location)) {
       return true;
     }
     final id = int.tryParse(location.split('/').last);
-    return id != null && location == AppRoutes.certificate(id);
+    return id != null && location == detail(id);
   }
 
   void _reportFailedDelete(BuildContext context, Object _) {
@@ -267,6 +307,14 @@ class _AppUndoListenerState extends State<AppUndoListener> {
         ),
         BlocListener<NoteDeletionCubit, NoteDeletionState>(
           listener: _onNotesChanged,
+        ),
+        BlocListener<GoalDeletionCubit, GoalDeletionState>(
+          listenWhen: (before, after) =>
+              after.deleteFailureCount > before.deleteFailureCount,
+          listener: _reportFailedDelete,
+        ),
+        BlocListener<GoalDeletionCubit, GoalDeletionState>(
+          listener: _onGoalsChanged,
         ),
         BlocListener<AppLockBloc, AppLockState>(
           listener: (context, state) => _scheduleSync(),

@@ -1,0 +1,34 @@
+ROLE: Dart file writer (Flutter Cubit state, part file).
+GOAL: Write lib/features/home/presentation/bloc/home_goals_in_progress_state.dart.
+CONTEXT: Flutter app. This is a `part of 'home_goals_in_progress_cubit.dart';` file; the library file already imports equatable and GoalSummary. Copy the attached home_notes_state.dart exactly, renaming HomeNotes → HomeGoalsInProgress, with the Loaded state changed as below.
+INPUT: home_notes_state.dart = pattern to copy.
+STEPS:
+1. First line: `part of 'home_goals_in_progress_cubit.dart';`
+2. Sealed base `HomeGoalsInProgressState extends Equatable` with const constructor and `props => []`.
+3. `HomeGoalsInProgressInitialState`, `HomeGoalsInProgressLoadingState`, `HomeGoalsInProgressEmptyState` (const, no fields).
+4. Loaded state exactly:
+/// Up to three goals in progress, newest updated first.
+final class HomeGoalsInProgressLoadedState extends HomeGoalsInProgressState {
+  const HomeGoalsInProgressLoadedState(this.goals, {this.actionFailureCount = 0});
+
+  final List<GoalSummary> goals;
+
+  /// Grows with every failed action, so the UI can report each one.
+  final int actionFailureCount;
+
+  HomeGoalsInProgressLoadedState copyWith({
+    List<GoalSummary>? goals,
+    int? actionFailureCount,
+  }) => HomeGoalsInProgressLoadedState(
+    goals ?? this.goals,
+    actionFailureCount: actionFailureCount ?? this.actionFailureCount,
+  );
+
+  @override
+  List<Object?> get props => [goals, actionFailureCount];
+}
+5. `HomeGoalsInProgressErrorState` copied from HomeNotesErrorState with the same fields, doc comment and props.
+MUST: the five class names above exactly; same field order and doc comments as the pattern.
+MUST NOT: imports (part files have none); other classes; "..." abbreviations.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

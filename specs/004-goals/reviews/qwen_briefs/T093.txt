@@ -1,0 +1,17 @@
+ROLE: Dart file writer (Flutter widget).
+GOAL: Write lib/features/goals/presentation/widgets/goal_milestone_checklist.dart with the StatelessWidget GoalMilestoneChecklist: a `// Milestones` caption with the done count, then one leading checkbox tile per milestone.
+CONTEXT: Package my_hub, Flutter, design tokens only, strings only from AppLocalizations. Ticking works for every status. No reordering on this screen. Available APIs:
+- `GoalMilestone` (../../domain/entities/goal_milestone.dart) has `int id`, `String title`, `bool isDone`.
+- AppLocalizations: `fieldMilestones`, `String goalMilestonesDone(int done, int total)`.
+- `SectionCaption(String text)` in ../../../../shared/widgets/section_caption.dart.
+- `TextDirection? typedTextDirection(String text)` in ../../../../shared/utils/typed_text_direction.dart.
+- `AppSpacing.s4` in ../../../../utils/style/app_dimensions.dart; `context.typography.body` from ../../../../utils/style/theme_context.dart.
+INPUT: certificate_facts_card.dart = style example only (imports, doc comments, tokens).
+STEPS:
+1. Imports in this order: 'package:flutter/material.dart'; blank; '../../../../l10n/generated/app_localizations.dart'; '../../../../shared/utils/typed_text_direction.dart'; '../../../../shared/widgets/section_caption.dart'; '../../../../utils/style/app_dimensions.dart'; '../../../../utils/style/theme_context.dart'; '../../domain/entities/goal_milestone.dart'.
+2. `/// The goal's milestones, ticked or unticked in place.` `class GoalMilestoneChecklist extends StatelessWidget { const GoalMilestoneChecklist({super.key, required this.milestones, required this.onDoneChanged}); final List<GoalMilestone> milestones; final void Function(int milestoneId, {required bool isDone}) onDoneChanged;`
+3. build: `final l10n = AppLocalizations.of(context); final done = milestones.where((milestone) => milestone.isDone).length;` return `Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: AppSpacing.s4, children: [ Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [ SectionCaption('// ${l10n.fieldMilestones}'), SectionCaption(l10n.goalMilestonesDone(done, milestones.length)) ]), for (final milestone in milestones) CheckboxListTile(controlAffinity: ListTileControlAffinity.leading, contentPadding: EdgeInsets.zero, value: milestone.isDone, onChanged: (isDone) => onDoneChanged(milestone.id, isDone: isDone ?? false), title: Text(milestone.title, textDirection: typedTextDirection(milestone.title), style: context.typography.body)) ])`.
+MUST: exactly one public class GoalMilestoneChecklist; the imports above.
+MUST NOT: call a cubit, add drag handles or move buttons, or add comments beyond the class doc comment.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

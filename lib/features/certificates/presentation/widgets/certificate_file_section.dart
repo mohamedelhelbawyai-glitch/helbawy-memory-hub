@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../shared/widgets/app_icon.dart';
 import '../../../../shared/widgets/inline_problem.dart';
+import '../../../../shared/widgets/labelled_section.dart';
 import '../../../../utils/assets/app_assets_icons.dart';
 import '../../../../utils/style/app_dimensions.dart';
 import '../../../../utils/style/theme_context.dart';
@@ -11,7 +12,6 @@ import '../../domain/entities/share_origin.dart';
 import 'certificate_file_name.dart';
 import 'certificate_file_preview.dart';
 import 'certificate_pdf_views.dart';
-import 'labelled_section.dart';
 
 /// The attached file on the detail screen, whatever its condition.
 class CertificateFileSection extends StatelessWidget {

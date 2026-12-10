@@ -1,0 +1,21 @@
+ROLE: Dart file writer (thin Flutter page).
+GOAL: Write lib/features/goals/presentation/pages/goals_list_page.dart: GoalsListPage.
+CONTEXT: Copy certificates_list_page.dart (AppPage with AppBar title, sectionSpacing AppSpacing.s16, CommandHeader, BlocBuilder) and add a failure listener like `_hasNewFailure` in note_detail_page.dart. Relative imports. Available:
+- ../../../../core/clock.dart: `typedef Clock = DateTime Function();`
+- ../../../../shared/widgets/today_builder.dart: TodayBuilder({required Clock clock, required Widget Function(BuildContext context, DateTime today) builder}).
+- ../bloc/goals_list_cubit.dart: GoalsListCubit (load, selectStatus(GoalStatus), toggleFavorite(int)) and states; GoalsListLoadedState has `actionFailureCount`.
+- ../widgets/goals_list_view.dart: GoalsListView({required GoalsListState state, required DateTime today, required VoidCallback onRetry, required ValueChanged<GoalStatus> onSelectStatus, required void Function(int id) onToggleFavorite}).
+- ../widgets/goal_status_request_listener.dart: GoalStatusRequestListener({required ({GoalStatus status, int goalId})? request, required Widget child}).
+- ../../../../shared/goal_overview/domain/entities/goal_status.dart: GoalStatus.
+- l10n: goalsTitle, goalsTagline, couldNotSave.
+INPUT: certificates_list_page.dart = page pattern; note_detail_page.dart = failure listener pattern.
+STEPS:
+1. Imports in this order: 'package:flutter/material.dart'; 'package:flutter_bloc/flutter_bloc.dart'; blank; '../../../../core/clock.dart'; '../../../../l10n/generated/app_localizations.dart'; '../../../../shared/goal_overview/domain/entities/goal_status.dart'; '../../../../shared/widgets/command_header.dart'; '../../../../shared/widgets/layout/app_page.dart'; '../../../../shared/widgets/today_builder.dart'; '../../../../utils/style/app_dimensions.dart'; '../bloc/goals_list_cubit.dart'; '../widgets/goal_status_request_listener.dart'; '../widgets/goals_list_view.dart'.
+2. `class GoalsListPage extends StatelessWidget { const GoalsListPage({super.key, required this.clock, required this.statusRequest}); final Clock clock; /// The tab asked for by the address, after a new goal is saved. final ({GoalStatus status, int goalId})? statusRequest;`
+3. build: `final l10n = AppLocalizations.of(context); final cubit = context.read<GoalsListCubit>(); return BlocListener<GoalsListCubit, GoalsListState>(listenWhen: _hasNewFailure, listener: _reportFailure, child: AppPage(appBar: AppBar(title: Text(l10n.goalsTitle)), sectionSpacing: AppSpacing.s16, children: [CommandHeader(command: 'ls goals/', title: l10n.goalsTitle, subtitle: l10n.goalsTagline), GoalStatusRequestListener(request: statusRequest, child: TodayBuilder(clock: clock, builder: (context, today) => BlocBuilder<GoalsListCubit, GoalsListState>(builder: (context, state) => GoalsListView(state: state, today: today, onRetry: cubit.load, onSelectStatus: cubit.selectStatus, onToggleFavorite: cubit.toggleFavorite))))]));`
+4. `bool _hasNewFailure(GoalsListState before, GoalsListState after) => before is GoalsListLoadedState && after is GoalsListLoadedState && after.actionFailureCount > before.actionFailureCount;`
+5. `void _reportFailure(BuildContext context, GoalsListState state) { ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).couldNotSave))); }`
+MUST: exactly these members and imports.
+MUST NOT: add selection, drafts, other comments.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

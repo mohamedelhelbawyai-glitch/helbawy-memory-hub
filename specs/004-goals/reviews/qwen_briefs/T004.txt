@@ -1,0 +1,20 @@
+ROLE: Dart unit-test writer for a Flutter app (package name my_hub).
+GOAL: Write test/core/calendar_date_test.dart that tests two top-level functions in lib/core/calendar_date.dart.
+CONTEXT: The functions under test (not written yet) are:
+  DateTime dateOnly(DateTime moment)   // the same calendar day at 00:00 local time (year, month, day only)
+  int daysBetween(DateTime from, DateTime to)   // whole calendar days from `from` to `to`, computed with DateTime.utc(y, m, d) so daylight saving never moves it; time of day ignored
+Tests import 'package:flutter_test/flutter_test.dart' and 'package:my_hub/core/calendar_date.dart'.
+INPUT: certificate_status_test.dart = pattern to copy (style, structure, the clock-change loop).
+STEPS:
+1. `void main()` with a `group('daysBetween', ...)` containing one test each:
+   - 'same day is 0': from DateTime(2026, 12, 5, 9) to DateTime(2026, 12, 5, 23, 59) → 0.
+   - 'tomorrow is 1': DateTime(2026, 12, 5, 23, 59) to DateTime(2026, 12, 6) → 1.
+   - 'yesterday is -1': DateTime(2026, 12, 5) to DateTime(2026, 12, 4, 23) → -1.
+   - 'across a daylight-saving change': loop month 1..12 exactly like the pattern, comparing daysBetween(DateTime(2026, month, 1, 23), DateTime(2026, month + 1, 1)) with the UTC difference.
+   - 'across year end': DateTime(2026, 12, 31, 22) to DateTime(2027, 1, 1, 1) → 1.
+   - 'time of day is ignored': DateTime(2026, 3, 1, 0, 1) to DateTime(2026, 3, 3, 23, 59) → 2.
+2. A `group('dateOnly', ...)` with one test 'drops the time of day': dateOnly(DateTime(2026, 12, 5, 17, 42, 3)) equals DateTime(2026, 12, 5).
+MUST: exactly the tests above; `expect(actual, expected)` style; final newline.
+MUST NOT: import anything else, invent other functions, add comments.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

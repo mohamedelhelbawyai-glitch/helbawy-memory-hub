@@ -1,0 +1,11 @@
+
+  // Nested under Home, so Home stays underneath. Screens without tabs use the
+  // root navigator.
+  final notes = GoRoute(
+    path: _under(AppRoutes.home, AppRoutes.notes),
+    builder: (context, state) => BlocProvider(
+      create: (_) => locator<NotesListCubit>()..load(),
+      child: const NotesListPage(),
+    ),
+    routes: [
+      // Before `:id`, which would otherwise take "new" for an id.

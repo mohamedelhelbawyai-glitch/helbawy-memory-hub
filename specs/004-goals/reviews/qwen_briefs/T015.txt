@@ -1,0 +1,12 @@
+ROLE: Dart code writer (sqflite schema).
+GOAL: Write ONLY the new function `_createGoals` to append to lib/handlers/database/app_schema.dart.
+CONTEXT: Copy the structure of `_createNotes` in the attached app_schema.dart: `Future<void> _createGoals(DatabaseExecutor db) async { const statements = [ '''...''', ... ]; for (final statement in statements) { await db.execute(statement); } }`. Each statement is a Dart raw triple-quoted string whose SQL starts on the line after `'''` and ends with `)'''` like the pattern. The SQL comes from goals_sql.md.
+INPUT: app_schema.dart = pattern; goals_sql.md = exact SQL.
+STEPS:
+1. Four statements, in this order: CREATE TABLE goals (...), CREATE INDEX goals_listing ON goals (deleted_at, status, updated_at, created_at, id), CREATE TABLE goal_milestones (...), CREATE TABLE goal_tags (...).
+2. Copy every column, type, CHECK, REFERENCES and UNIQUE/PRIMARY KEY clause exactly as in goals_sql.md, including the table-level `CHECK ((status = 'done') = (completed_at IS NOT NULL))`.
+3. Drop the SQL `--` comments (keep the SQL itself).
+MUST: function name `_createGoals`; all 12 goals columns (id, title, why_it_matters, area, target_date, status, progress, completed_at, is_favorite, created_at, updated_at, deleted_at); goal_milestones columns id, goal_id, position, title, is_done and UNIQUE (goal_id, position); goal_tags columns goal_id, position, label and PRIMARY KEY (goal_id, position).
+MUST NOT: repeat existing code, change appMigrations, add imports, end any statement with a semicolon.
+OUTPUT: only the new function as Dart text, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

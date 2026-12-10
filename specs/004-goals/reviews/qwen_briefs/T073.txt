@@ -1,0 +1,12 @@
+ROLE: Dart file writer (Flutter widget).
+GOAL: Write lib/shared/goal_overview/presentation/widgets/goal_favorite_button.dart: GoalFavoriteButton.
+CONTEXT: Copy `_FavoriteButton` from note_row.dart as a public widget that takes a bool instead of a note. AppLocalizations has goalFavoriteAdd and goalFavoriteRemove. AppIcon in ../../../widgets/app_icon.dart; AppAssetsIcons (star, starFilled) in ../../../../utils/assets/app_assets_icons.dart; AppSizes.touchTarget in ../../../../utils/style/app_dimensions.dart.
+INPUT: note_row.dart = pattern (copy _FavoriteButton).
+STEPS:
+1. Imports: 'package:flutter/material.dart'; blank line; '../../../../l10n/generated/app_localizations.dart'; '../../../../utils/assets/app_assets_icons.dart'; '../../../../utils/style/app_dimensions.dart'; '../../../widgets/app_icon.dart'.
+2. Doc `/// Stars or unstars a goal. Tapping it never opens the goal.`
+3. `class GoalFavoriteButton extends StatelessWidget { const GoalFavoriteButton({super.key, required this.isFavorite, required this.onPressed}); final bool isFavorite; final VoidCallback onPressed;` build: same IconButton as _FavoriteButton with `isFavorite ? l10n.goalFavoriteRemove : l10n.goalFavoriteAdd` and the same constraints and icon choice.
+MUST: exactly this.
+MUST NOT: add comments or other members.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

@@ -1,0 +1,49 @@
+void _registerNoteData(
+  GetIt locator, {
+  NoteRepository? notes,
+  NoteDraftRepository? noteDrafts,
+  NoteCount? count,
+}) {
+  locator
+    ..registerLazySingleton(() => NoteLocalDatasource(locator()))
+    ..registerLazySingleton<NoteDraftRepository>(
+      () =>
+          noteDrafts ??
+          NoteDraftRepositoryImpl(locator(), locator(), locator()),
+    )
+    ..registerLazySingleton<NoteRepository>(
+      () =>
+          notes ??
+          NoteRepositoryImpl(
+            locator(),
+            locator(),
+            locator(),
+            onDraftsChanged: () {
+              final drafts = locator<NoteDraftRepository>();
+              if (drafts is NoteDraftRepositoryImpl) drafts.notifyChanged();
+            },
+          ),
+    )
+    ..registerLazySingleton<NoteCount>(() => count ?? NoteCountImpl(locator()));
+}
+
+void _registerNoteUseCases(GetIt locator) {
+  locator
+    ..registerFactory(() => LoadNotes(locator()))
+    ..registerFactory(() => GetNote(locator()))
+    ..registerFactory(() => WatchNotes(locator()))
+    ..registerFactory(() => const ValidateNote())
+    ..registerFactory(() => const ValidateNoteLink())
+    ..registerFactory(() => SaveNewNote(locator()))
+    ..registerFactory(() => UpdateNote(locator()))
+    ..registerFactory(() => SetNoteFavorite(locator()))
+    ..registerFactory(() => DeleteNotes(locator()))
+    ..registerFactory(() => RestoreNotes(locator()))
+    ..registerFactory(() => OpenNoteLink(locator()))
+    ..registerFactory(() => GetActiveNoteDraft(locator()))
+    ..registerFactory(() => GetNoteDraft(locator()))
+    ..registerFactory(() => SaveNoteDraft(locator()))
+    ..registerFactory(() => DiscardNoteDraft(locator()))
+    ..registerFactory(() => WatchNoteDrafts(locator()));
+}
+

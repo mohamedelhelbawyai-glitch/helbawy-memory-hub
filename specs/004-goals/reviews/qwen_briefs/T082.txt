@@ -1,0 +1,13 @@
+ROLE: Dart code-fragment writer (go_router route).
+GOAL: Write one Dart statement declaring the `goals` GoRoute for lib/navigation/app_router.dart.
+CONTEXT: The attached excerpt is the `notes` route in the same function (`final notes = GoRoute(path: _under(AppRoutes.home, AppRoutes.notes), builder: ... BlocProvider(create: (_) => locator<NotesListCubit>()..load(), child: ...))`). In scope: `locator`, `clock` (a Clock), `_under`, `AppRoutes.home`, `AppRoutes.goals`, `AppRoutes.goalsShowingOf(Map<String, String> query)`. The page is `GoalsListPage({required Clock clock, required ({GoalStatus status, int goalId})? statusRequest})`; the cubit is `GoalsListCubit` with `load()`.
+INPUT: notes_route.dart.txt = pattern.
+STEPS:
+1. `final goals = GoRoute(`
+2. `path: _under(AppRoutes.home, AppRoutes.goals),`
+3. `builder: (context, state) => BlocProvider(create: (_) => locator<GoalsListCubit>()..load(), child: GoalsListPage(clock: clock, statusRequest: AppRoutes.goalsShowingOf(state.uri.queryParameters))),`
+4. `);`
+MUST: exactly this statement, no `routes:` list.
+MUST NOT: add comments, imports or other code.
+OUTPUT: only the Dart statement, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

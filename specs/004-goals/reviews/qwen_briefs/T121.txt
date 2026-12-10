@@ -1,0 +1,61 @@
+ROLE: Dart file editor (thin Flutter page).
+GOAL: Return the full updated lib/features/goals/presentation/pages/goal_form_page.dart so it also shows the edit states.
+CONTEXT: Attached certificate_form_page.dart is the pattern (_EditProblem, Loading skeleton, ItemGone, StoredDataError). New GoalFormBloc states: GoalFormLoadingState(), GoalFormNotFoundState(), GoalFormLoadErrorState, GoalFormClosedState({int? goalId}); GoalFormSavedState has `isNew`, `goalId`, `status`. Available: ItemGone({required String backRoute}) in '../../../../shared/widgets/item_gone.dart'; AppPage({PreferredSizeWidget? appBar, List<Widget> children}) in '../../../../shared/widgets/layout/app_page.dart'; StoredDataError({required VoidCallback onRetry}) in '../../../../shared/widgets/stored_data_error.dart'; GoalsSkeleton() in '../widgets/goals_skeleton.dart'; AppRoutes.goal(int id), AppRoutes.goals; l10n.goalsEditTitle.
+INPUT: goal_form_page.dart = file to change; certificate_form_page.dart = pattern.
+STEPS:
+1. Imports: add '../../../../shared/widgets/item_gone.dart' and '../../../../shared/widgets/layout/app_page.dart' after discard_changes_dialog.dart; add '../../../../shared/widgets/stored_data_error.dart' after saved_snack_bar.dart; add '../widgets/goals_skeleton.dart' after '../widgets/goal_questions.dart'.
+2. Class doc first line becomes `/// A new or edited goal. Leaving with changes asks first; during a save there` and keep the rest of that comment.
+3. In the inner BlocConsumer: `buildWhen: (before, after) => _isShown(after),` (keep its comment) and builder:
+        builder: (context, state) => switch (state) {
+          final GoalFormEditingState editing => _editing(context, editing),
+          GoalFormLoadingState() => const _EditProblem(child: GoalsSkeleton()),
+          GoalFormNotFoundState() => const _EditProblem(
+            child: ItemGone(backRoute: AppRoutes.goals),
+          ),
+          GoalFormLoadErrorState() => _EditProblem(
+            child: StoredDataError(
+              onRetry: () => context.read<GoalFormBloc>().add(
+                const GoalFormStartedEvent(),
+              ),
+            ),
+          ),
+          _ => const SizedBox.shrink(),
+        },
+4. Add method after build:
+  /// The form stays on screen under the questions and while leaving.
+  bool _isShown(GoalFormState state) => switch (state) {
+    GoalFormEditingState() ||
+    GoalFormLoadingState() ||
+    GoalFormNotFoundState() ||
+    GoalFormLoadErrorState() => true,
+    _ => false,
+  };
+5. In `_hasNewOutcome`, change the first case to `(_, GoalFormSavedState()) || (_, GoalFormDoneQuestionState()) || (_, GoalFormClosedState()) => true,`.
+6. In `_reportOutcome`, add after the GoalFormSavedState case:
+      // Nothing changed, so there is nothing to report.
+      case GoalFormClosedState(:final goalId?):
+        context.go(AppRoutes.goal(goalId));
+7. In `_leave`, replace the last line with:
+    context.go(
+      saved.isNew
+          ? AppRoutes.goalsShowing(saved.status, goalId: saved.goalId)
+          : AppRoutes.goal(saved.goalId),
+    );
+8. At the end of the file add:
+
+/// The edit screen while there is nothing to edit.
+class _EditProblem extends StatelessWidget {
+  const _EditProblem({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => AppPage(
+    appBar: AppBar(title: Text(AppLocalizations.of(context).goalsEditTitle)),
+    children: [child],
+  );
+}
+MUST: every other line unchanged (past-date listener, Done question, failure snack bars, PopScope).
+MUST NOT: add other states or packages; no "..." abbreviations.
+OUTPUT: only the full Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

@@ -1,0 +1,12 @@
+ROLE: Dart file writer for a Flutter app.
+GOAL: Write lib/shared/goal_overview/domain/entities/goal_status.dart with the GoalStatus enum.
+CONTEXT: Pure Dart domain type, no imports. Pattern: note_type.dart (doc comment + enum).
+INPUT: note_type.dart = pattern.
+STEPS:
+1. Doc comment: `/// Where a goal stands. Declaration order is the order of the list tabs.`
+2. `enum GoalStatus { inProgress, planned, done, abandoned; ... }` with the values in exactly that order.
+3. Inside the enum add `/// Planned and In progress goals are still being worked on.` and `bool get isOpen => this == planned || this == inProgress;`
+MUST: values in the order inProgress, planned, done, abandoned; getter isOpen.
+MUST NOT: add imports, other members, or other types.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

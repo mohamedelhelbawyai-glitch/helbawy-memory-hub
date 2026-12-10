@@ -1,0 +1,16 @@
+ROLE: Dart file editor (thin Flutter page).
+GOAL: Return the full updated lib/features/goals/presentation/pages/goal_detail_page.dart so the Edit action opens the edit form.
+CONTEXT: GoalDetailActions now takes `required ValueChanged<int> onEdit`. AppRoutes.goalEdit(int id) exists. Navigation uses go_router's `context.go`.
+INPUT: goal_detail_page.dart = file to change.
+STEPS:
+1. Add `import 'package:go_router/go_router.dart';` after the flutter_bloc import.
+2. Replace `actions: const [GoalDetailActions()],` with:
+        actions: [
+          GoalDetailActions(
+            onEdit: (id) => context.go(AppRoutes.goalEdit(id)),
+          ),
+        ],
+MUST: every other line unchanged.
+MUST NOT: add Delete or other behaviour; no "..." abbreviations.
+OUTPUT: only the full Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

@@ -1,0 +1,11 @@
+ROLE: Dart file writer (small Flutter helper).
+GOAL: Write lib/features/goals/presentation/widgets/goal_delete_dialog.dart: deleteGoalAfterConfirming.
+CONTEXT: Copy the attached note_delete_dialog.dart for a single goal. Available: showDestructiveConfirm(BuildContext context, {required String title, required String body, required String confirmLabel}) → Future<bool> in '../../../../shared/widgets/confirm_dialog.dart'; GoalDeletionCubit with `Future<bool> delete(int goalId)` in '../bloc/goal_deletion_cubit.dart'; l10n.deleteTitle, l10n.deleteBody, l10n.deleteConfirm.
+STEPS:
+1. Imports: 'package:flutter/widgets.dart'; 'package:flutter_bloc/flutter_bloc.dart'; blank; '../../../../l10n/generated/app_localizations.dart'; '../../../../shared/widgets/confirm_dialog.dart'; '../bloc/goal_deletion_cubit.dart'.
+2. `/// Asks once, then deletes the goal. Completes with whether it was deleted.`
+   `Future<bool> deleteGoalAfterConfirming(BuildContext context, int goalId) async { final l10n = AppLocalizations.of(context); final deletion = context.read<GoalDeletionCubit>(); final isConfirmed = await showDestructiveConfirm(context, title: l10n.deleteTitle, body: l10n.deleteBody, confirmLabel: l10n.deleteConfirm); return isConfirmed && await deletion.delete(goalId); }`
+MUST: exactly this function.
+MUST NOT: other members.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

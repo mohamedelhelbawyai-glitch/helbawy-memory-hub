@@ -1,0 +1,2 @@
+// Before `:id`, which would otherwise take "new" for an id.
+GoRoute(path: _under(AppRoutes.goals, AppRoutes.goalNew), parentNavigatorKey: rootNavigator, builder: (context, state) => BlocProvider(create: (_) => locator<GoalFormBloc>(param1: null), child: GoalFormPage(clock: clock)),),

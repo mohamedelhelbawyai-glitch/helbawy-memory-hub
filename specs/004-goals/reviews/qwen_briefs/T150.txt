@@ -1,0 +1,43 @@
+ROLE: Dart file writer (Flutter widget).
+GOAL: Write lib/features/goals/presentation/widgets/goals_search_field.dart.
+CONTEXT: Flutter app with flutter_bloc. GoalsListCubit (in '../bloc/goals_list_cubit.dart') has `void search(String text)`. The field owns and disposes its TextEditingController (pattern: the controller lifecycle in goal_status_tabs.dart, attached). Text direction of typed text: `typedTextDirection(String)` from '../../../../shared/utils/typed_text_direction.dart'. Icons: `AppIcon(AppAssetsIcons.search)` from '../../../../shared/widgets/app_icon.dart' and '../../../../utils/assets/app_assets_icons.dart'.
+INPUT: goal_status_tabs.dart = StatefulWidget/dispose pattern.
+STEPS:
+1. Imports: package:flutter/material.dart, package:flutter_bloc/flutter_bloc.dart, then relative: '../../../../l10n/generated/app_localizations.dart', '../../../../shared/utils/typed_text_direction.dart', '../../../../shared/widgets/app_icon.dart', '../../../../utils/assets/app_assets_icons.dart', '../bloc/goals_list_cubit.dart'.
+2. Doc: `/// Searches the selected tab by title or tag. Follows the list when its search is cleared from elsewhere.`
+3. `class GoalsSearchField extends StatefulWidget { const GoalsSearchField({super.key, required this.text}); /// The list's current search. final String text; ... }`
+4. State `_GoalsSearchFieldState`:
+  late final TextEditingController _controller = TextEditingController(text: widget.text);
+
+  @override
+  void didUpdateWidget(GoalsSearchField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.text != _controller.text) _controller.text = widget.text;
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _controller,
+      builder: (context, _) => TextField(
+        controller: _controller,
+        textDirection: typedTextDirection(_controller.text),
+        textInputAction: TextInputAction.search,
+        onChanged: context.read<GoalsListCubit>().search,
+        decoration: InputDecoration(
+          hintText: AppLocalizations.of(context).listSearchHint,
+          prefixIcon: const AppIcon(AppAssetsIcons.search),
+        ),
+      ),
+    );
+  }
+MUST: exactly the code above; split the doc comment over two lines of at most 80 characters.
+MUST NOT: a clear button, other widgets, colors or strings; "..." abbreviations.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

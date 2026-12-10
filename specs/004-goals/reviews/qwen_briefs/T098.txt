@@ -1,0 +1,12 @@
+ROLE: Dart unit-test writer (package my_hub, flutter_test only).
+GOAL: Write test/features/home/home_goals_cubit_test.dart testing HomeGoalsCubit, the number of goals shown on Home.
+CONTEXT: Copy home_notes_cubit_test.dart exactly, renaming Notes to Goals. Code under test (written after this test): `HomeGoalsCubit(GoalCount count)` in package:my_hub/features/home/presentation/bloc/home_goals_cubit.dart with `void load()` and states `HomeGoalsInitialState`, `HomeGoalsLoadingState`, `HomeGoalsEmptyState`, `HomeGoalsLoadedState(int count)`, `HomeGoalsErrorState`. The fake is `FakeGoalCount` in ../../support/goal_fakes.dart with `final watches = <StreamController<Result<int>>>[]` (one per watch()).
+INPUT: home_notes_cubit_test.dart = pattern.
+STEPS:
+1. Imports: 'package:flutter_test/flutter_test.dart'; 'package:my_hub/core/result.dart'; 'package:my_hub/features/home/presentation/bloc/home_goals_cubit.dart'; blank; '../../support/goal_fakes.dart'.
+2. Same setUp / tearDown / emit helper as the pattern with `late FakeGoalCount count; late HomeGoalsCubit cubit;`.
+3. Tests (exact names): 'starts untouched, then loads' (as pattern); 'follows the count' (as pattern); 'shows the new count after a change' (cubit.load(); await emit(const Success(1)); await emit(const Success(2)); expect(cubit.state, const HomeGoalsLoadedState(2)); expect(count.watches, hasLength(1))); 'reports a failure and retries by listening again' (as pattern); 'stops listening when closed' (as pattern).
+MUST: all five tests; every Notes name replaced by the Goals name.
+MUST NOT: invent APIs, use mocks, add comments.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

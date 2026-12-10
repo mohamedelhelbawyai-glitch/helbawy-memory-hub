@@ -1,0 +1,12 @@
+ROLE: Dart file editor (Flutter page).
+GOAL: Return the full updated lib/features/home/presentation/pages/home_page.dart so HomePage takes a clock and shows the goals in progress after the areas.
+CONTEXT: HomeGoalsInProgressSection({required Clock clock}) lives in '../widgets/home_goals_in_progress_section.dart'. Clock is in '../../../../core/clock.dart'.
+INPUT: home_page.dart = file to change.
+STEPS:
+1. Add imports `import '../../../../core/clock.dart';` (first among the relative imports) and `import '../widgets/home_goals_in_progress_section.dart';` (after home_areas_section.dart).
+2. Constructor `const HomePage({super.key, required this.clock});` and field `final Clock clock;` below it.
+3. In children, after `const HomeAreasSection(),` add `HomeGoalsInProgressSection(clock: clock),`.
+MUST: everything else unchanged.
+MUST NOT: other changes; no "..." abbreviations.
+OUTPUT: only the full Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

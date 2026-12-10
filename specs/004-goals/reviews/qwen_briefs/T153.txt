@@ -1,0 +1,60 @@
+ROLE: Dart file writer (Flutter widget).
+GOAL: Write lib/features/goals/presentation/widgets/goals_filter_chips.dart.
+CONTEXT: Flutter app with flutter_bloc. One InputChip per active filter of the Goals list, each removable, plus "Clear all". GoalsListCubit ('../bloc/goals_list_cubit.dart') has removeFavoritesOnly(), removeTag(String tag), resetSort(), clearFilters(). GoalListQuery ('../../domain/entities/goal_list_query.dart') has favoritesOnly, tags (Set<String>), sort (GoalSort); GoalSort.recentlyUpdated is the default. `goalSortLabel(AppLocalizations l10n, GoalSort sort)` is in 'goal_sort_label.dart'. `typedTextDirection(String)` is in '../../../../shared/utils/typed_text_direction.dart'. Strings: l10n.listFavoritesOnly, l10n.listSortChip(String sort) ("Sort by: {sort}"), l10n.listRemoveFilter ("Remove filter"), l10n.listClearAll.
+INPUT: goals_search_field.dart = style and import pattern of a sibling widget.
+STEPS:
+1. Imports: package:flutter/material.dart, package:flutter_bloc/flutter_bloc.dart; relative '../../../../l10n/generated/app_localizations.dart', '../../../../shared/utils/typed_text_direction.dart', '../../../../utils/style/app_dimensions.dart', '../../domain/entities/goal_list_query.dart', '../bloc/goals_list_cubit.dart', 'goal_sort_label.dart'.
+2. Code:
+/// The active filters and sort, each removable, and "Clear all", which keeps
+/// the search.
+class GoalsFilterChips extends StatelessWidget {
+  const GoalsFilterChips({super.key, required this.query});
+
+  final GoalListQuery query;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final cubit = context.read<GoalsListCubit>();
+    return Wrap(
+      spacing: AppSpacing.s8,
+      runSpacing: AppSpacing.s8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        if (query.favoritesOnly)
+          _FilterChip(
+            label: l10n.listFavoritesOnly,
+            onRemoved: cubit.removeFavoritesOnly,
+          ),
+        for (final tag in query.tags)
+          _FilterChip(label: '#$tag', onRemoved: () => cubit.removeTag(tag)),
+        if (query.sort != GoalSort.recentlyUpdated)
+          _FilterChip(
+            label: l10n.listSortChip(goalSortLabel(l10n, query.sort)),
+            onRemoved: cubit.resetSort,
+          ),
+        TextButton(onPressed: cubit.clearFilters, child: Text(l10n.listClearAll)),
+      ],
+    );
+  }
+}
+
+class _FilterChip extends StatelessWidget {
+  const _FilterChip({required this.label, required this.onRemoved});
+
+  final String label;
+  final VoidCallback onRemoved;
+
+  @override
+  Widget build(BuildContext context) {
+    return InputChip(
+      label: Text(label, textDirection: typedTextDirection(label)),
+      onDeleted: onRemoved,
+      deleteButtonTooltipMessage: AppLocalizations.of(context).listRemoveFilter,
+    );
+  }
+}
+MUST: exactly the code above.
+MUST NOT: other widgets, strings or styles; "..." abbreviations.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

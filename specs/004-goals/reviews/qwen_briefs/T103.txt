@@ -1,0 +1,16 @@
+ROLE: Dart file updater (Flutter widget).
+GOAL: Update lib/features/home/presentation/widgets/home_areas_section.dart so HomeAreasSection reads three counts (certificates, notes, goals) instead of two.
+CONTEXT: The attached file is the file to change. New APIs: `HomeGoalsCubit` with `load()` and states `HomeGoalsInitialState`, `HomeGoalsLoadingState`, `HomeGoalsEmptyState`, `HomeGoalsLoadedState` (field `int count`), `HomeGoalsErrorState` in '../bloc/home_goals_cubit.dart'; `HomeGoalsRow({required int count})` in 'home_goals_row.dart'.
+INPUT: home_areas_section.dart = file to change (return the whole new file).
+STEPS:
+1. Imports, alphabetical: add '../bloc/home_goals_cubit.dart' between '../bloc/home_certificates_cubit.dart' and '../bloc/home_notes_cubit.dart'; add 'home_goals_row.dart' between 'home_certificates_row.dart' and 'home_notes_row.dart'.
+2. Class doc comment becomes `/// What Home shows of the owner's areas, from all three counts together.`
+3. In build: add `final goals = context.watch<HomeGoalsCubit>().state;` after `notes`. The error check becomes `certificates is HomeCertificatesErrorState || notes is HomeNotesErrorState || goals is HomeGoalsErrorState` and calls `_retryAll(context)`. The reading check becomes `_isReading(certificates, notes, goals)`. The empty banner condition adds `&& goals is HomeGoalsEmptyState`. The rows become `HomeCertificatesRow(count: _certificateCount(certificates)), HomeNotesRow(count: _noteCount(notes)), HomeGoalsRow(count: _goalCount(goals)),`.
+4. `_isReading(HomeCertificatesState certificates, HomeNotesState notes, HomeGoalsState goals)` adds `|| goals is HomeGoalsInitialState || goals is HomeGoalsLoadingState`.
+5. Add `int _goalCount(HomeGoalsState state) => state is HomeGoalsLoadedState ? state.count : 0;` after `_noteCount`.
+6. Rename `_retryBoth` to `_retryAll` and add `context.read<HomeGoalsCubit>().load();` as its last line.
+7. In `_AreaPlaceholders`, add a third identical `ShimmerContainer(height: AppSizes.listRowMinHeight, width: double.infinity, borderRadius: AppRadius.medium)`.
+MUST: everything else unchanged (the _NothingYetBanner class, spacing, imports).
+MUST NOT: drop or reorder existing code, add comments, use "...".
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

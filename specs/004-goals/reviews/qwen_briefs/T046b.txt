@@ -1,0 +1,25 @@
+ROLE: Dart test writer (package my_hub, real SQLite through sqflite_common_ffi).
+GOAL: Write the SECOND part of test/features/goals/data/goal_repository_test.dart: more tests to append inside main, then the closing brace of main, then one helper class.
+CONTEXT: The first part (already written) declares inside main: `storage` (TempStorage), `database` (AppDatabase), `clock` (TestClock with `now`, `call`, `advance`), `repository` (GoalRepositoryImpl), `GoalRepositoryImpl build(AppDatabase db)`, `T value<T>(Result<T>)`, `Matcher failsWith(FailureKind kind)`, and `const reading = GoalDraft(... status: GoalStatus.inProgress ...)`. goal_data_api.md describes the code under test. note_repo_test_errors.dart.txt shows the sibling notes tests for storage-full, damaged database, and the count watcher: copy their technique.
+INPUT: goal_data_api.md = API; note_repo_test_errors.dart.txt = pattern.
+STEPS (tests, exact names):
+ a. 'delete hides the goal from list, count and in-progress': final id = value(await repository.create(reading)); value(await repository.delete(id)); expect(value(await repository.list()), isEmpty); expect(value(await repository.count()), 0); expect(value(await repository.listInProgress(limit: 3)), isEmpty); expect(await repository.delete(id), failsWith(FailureKind.notFound)).
+ b. 'restore brings every value back unchanged': final id = value(await repository.create(reading)); value(await repository.setFavorite(id, isFavorite: true)); final before = value(await repository.find(id)); clock.advance(const Duration(minutes: 5)); value(await repository.delete(id)); value(await repository.restore(id)); expect(value(await repository.find(id)), before); expect(await repository.restore(id), failsWith(FailureKind.notFound)).
+ c. 'listInProgress returns at most the limit, newest updated first': for (final title in ['a', 'b', 'c', 'd']) { await repository.create(GoalDraft(title: title, status: GoalStatus.inProgress, progress: 10)); clock.advance(const Duration(seconds: 1)); } await repository.create(const GoalDraft(title: 'planned')); expect(value(await repository.listInProgress(limit: 3)).map((goal) => goal.title), ['d', 'c', 'b']).
+ d. 'SQLITE_FULL and ENOSPC map to storageFull, other write errors to saveFailed': copy the pattern's PRAGMA max_page_count technique with `repository.create(GoalDraft(title: 'Huge', whyItMatters: 'x' * 200000))` expecting failsWith(FailureKind.storageFull); then reset max_page_count and add trigger 'CREATE TRIGGER abort_goals BEFORE INSERT ON goals BEGIN SELECT RAISE(ABORT, ''broken''); END' (written as in the pattern with double-quoted Dart string for the RAISE part) and expect repository.create(const GoalDraft(title: 'Fail')) failsWith(FailureKind.saveFailed); then `final full = GoalRepositoryImpl(_FullDiskDatasource(database), StartupCleanup(storage.files, database), clock.call);` expect(await full.create(const GoalDraft(title: 'Disk')), failsWith(FailureKind.storageFull)).
+ e. 'a damaged database maps reads to storageUnreadable': await repository.create(const GoalDraft(title: 'Kept')); await database.close(); storage.databaseFile.writeAsStringSync('garbage ' * 200); repository = build(storage.database()); expect(await repository.list(), failsWith(FailureKind.storageUnreadable)); expect(await repository.count(), failsWith(FailureKind.storageUnreadable)); expect(await repository.find(1), failsWith(FailureKind.storageUnreadable)).
+ f. 'GoalCountImpl.watch emits now and after each change': copy the pattern's NoteCountImpl test with GoalCountImpl(repository), creating const GoalDraft(title: 'One'), then delete(id), then restore(id); expect counts [0, 1, 0, 1].
+ g. 'GoalsInProgressImpl.watch emits now and after each change': `final lists = <List<String>>[]; final sub = GoalsInProgressImpl(repository).watch(limit: 3).listen((result) => lists.add([for (final goal in value(result)) goal.title])); addTearDown(sub.cancel);` same `reaches` helper; await reaches(1); final id = value(await repository.create(reading)); await reaches(2); value(await GoalsInProgressImpl(repository).setFavorite(id, isFavorite: true)); await reaches(3); expect(lists, [[], ['Read 24 books'], ['Read 24 books']]).
+Then output `}` to close main.
+Then, after main, the helper class:
+final class _FullDiskDatasource extends GoalLocalDatasource {
+  _FullDiskDatasource(super.database);
+
+  @override
+  Future<int> insert(GoalDraft draft, {required DateTime now}) =>
+      throw const FileSystemException('full', 'db', OSError('No space', 28));
+}
+MUST: every test above in `test('name', () async { ... });` form, the closing brace of main, and the helper class.
+MUST NOT: repeat the first part (no imports, no setup, no `void main()`), invent APIs, add comments.
+OUTPUT: only the Dart text, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

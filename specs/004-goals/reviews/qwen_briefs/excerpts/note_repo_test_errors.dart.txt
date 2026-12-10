@@ -1,0 +1,81 @@
+  test(
+    'SQLITE_FULL maps to storageFull and trigger errors map to saveFailed',
+    () async {
+      final db = await database.open();
+      final pages = (await db.rawQuery('PRAGMA page_count'))
+          .single
+          .values
+          .single;
+      await db.rawQuery('PRAGMA max_page_count = $pages');
+
+      expect(
+        await repository.create(NoteDraft(title: 'Huge', body: 'x' * 200000)),
+        failsWith(FailureKind.storageFull),
+      );
+
+      await db.rawQuery('PRAGMA max_page_count = 1073741823');
+      await db.execute(
+        'CREATE TRIGGER abort_notes BEFORE INSERT ON notes '
+        "BEGIN SELECT RAISE(ABORT, 'broken'); END",
+      );
+
+      expect(
+        await repository.create(const NoteDraft(title: 'Fail')),
+        failsWith(FailureKind.saveFailed),
+      );
+    },
+  );
+
+  for (final damage in ['damaged', 'lost']) {
+    test(
+      'a $damage database maps reads to storageUnreadable and keeps damaged bytes',
+      () async {
+        await repository.create(const NoteDraft(title: 'Kept'));
+        await database.close();
+        List<int>? damagedBytes;
+        if (damage == 'damaged') {
+          storage.databaseFile.writeAsStringSync('garbage ' * 200);
+          damagedBytes = storage.databaseFile.readAsBytesSync();
+        } else {
+          storage.databaseFile.deleteSync();
+        }
+        (repository, draftRepository) = build(storage.database());
+
+        expect(
+          await repository.list(),
+          failsWith(FailureKind.storageUnreadable),
+        );
+        expect(
+          await repository.count(),
+          failsWith(FailureKind.storageUnreadable),
+        );
+        expect(
+          await repository.find(1),
+
+  test(
+    'NoteCountImpl.watch emits current count and updates on changes',
+    () async {
+      final counts = <int>[];
+      final sub = NoteCountImpl(repository)
+          .watch()
+          .listen((result) => counts.add(value(result)));
+      addTearDown(sub.cancel);
+
+      Future<void> reaches(int length) async {
+        while (counts.length < length) {
+          await Future<void>.delayed(const Duration(milliseconds: 5));
+        }
+      }
+
+      await reaches(1);
+      final id = value(await repository.create(const NoteDraft(title: 'One')));
+      await reaches(2);
+      await repository.deleteMany([id]);
+      await reaches(3);
+      await repository.restoreMany([id]);
+      await reaches(4);
+
+      expect(counts, [0, 1, 0, 1]);
+    },
+  );
+}

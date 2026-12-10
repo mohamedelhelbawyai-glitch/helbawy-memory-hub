@@ -1,0 +1,14 @@
+ROLE: Dart unit-test writer (package my_hub).
+GOAL: Write test/features/goals/domain/check_past_target_date_test.dart testing CheckPastTargetDate.
+CONTEXT: API (written after this test), package:my_hub/features/goals/domain/usecases/check_past_target_date.dart: `final class CheckPastTargetDate { const CheckPastTargetDate(); bool call(GoalDraft draft, {required GoalDraft? opening, required DateTime today}); }` — true when draft.targetDate is set, is before today (calendar days), and either opening is null (new goal) or draft.targetDate != opening.targetDate. GoalDraft (package:my_hub/features/goals/domain/entities/goal_draft.dart) has constructor GoalDraft({String title = '', DateTime? targetDate, ...}) — not const when a DateTime is passed.
+INPUT: validate_note_test.dart = pattern.
+STEPS: inside main: `const check = CheckPastTargetDate();` `final today = DateTime(2026, 12, 5, 18);` then tests:
+ 1. 'a new goal with a past date asks': expect(check(GoalDraft(targetDate: DateTime(2026, 12, 4)), opening: null, today: today), isTrue).
+ 2. 'today is not past': expect(check(GoalDraft(targetDate: DateTime(2026, 12, 5)), opening: null, today: today), isFalse).
+ 3. 'no date never asks': expect(check(const GoalDraft(), opening: null, today: today), isFalse).
+ 4. 'an unchanged past date on edit does not ask': `final opening = GoalDraft(title: 'Run', targetDate: DateTime(2026, 1, 1));` expect(check(GoalDraft(title: 'Run more', targetDate: DateTime(2026, 1, 1)), opening: opening, today: today), isFalse).
+ 5. 'a date changed to the past on edit asks': `final opening = GoalDraft(targetDate: DateTime(2027, 1, 1));` expect(check(GoalDraft(targetDate: DateTime(2026, 11, 1)), opening: opening, today: today), isTrue).
+MUST: imports flutter_test, goal_draft.dart, check_past_target_date.dart via package:my_hub/...
+MUST NOT: invent APIs, add comments.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

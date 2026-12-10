@@ -1,0 +1,28 @@
+ROLE: Dart file writer (thin Flutter page).
+GOAL: Write lib/features/goals/presentation/pages/goal_form_page.dart: GoalFormPage for a new goal.
+CONTEXT: Copy certificate_form_page.dart (BlocConsumer, PopScope with showDiscardChangesDialog, _hasNewOutcome / _reportOutcome) for the new-goal path only (no _EditProblem, no Loading/NotFound/LoadError states). Relative imports. Available:
+- ../bloc/goal_form_bloc.dart: GoalFormBloc; states GoalFormEditingState { bool isDirty; bool isSaving; FailureKind? saveFailure; int saveFailureCount; int pastDateQuestionCount; }, GoalFormDoneQuestionState, GoalFormSavedState { int goalId; GoalStatus status; bool markDoneFailed; }; events GoalFormSaveConfirmedEvent(), GoalFormMarkDoneAcceptedEvent(), GoalFormMarkDoneDeclinedEvent().
+- ../widgets/goal_form_view.dart: GoalFormView({required GoalFormEditingState state, required DateTime today}).
+- ../widgets/goal_questions.dart: `Future<bool> askToMarkDone(BuildContext context)`, `Future<bool> askToSavePastDate(BuildContext context)`.
+- ../../../../navigation/app_routes.dart: `AppRoutes.goalsShowing(GoalStatus status, {required int goalId})`.
+- Shared: showDiscardChangesDialog (../../../../shared/widgets/discard_changes_dialog.dart), savedSnackBar(BuildContext) (../../../../shared/widgets/saved_snack_bar.dart). Clock in ../../../../core/clock.dart. FailureKind in ../../../../core/result.dart. l10n.couldNotSave.
+INPUT: certificate_form_page.dart = pattern.
+STEPS:
+1. Imports in this order: 'package:flutter/material.dart'; 'package:flutter_bloc/flutter_bloc.dart'; 'package:go_router/go_router.dart'; blank; '../../../../core/clock.dart'; '../../../../core/result.dart'; '../../../../l10n/generated/app_localizations.dart'; '../../../../navigation/app_routes.dart'; '../../../../shared/widgets/discard_changes_dialog.dart'; '../../../../shared/widgets/saved_snack_bar.dart'; '../bloc/goal_form_bloc.dart'; '../widgets/goal_form_view.dart'; '../widgets/goal_questions.dart'.
+2. Doc `/// A new goal. Leaving with changes asks first; during a save there is no\n/// leaving, since the save would still happen. Saving can first ask about a\n/// past target date, and after a save at 100% whether the goal is done.` `class GoalFormPage extends StatelessWidget { const GoalFormPage({super.key, required this.clock}); final Clock clock;`
+3. build: `return BlocListener<GoalFormBloc, GoalFormState>(listenWhen: _hasNewPastDateQuestion, listener: _askAboutPastDate, child: BlocConsumer<GoalFormBloc, GoalFormState>(listenWhen: _hasNewOutcome, listener: _reportOutcome, // Keeps the form on screen under the questions and while leaving.
+ buildWhen: (before, after) => after is GoalFormEditingState, builder: (context, state) => switch (state) { final GoalFormEditingState editing => _editing(context, editing), _ => const SizedBox.shrink() }));` (put the comment on its own line above buildWhen).
+4. `Widget _editing(BuildContext context, GoalFormEditingState state)`: same as the pattern's _editing, with `GoalFormView(state: state, today: clock())`.
+5. `Future<void> _confirmDiscard(BuildContext context)`: same as the pattern.
+6. `bool _hasNewPastDateQuestion(GoalFormState before, GoalFormState after) => before is GoalFormEditingState && after is GoalFormEditingState && after.pastDateQuestionCount > before.pastDateQuestionCount;`
+7. `Future<void> _askAboutPastDate(BuildContext context, GoalFormState state) async { final bloc = context.read<GoalFormBloc>(); if (await askToSavePastDate(context)) bloc.add(const GoalFormSaveConfirmedEvent()); }`
+8. `bool _hasNewOutcome(GoalFormState before, GoalFormState after) => switch ((before, after)) { (_, GoalFormSavedState()) || (_, GoalFormDoneQuestionState()) => true, (GoalFormEditingState(:final saveFailureCount), GoalFormEditingState(saveFailureCount: final newCount)) => newCount > saveFailureCount, _ => false };`
+9. `void _reportOutcome(BuildContext context, GoalFormState state) { switch (state) { case GoalFormDoneQuestionState(): _askToMarkDone(context); case final GoalFormSavedState saved: _leave(context, saved); // The out-of-storage cause has its own banner on the form.
+ case GoalFormEditingState(saveFailure: FailureKind.saveFailed): _showCouldNotSave(context); case _: break; } }` (comment on its own line above that case).
+10. `Future<void> _askToMarkDone(BuildContext context) async { final bloc = context.read<GoalFormBloc>(); final isDone = await askToMarkDone(context); bloc.add(isDone ? const GoalFormMarkDoneAcceptedEvent() : const GoalFormMarkDoneDeclinedEvent()); }`
+11. `void _leave(BuildContext context, GoalFormSavedState saved) { final messenger = ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(savedSnackBar(context)); if (saved.markDoneFailed) messenger.showSnackBar(_couldNotSave(context)); context.go(AppRoutes.goalsShowing(saved.status, goalId: saved.goalId)); }`
+12. `void _showCouldNotSave(BuildContext context) { ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(_couldNotSave(context)); }` and `SnackBar _couldNotSave(BuildContext context) => SnackBar(content: Text(AppLocalizations.of(context).couldNotSave));`
+MUST: exactly these members, imports and comments.
+MUST NOT: add edit-path states, _EditProblem, or a bool flag parameter.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

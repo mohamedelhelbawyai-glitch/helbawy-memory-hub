@@ -1,0 +1,11 @@
+ROLE: Dart file writer (Cubit state part file).
+GOAL: Write lib/features/home/presentation/bloc/home_goals_state.dart, the states of HomeGoalsCubit.
+CONTEXT: Copy home_notes_state.dart exactly, renaming every `HomeNotes` to `HomeGoals` and the part-of line to `part of 'home_goals_cubit.dart';`.
+INPUT: home_notes_state.dart = pattern.
+STEPS:
+1. Copy the pattern line by line.
+2. Replace `home_notes_cubit.dart` with `home_goals_cubit.dart` and every `HomeNotes` with `HomeGoals`.
+MUST: classes HomeGoalsState, HomeGoalsInitialState, HomeGoalsLoadingState, HomeGoalsEmptyState, HomeGoalsLoadedState (field `count`), HomeGoalsErrorState (fields message, code, exception, stackTrace, isRetryable), with the same doc comment.
+MUST NOT: add, drop or reorder anything else.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

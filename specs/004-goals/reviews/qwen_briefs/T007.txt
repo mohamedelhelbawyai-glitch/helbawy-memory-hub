@@ -1,0 +1,28 @@
+ROLE: Flutter widget-test writer (package my_hub).
+GOAL: Write ONLY the new import lines and four new test groups to be appended to test/shared/widgets/promoted_widgets_test.dart.
+CONTEXT: The attached promoted_widgets_test.dart is the existing file. Inside its `main()` there is a helper `Widget app(Widget child, {Locale locale})` that wraps a child in MaterialApp + Scaffold, and `final l10n = lookupAppLocalizations(const Locale('en'));`. Your groups will be pasted at the end of `main()`, so they may use `app(...)` and `l10n`. The widgets under test live in lib/shared/widgets/ (they are being moved there now):
+- today_builder.dart: `TodayBuilder({required Clock clock, required Widget Function(BuildContext, DateTime today) builder})`; `Clock` is `typedef Clock = DateTime Function();` in package:my_hub/core/clock.dart. It rebuilds when the app resumes.
+- labelled_section.dart: `LabelledSection({required String label, required Widget child})`; shows the caption text '// $label' above child.
+- app_date_input.dart: `AppDateInput({required String label, required DateTime? value, required DateTime today, required ValueChanged<DateTime?> onChanged})`; shows l10n.datePick when value is null; when value is set shows an IconButton with tooltip l10n.dateClear that calls onChanged(null).
+- confirm_dialog.dart: `Future<bool> showConfirm(BuildContext context, {required String title, required String body, required String confirmLabel, required String cancelLabel})`: an AlertDialog with a FilledButton(confirmLabel) and an OutlinedButton(cancelLabel); confirm → true, cancel → false, tapping outside (barrier) → false; the FilledButton has no custom style (style == null).
+INPUT: promoted_widgets_test.dart = the existing file (pattern for style; see the DiscardChangesDialog group for the open-dialog pattern).
+STEPS:
+1. First output these import lines, one per line:
+import 'package:my_hub/core/clock.dart';
+import 'package:my_hub/shared/widgets/app_date_input.dart';
+import 'package:my_hub/shared/widgets/confirm_dialog.dart';
+import 'package:my_hub/shared/widgets/labelled_section.dart';
+import 'package:my_hub/shared/widgets/today_builder.dart';
+2. Then a line containing exactly: // GROUPS
+3. Then group('TodayBuilder', ...) with testWidgets('rebuilds with the new day when the app resumes'): `var now = DateTime(2026, 12, 5, 23, 59); DateTime clock() => now;` pump app(TodayBuilder(clock: clock, builder: (_, today) => Text('${today.day}'))); expect find.text('5') findsOneWidget; set `now = DateTime(2026, 12, 6, 0, 1);` then for each state in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused, AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed] call tester.binding.handleAppLifecycleStateChanged(state); await tester.pump(); expect find.text('6') findsOneWidget. Declare `Clock clock = () => now;` instead of a local function so the Clock type is used.
+4. group('LabelledSection', ...) with testWidgets('shows the label and the child'): pump app(const LabelledSection(label: 'facts', child: Text('child'))); expect find.text('// facts') and find.text('child') each findsOneWidget.
+5. group('AppDateInput', ...) with two testWidgets:
+   a) 'shows datePick until a date is set': pump app(AppDateInput(label: 'Date', value: null, today: DateTime(2026, 12, 5), onChanged: (_) {})); expect find.text(l10n.datePick) findsOneWidget and find.byTooltip(l10n.dateClear) findsNothing.
+   b) 'offers dateClear once set': `final changes = <DateTime?>[];` pump with value: DateTime(2026, 12, 5), onChanged: changes.add; expect find.text(l10n.datePick) findsNothing; tap find.byTooltip(l10n.dateClear); pump; expect(changes, [null]).
+6. group('showConfirm', ...) with:
+   a) testWidgets('returns true on confirm, false on cancel and on dismiss'): `final outcomes = <bool>[];` pump app(Builder(builder: (context) => ElevatedButton(onPressed: () async { outcomes.add(await showConfirm(context, title: 'T', body: 'B', confirmLabel: 'Yes', cancelLabel: 'No')); }, child: const Text('open')))); open → tap 'Yes' → pumpAndSettle; open → tap 'No' → pumpAndSettle; open → `await tester.tapAt(const Offset(5, 5));` → pumpAndSettle; expect(outcomes, [true, false, false]).
+   b) testWidgets('shows both labels without a destructive style'): same Builder; open; expect find.text('T'), find.text('B'), find.text('Yes'), find.text('No') each findsOneWidget; `final confirm = tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Yes'));` expect(confirm.style, isNull); expect find.widgetWithText(OutlinedButton, 'No') findsOneWidget.
+MUST: every `await tester.tap(...)` followed by `await tester.pumpAndSettle();` when a dialog opens or closes; use `testWidgets('...', (tester) async { ... });`.
+MUST NOT: repeat the existing file, write `void main()`, redefine `app` or `l10n`, add other imports, add comments other than the // GROUPS marker.
+OUTPUT: only the import lines, the // GROUPS marker line, and the four groups, as plain Dart text. No code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

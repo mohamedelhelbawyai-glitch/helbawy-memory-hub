@@ -1,0 +1,14 @@
+ROLE: Dart file writer (Flutter widget).
+GOAL: Write lib/features/goals/presentation/widgets/goal_detail_actions.dart with GoalDetailActions: the app bar star of the goal detail screen, shown only once the goal is loaded.
+CONTEXT: Copy note_detail_actions.dart, but keep ONLY the star (Edit and Delete come later). Package my_hub. Available APIs:
+- `GoalDetailCubit` with `toggleFavorite()` and the states `GoalDetailLoadedState` (field `goal`, a Goal with `bool isFavorite`) in ../bloc/goal_detail_cubit.dart (the states are a `part` of that file).
+- `GoalFavoriteButton({required bool isFavorite, required VoidCallback onPressed})` in ../../../../shared/goal_overview/presentation/widgets/goal_favorite_button.dart (it already has the tooltip and the icons).
+INPUT: note_detail_actions.dart = pattern.
+STEPS:
+1. Imports in this order: 'package:flutter/material.dart'; 'package:flutter_bloc/flutter_bloc.dart'; blank; '../../../../shared/goal_overview/presentation/widgets/goal_favorite_button.dart'; '../bloc/goal_detail_cubit.dart'.
+2. `/// The star in the app bar, once there is a goal to act on.` `class GoalDetailActions extends StatelessWidget { const GoalDetailActions({super.key});`
+3. build: `return BlocBuilder<GoalDetailCubit, GoalDetailState>(builder: (context, state) { if (state is! GoalDetailLoadedState) return const SizedBox.shrink(); return GoalFavoriteButton(isFavorite: state.goal.isFavorite, onPressed: context.read<GoalDetailCubit>().toggleFavorite); });`
+MUST: exactly one class GoalDetailActions with a const constructor that takes only `super.key`.
+MUST NOT: add Edit or Delete buttons, callbacks, AppLocalizations, or other comments.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

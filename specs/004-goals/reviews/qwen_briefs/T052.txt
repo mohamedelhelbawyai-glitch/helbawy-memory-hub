@@ -1,0 +1,19 @@
+ROLE: Dart file writer.
+GOAL: Write lib/features/goals/data/repositories/goals_in_progress_impl.dart: GoalsInProgressImpl implementing GoalsInProgress.
+CONTEXT: Same latest-read-wins stream technique as note_count_impl.dart, but each read calls `_goals.listInProgress(limit: limit)` and maps the goals to summaries. Imports:
+import 'dart:async';
+
+import '../../../../core/result.dart';
+import '../../../../shared/goal_overview/domain/entities/goal_summary.dart';
+import '../../../../shared/goal_overview/domain/repositories/goals_in_progress.dart';
+import '../../domain/repositories/goal_repository.dart';
+GoalRepository: `Stream<void> get changes`, `Future<Result<List<Goal>>> listInProgress({required int limit})`, `Future<Result<void>> setFavorite(int id, {required bool isFavorite})`. Goal has `GoalSummary get summary`. Result is sealed: Success(value) / Failed(failure).
+INPUT: note_count_impl.dart = pattern.
+STEPS:
+1. `final class GoalsInProgressImpl implements GoalsInProgress { const GoalsInProgressImpl(this._goals); final GoalRepository _goals;`
+2. @override `Stream<Result<List<GoalSummary>>> watch({required int limit})`: copy the pattern's watch, with the controller typed `StreamController<Result<List<GoalSummary>>>` named `lists`, and in emit: `final read = ++reads; final goals = await _goals.listInProgress(limit: limit); if (lists.isClosed || read != reads) return; lists.add(switch (goals) { Success(:final value) => Success([for (final goal in value) goal.summary]), Failed(:final failure) => Failed(failure) });`
+3. @override `Future<Result<void>> setFavorite(int goalId, {required bool isFavorite}) => _goals.setFavorite(goalId, isFavorite: isFavorite);`
+MUST: exactly these members.
+MUST NOT: add anything else.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

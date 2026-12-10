@@ -14,6 +14,7 @@ import 'package:my_hub/shared/certificate_count/domain/certificate_count.dart';
 import 'package:my_hub/shared/link_opener/domain/repositories/link_opener.dart';
 import 'package:my_hub/shared/local_data/domain/repositories/local_data.dart';
 
+import 'goal_fakes.dart';
 import 'note_fakes.dart';
 
 CertificateFile aFile({
@@ -264,12 +265,13 @@ class FakeCount implements CertificateCount {
 }
 
 class FakeLocalData implements LocalData {
-  FakeLocalData([this.certificates, this.notes, this.noteDrafts]);
+  FakeLocalData([this.certificates, this.notes, this.noteDrafts, this.goals]);
 
   /// Emptied by an erasure, when given.
   final FakeCertificates? certificates;
   final FakeNoteRepository? notes;
   final FakeNoteDraftRepository? noteDrafts;
+  final FakeGoalRepository? goals;
   int erasures = 0;
   bool fails = false;
 
@@ -282,6 +284,8 @@ class FakeLocalData implements LocalData {
     notes?.items.clear();
     notes?.deleted.clear();
     noteDrafts?.drafts.clear();
+    goals?.items.clear();
+    goals?.deleted.clear();
     return const Success(null);
   }
 }

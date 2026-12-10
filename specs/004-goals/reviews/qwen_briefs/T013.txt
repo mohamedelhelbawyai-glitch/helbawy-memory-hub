@@ -1,0 +1,15 @@
+ROLE: Dart code writer for a Flutter app.
+GOAL: Write ONLY the new members to add inside `abstract final class AppRoutes` in lib/navigation/app_routes.dart: the Goals route constants and the query parser.
+CONTEXT: The attached app_routes.dart is the existing file; copy the style of the `notes` / `note(id)` / `noteEdit` members and of the `_purpose` / `pinVerifyFor` / `pinPurposeOf` query pair. `GoalStatus` is `enum GoalStatus { inProgress, planned, done, abandoned }` (its import will be added separately). Members will be pasted right after `noteEdit`.
+INPUT: app_routes.dart = file being extended and pattern.
+STEPS: output these members, indented two spaces, separated by blank lines like the pattern:
+1. `static const goals = '/goals';` and `static const goalNew = '$goals/new';`
+2. `static String goal(int id) => '$goals/$id';`
+3. `static String goalEdit(int id) => '${goal(id)}/edit';`
+4. `static const _status = 'status';` and `static const _goal = 'goal';`
+5. `/// The list after a new goal is saved, on that goal's tab.` then `static String goalsShowing(GoalStatus status, {required int goalId}) => '$goals?$_status=${status.name}&$_goal=$goalId';`
+6. `/// The tab and goal asked for by [goalsShowing]; null when either is missing or unknown.` then `static ({GoalStatus status, int goalId})? goalsShowingOf(Map<String, String> query) {` with body: `final status = GoalStatus.values.asNameMap()[query[_status]];` `final goalId = int.tryParse(query[_goal] ?? '');` `if (status == null || goalId == null) return null;` `return (status: status, goalId: goalId);` `}`
+MUST: exactly these names and signatures.
+MUST NOT: repeat existing members, write the class header, add imports, change anything else.
+OUTPUT: only the new members as Dart text, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

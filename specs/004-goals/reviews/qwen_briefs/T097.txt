@@ -1,0 +1,10 @@
+ROLE: Dart fragment writer (go_router route).
+GOAL: Write one GoRoute for the goal detail screen, to be inserted into the Goals routes list of app_router.dart.
+CONTEXT: Copy the certificate `':id'` route in the attached excerpt but without its child routes. In scope: `locator`, `clock`, `idOf(GoRouterState state)`. Use `locator<GoalDetailCubit>(param1: idOf(state))..load()` and `GoalDetailPage(clock: clock)`.
+INPUT: app_router.dart = pattern (the `GoRoute(path: ':id', ...)` under certificates).
+STEPS:
+1. Output: `GoRoute(path: ':id', builder: (context, state) => BlocProvider(key: ValueKey(idOf(state)), create: (_) => locator<GoalDetailCubit>(param1: idOf(state))..load(), child: GoalDetailPage(clock: clock),),),`
+MUST: exactly that one GoRoute expression followed by a comma.
+MUST NOT: add imports, routes, comments.
+OUTPUT: only the Dart fragment, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

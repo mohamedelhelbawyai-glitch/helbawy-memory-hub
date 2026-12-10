@@ -1,0 +1,17 @@
+ROLE: Dart file editor (thin Flutter page).
+GOAL: Return the full updated lib/features/goals/presentation/pages/goal_detail_page.dart so Delete asks, deletes and opens the Goals list.
+CONTEXT: GoalDetailActions now also takes `required ValueChanged<int> onDelete`. deleteGoalAfterConfirming(BuildContext context, int goalId) → Future<bool> is in '../widgets/goal_delete_dialog.dart'. The attached note_detail_page.dart shows the pattern (`_delete` method).
+INPUT: goal_detail_page.dart = file to change; note_detail_page.dart = pattern.
+STEPS:
+1. Add `import '../widgets/goal_delete_dialog.dart';` before `import '../widgets/goal_detail_actions.dart';`.
+2. In GoalDetailActions(...) add `onDelete: (id) => _delete(context, id),` after onEdit.
+3. Add after build:
+  Future<void> _delete(BuildContext context, int id) async {
+    final isDeleted = await deleteGoalAfterConfirming(context, id);
+    if (isDeleted && context.mounted) context.go(AppRoutes.goals);
+  }
+4. Class doc comment: `/// One goal. A failed change says so; a change that reaches 100% asks` / `/// whether the goal is done. A deleted goal leaves for the list.`
+MUST: every other line unchanged.
+MUST NOT: other changes; no "..." abbreviations.
+OUTPUT: only the full Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

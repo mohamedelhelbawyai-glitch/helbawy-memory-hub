@@ -1,0 +1,27 @@
+ROLE: Dart file writer (Flutter widget).
+GOAL: Write lib/features/goals/presentation/widgets/goal_milestones_editor.dart: GoalMilestonesEditor, the milestones part of the goal form.
+CONTEXT: Package my_hub, relative imports, design tokens only. The bloc is read like certificate_form_fields.dart does (`context.read<GoalFormBloc>()` then `bloc.add(...)`). Available:
+- ../bloc/goal_form_bloc.dart: GoalFormBloc and events GoalFormMilestoneAddedEvent(), GoalFormMilestoneTitleChangedEvent(int key, String title), GoalFormMilestoneDoneChangedEvent(int key, {required bool isDone}), GoalFormMilestoneRemovedEvent(int key), GoalFormMilestoneMovedEvent({required int from, required int to}) (to = final index).
+- ../../domain/entities/goal_draft.dart: GoalDraft { List<GoalMilestoneDraft> milestones; List<GoalMilestoneDraft> get countedMilestones; bool get hasMilestones; int progress; }. GoalMilestoneDraft { int key; String title; bool isDone; }.
+- goal_milestone_row.dart (same folder): GoalMilestoneRow({Key? key, required GoalMilestoneDraft milestone, required int index, required bool isLast, required ValueChanged<bool> onDoneChanged, required ValueChanged<String> onTitleChanged, required VoidCallback onMoveUp, required VoidCallback onMoveDown, required VoidCallback onRemove}).
+- ../../../../shared/widgets/form_field_label.dart: FormFieldLabel({required String label, required Widget child, bool isOptional = false}).
+- ../../../../shared/widgets/app_icon.dart: AppIcon(String path). ../../../../utils/assets/app_assets_icons.dart: AppAssetsIcons.plus.
+- ../../../../utils/style/app_dimensions.dart: AppSpacing.s8. ../../../../utils/style/theme_context.dart: context.typography.bodySmall, context.colors.mutedForeground.
+- l10n: fieldMilestones, goalMilestonesEmpty, goalMilestoneAdd, `goalMilestonesSummary(int done, int total, int progress)`.
+- Flutter: `ReorderableListView.builder(shrinkWrap:, physics:, buildDefaultDragHandles:, itemCount:, onReorderItem: (int oldIndex, int newIndex) {...}, itemBuilder:)` — onReorderItem already gives the final index; do NOT use the deprecated onReorder.
+INPUT: certificate_form_fields.dart = pattern for reading the bloc and the import style.
+STEPS:
+1. Imports in this order: 'package:flutter/material.dart'; 'package:flutter_bloc/flutter_bloc.dart'; blank; '../../../../l10n/generated/app_localizations.dart'; '../../../../shared/widgets/app_icon.dart'; '../../../../shared/widgets/form_field_label.dart'; '../../../../utils/assets/app_assets_icons.dart'; '../../../../utils/style/app_dimensions.dart'; '../../../../utils/style/theme_context.dart'; '../../domain/entities/goal_draft.dart'; '../bloc/goal_form_bloc.dart'; 'goal_milestone_row.dart'.
+2. Doc `/// The milestones of the form: add, tick, name, reorder and remove them.`
+3. `class GoalMilestonesEditor extends StatelessWidget { const GoalMilestonesEditor({super.key, required this.draft}); final GoalDraft draft;`
+4. build: `final l10n = AppLocalizations.of(context); final bloc = context.read<GoalFormBloc>(); final milestones = draft.milestones; final note = context.typography.bodySmall.copyWith(color: context.colors.mutedForeground);`
+   return `FormFieldLabel(label: l10n.fieldMilestones, isOptional: true, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: AppSpacing.s8, children: [`
+   - `if (milestones.isEmpty) Text(l10n.goalMilestonesEmpty, style: note) else ReorderableListView.builder(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), buildDefaultDragHandles: false, itemCount: milestones.length, onReorderItem: (from, to) => bloc.add(GoalFormMilestoneMovedEvent(from: from, to: to)), itemBuilder: (context, index) { final milestone = milestones[index]; return GoalMilestoneRow(key: ValueKey(milestone.key), milestone: milestone, index: index, isLast: index == milestones.length - 1, onDoneChanged: (isDone) => bloc.add(GoalFormMilestoneDoneChangedEvent(milestone.key, isDone: isDone)), onTitleChanged: (title) => bloc.add(GoalFormMilestoneTitleChangedEvent(milestone.key, title)), onMoveUp: () => bloc.add(GoalFormMilestoneMovedEvent(from: index, to: index - 1)), onMoveDown: () => bloc.add(GoalFormMilestoneMovedEvent(from: index, to: index + 1)), onRemove: () => bloc.add(GoalFormMilestoneRemovedEvent(milestone.key))); }),`
+   - `Align(alignment: AlignmentDirectional.centerStart, child: OutlinedButton.icon(onPressed: () => bloc.add(const GoalFormMilestoneAddedEvent()), icon: const AppIcon(AppAssetsIcons.plus), label: Text(l10n.goalMilestoneAdd))),`
+   - `if (draft.hasMilestones) Text(_summaryOf(l10n), style: note),`
+   `]));`
+5. `/// "n / m done · Progress p%", counting only milestones with a title.` `String _summaryOf(AppLocalizations l10n) { final counted = draft.countedMilestones; final done = counted.where((milestone) => milestone.isDone).length; return l10n.goalMilestonesSummary(done, counted.length, draft.progress); }`
+MUST: exactly these members and doc comments.
+MUST NOT: use onReorder, hard-code colors, sizes or strings, add other comments.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

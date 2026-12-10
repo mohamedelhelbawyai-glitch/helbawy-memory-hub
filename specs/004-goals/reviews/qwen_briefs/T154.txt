@@ -1,0 +1,39 @@
+ROLE: Dart file editor (Flutter widget).
+GOAL: Return the full updated lib/features/goals/presentation/widgets/goals_list_view.dart with the search field, filter button, filter chips and a No matches state.
+CONTEXT: New sibling widgets: `GoalsSearchField({required String text})` in 'goals_search_field.dart'; `GoalsFilterButton({required List<Goal> goals, required GoalListQuery query})` in 'goals_filter_button.dart'; `GoalsFilterChips({required GoalListQuery query})` in 'goals_filter_chips.dart'. GoalsListCubit (already imported via '../bloc/goals_list_cubit.dart') has `void clearAll()`. GoalsListLoadedState has goals, query, isEmpty, isTabEmpty, shown; `query.activeFilterCount`. Strings: l10n.listNoMatchesTitle, l10n.listNoMatchesBody, l10n.listClearAll. Icon: AppAssetsIcons.searchX.
+INPUT: goals_list_view.dart = file to change.
+STEPS:
+1. Add imports `import 'package:flutter_bloc/flutter_bloc.dart';` (after the go_router import) and, after `import 'add_goal_button.dart';`, `import 'goal_status_tabs.dart';` stays, and add `import 'goals_filter_button.dart';`, `import 'goals_filter_chips.dart';`, `import 'goals_search_field.dart';` in alphabetical order among the relative imports (goal_status_tabs.dart, goals_filter_button.dart, goals_filter_chips.dart, goals_search_field.dart, goals_skeleton.dart).
+2. In the Loaded Column children, between `const AddGoalButton(),` and `GoalStatusTabs(`, insert:
+          if (!loaded.isEmpty) ...[
+            GoalsSearchField(text: loaded.query.search),
+            GoalsFilterButton(goals: loaded.goals, query: loaded.query),
+            if (loaded.query.activeFilterCount > 0)
+              GoalsFilterChips(query: loaded.query),
+          ],
+3. In `_body`, after the isTabEmpty line add: `if (loaded.shown.isEmpty) return const _NoMatches();`
+4. Add a doc comment above `_body`: `/// An empty tab wins over No matches, even with a search or filters (D10).`
+5. At the end of the file add:
+
+class _NoMatches extends StatelessWidget {
+  const _NoMatches();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AppEmptyState(
+      iconPath: AppAssetsIcons.searchX,
+      title: l10n.listNoMatchesTitle,
+      description: l10n.listNoMatchesBody,
+      action: OutlinedButton(
+        onPressed: context.read<GoalsListCubit>().clearAll,
+        child: Text(l10n.listClearAll),
+      ),
+    );
+  }
+}
+6. Change the class doc of GoalsListView to `/// The body of the Goals list for each of its states, with search, filters and\n/// sort above the tabs once there are goals.` (two lines).
+MUST: everything else unchanged and in the same order. The Dart spread `...[` in step 2 is required code, keep it.
+MUST NOT: other changes; "..." abbreviations of existing code.
+OUTPUT: only the full Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

@@ -1,0 +1,12 @@
+    ),
+    routes: [
+      // Before `:id`, which would otherwise take "new" for an id.
+      GoRoute(
+        path: _under(AppRoutes.notes, AppRoutes.noteNew),
+        parentNavigatorKey: rootNavigator,
+        builder: (context, state) => BlocProvider(
+          create: (_) =>
+              locator<NoteFormBloc>(param1: null)
+                ..add(const NoteFormStartedEvent()),
+          child: const NoteFormPage(),
+        ),

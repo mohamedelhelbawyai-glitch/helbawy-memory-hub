@@ -1,0 +1,20 @@
+ROLE: Markdown doc editor.
+GOAL: Return the full updated lib/features/home/home.md with the "Goals in progress" section.
+CONTEXT: Home now shows, below the area rows, up to three In progress goals; HomePage takes a clock.
+INPUT: home.md = file to change.
+STEPS:
+1. In "## Purpose", append to the paragraph: ` Below the rows, "Goals in progress" lists up to three goals in progress.`
+2. In "## Flows", append these bullets at the end:
+- "Goals in progress" (`// Goals in progress`): up to 3 In progress goals, most recently updated first, as the same rows as the Goals list (title, area and date, bar and percent, status and due badges, tags, star); hidden with none, while reading and on a read error (the areas show those); a fresh list after any change, delete or Undo.
+- Tapping a goal there pushes its detail; Back returns to Home. The star saves at once without reordering and goes back with "Could not save. Try again." when it fails.
+- The areas' "Try again" also reads the goals in progress again when they failed with the same error.
+3. In "## State holders", append: `- HomeGoalsInProgressCubit: follows \`GoalsInProgress\` (limit 3) and stars goals optimistically; loading again is the retry.`
+4. In "## Files", change the home_page.dart line to `- home_page.dart: Main page widget building the layout with header and empty state; takes \`clock\` for the goals' due badges.` and append:
+- home_goals_in_progress_cubit.dart, home_goals_in_progress_state.dart: the goals in progress and their states.
+- home_goals_in_progress_section.dart: the "Goals in progress" section.
+5. In "## Depends on", change the goal_count line to `- lib/shared/goal_overview/ (\`GoalCount\`, \`GoalsInProgress\` and the shared \`GoalSummaryRow\`; the only link to goals)` and append `- lib/shared/widgets/labelled_section.dart` and `- lib/shared/widgets/today_builder.dart`.
+6. In "## Status", append ` "Goals in progress" added in WI-0005 Slice B.` to the paragraph.
+MUST: every other line unchanged. Keep the backticks.
+MUST NOT: other edits; "..." abbreviations.
+OUTPUT: only the full markdown, no code fences around it, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

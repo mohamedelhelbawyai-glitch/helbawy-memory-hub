@@ -1,0 +1,24 @@
+You are the `plan-reviewer` for Phase 03 (Plan) of build_new_feature_workflow, Goals feature, in this Flutter repo. You are READ-ONLY: do not create, edit or delete any file. Do NOT run any terminal/shell command (they are denied); use only your built-in file viewing and file search/grep tools.
+
+Read:
+1. .claude/agents/plan-reviewer.md (your role and Output Format; follow it exactly)
+2. .claude/workflows/build_new_feature/build_new_feature_workflow.md: section 5 (DoD), section 6 (Rules), Phase 03 (Steps + Exit Gate)
+3. Project rules acting as the constitution: CLAUDE.md, .claude/rules/mobile-clean-architecture.md, .claude/rules/clean-code.md, .claude/rules/mobile-project-awareness.md
+4. specs/004-goals/spec.md (APPROVED)
+5. Under review: specs/004-goals/plan.md, research.md, data-model.md, quickstart.md, contracts/interfaces.md, contracts/ui-and-l10n.md, contracts/file-plan.md
+6. Verify claims against the code: lib/handlers/database/app_schema.dart, lib/features/notes/ (data + presentation/bloc), lib/features/certificates/presentation/ (form bloc, today_builder, certificate_date_input, labelled_section), lib/app/app_undo_listener.dart, lib/app/widgets/app_gate.dart, lib/app/app.dart, lib/app/di/service_locator.dart, lib/navigation/app_routes.dart, lib/shared/note_count/, lib/shared/widgets/confirm_dialog.dart, lib/l10n/app_en.arb, pubspec.yaml.
+
+Check against the Phase 03 Exit Gate and DoD:
+- Constitution Check present; each principle pass or justified exception (Complexity Tracking names the rejected simpler option).
+- Every spec requirement/scenario ID (GO-01..06 incl. E-scenarios, GO-SF, GO-FAV, HOME-GO, HOME-GP, FR-001..010) maps to a plan part; list any unmapped ID.
+- No invented fields/behaviour beyond the spec; models match data-model.md; no duplicate component when an existing one fits; reuse shown with paths that really exist.
+- Layering: domain imports no Flutter/sqflite; presentation does not import data; no cross-feature imports (Home must use lib/shared/goal_overview, not lib/features/goals).
+- Every state holder covers loading/empty/error states; error state fields per mobile-clean-architecture §5.1 or the sibling pattern.
+- New tokens/keys: every user-facing string has EN + AR in contracts/ui-and-l10n.md; no inline strings/colors planned.
+- No new package; R5 items listed (shared-module changes, migration) and not decided by the agent.
+- Test plan covers domain rules, data (migration 3), state holders, key widgets, UI matrix.
+- file-plan.md is concrete enough for a small model to implement file by file: exact paths, pattern file, signatures.
+- Open questions listed, not silently decided.
+
+Severity: CRITICAL / HIGH / MEDIUM / LOW; only CRITICAL/HIGH block. Cite file + line or section.
+Output your agent file's Output Format, max ~90 lines, ending with a single line `VERDICT: PASS` or `VERDICT: FAIL`.

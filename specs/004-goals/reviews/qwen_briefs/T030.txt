@@ -1,0 +1,34 @@
+ROLE: Dart file writer (pure domain entity).
+GOAL: Write lib/features/goals/domain/entities/goal_draft.dart: the GoalDraft value class described in goal_draft_api.md, passing goal_draft_test.dart.
+CONTEXT: Pattern note_draft.dart (limitTitle, withTag, withoutTag, copyWith, equality). Imports (relative, in this order):
+import '../../../../shared/goal_overview/domain/entities/goal_status.dart';
+import 'goal.dart';
+import 'goal_milestone_draft.dart';
+import 'goal_progress.dart';
+GoalProgress: static const full = 100; static int snapToStep(double); static int ofMilestones({required int done, required int total}); static GoalStatus statusAfterRise(GoalStatus, int).
+GoalMilestoneDraft: key, title, isDone; `GoalMilestoneDraft copyWith({String? title, bool? isDone})`; value equality.
+INPUT: goal_draft_api.md = API and rules; note_draft.dart = pattern; goal_draft_test.dart = tests to pass.
+STEPS:
+1. Doc `/// The editable values of a new or existing goal.` `final class GoalDraft` with the const constructor of the API (defaults: '' for texts, null date, GoalStatus.planned, 0, const [] lists) and `final` fields title, whyItMatters, area, targetDate (DateTime?), status, progress, milestones (List<GoalMilestoneDraft>), tags (List<String>).
+2. `/// The values of a saved goal, ready to edit.` factory GoalDraft.of(Goal goal) => GoalDraft(title: goal.title, whyItMatters: goal.whyItMatters ?? '', area: goal.area ?? '', targetDate: goal.targetDate, status: goal.status, progress: goal.progress, milestones: List.unmodifiable([for (final milestone in goal.milestones) GoalMilestoneDraft(key: milestone.id, title: milestone.title, isDone: milestone.isDone)]), tags: List.unmodifiable(goal.tags));
+3. static const maxTitleLength = 80; static const maxTags = 8; limitTitle, withTag, withoutTag copied from the pattern (renamed to GoalDraft).
+4. `GoalDraft withTargetDate(DateTime? date) => GoalDraft(title: title, whyItMatters: whyItMatters, area: area, targetDate: date, status: status, progress: progress, milestones: milestones, tags: tags);`
+5. `/// Milestones that count towards progress: those with a title.` `List<GoalMilestoneDraft> get countedMilestones => milestones.where((milestone) => milestone.title.trim().isNotEmpty).toList();` and `bool get hasMilestones => countedMilestones.isNotEmpty;`
+6. `/// Reached 100% without being Done.` `bool get asksToMarkDone => progress == GoalProgress.full && status != GoalStatus.done;`
+7. `/// Progress set with the slider; milestones decide progress when there are any.` `GoalDraft withSliderProgress(double value) { if (hasMilestones) return this; final snapped = GoalProgress.snapToStep(value); return copyWith(progress: snapped, status: GoalProgress.statusAfterRise(status, snapped)); }`
+8. `/// The chosen status wins; choosing Done without milestones completes the progress.` `GoalDraft withStatus(GoalStatus status) => copyWith(status: status, progress: status == GoalStatus.done && !hasMilestones ? GoalProgress.full : progress);`
+9. Milestone methods, all returning `_withMilestones(<new list>)`:
+   withMilestoneAdded(int key) → [...milestones, GoalMilestoneDraft(key: key)];
+   withMilestoneTitle(int key, String title) → [for (final m in milestones) m.key == key ? m.copyWith(title: title) : m];
+   withMilestoneDone(int key, {required bool isDone}) → same with copyWith(isDone: isDone);
+   withMilestoneRemoved(int key) → milestones.where((m) => m.key != key).toList();
+   `/// Moves the milestone at [from] so it ends at index [to].` withMilestoneMoved({required int from, required int to}) → `final moved = [...milestones]; moved.insert(to, moved.removeAt(from));` then `_withMilestones(moved)`.
+   Use the full word `milestone` instead of `m` as the loop variable.
+10. Private `GoalDraft _withMilestones(List<GoalMilestoneDraft> next) { final draft = copyWith(milestones: next); final counted = draft.countedMilestones; if (counted.isEmpty) return draft; final share = GoalProgress.ofMilestones(done: counted.where((milestone) => milestone.isDone).length, total: counted.length); return draft.copyWith(progress: share, status: GoalProgress.statusAfterRise(status, share)); }`
+11. `/// Trims the text and drops milestones without a title before saving.` `GoalDraft resolvedForSave() { final kept = [for (final milestone in countedMilestones) milestone.copyWith(title: milestone.title.trim())]; final done = kept.where((milestone) => milestone.isDone).length; return copyWith(title: limitTitle(title.trim()), whyItMatters: whyItMatters.trim(), area: area.trim(), milestones: kept, progress: kept.isEmpty ? progress : GoalProgress.ofMilestones(done: done, total: kept.length)); }`
+12. `GoalDraft copyWith({String? title, String? whyItMatters, String? area, GoalStatus? status, int? progress, List<GoalMilestoneDraft>? milestones, List<String>? tags})` (no targetDate parameter; it keeps targetDate).
+13. operator == over all 8 fields (milestones and tags compared element by element like the pattern's tags) and hashCode = Object.hash(title, whyItMatters, area, targetDate, status, progress, Object.hashAll(milestones), Object.hashAll(tags)).
+MUST: every member listed; @override on == and hashCode.
+MUST NOT: add other members or packages, use "...".
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

@@ -1,0 +1,23 @@
+ROLE: Dart file writer (data layer mapper).
+GOAL: Write lib/features/goals/data/models/goal_row_model.dart: GoalRowModel, translating between `goals` rows and Goal / GoalDraft.
+CONTEXT: Pattern note_row_model.dart (newRowOf spreads rowOf and adds is_favorite and created_at; goalOf builds the entity; _decodeTime). Date and optional-text helpers come from cert_row_helpers.dart.txt (_optional, _encodeDate, _decodeDate). Imports (relative, in this order):
+import '../../../../shared/goal_overview/domain/entities/goal_status.dart';
+import '../../domain/entities/goal.dart';
+import '../../domain/entities/goal_draft.dart';
+import '../../domain/entities/goal_milestone.dart';
+Columns of `goals`: id, title, why_it_matters (null = not filled), area (null), target_date ('yyyy-MM-dd' or null), status ('planned' | 'in_progress' | 'done' | 'abandoned'), progress, completed_at (epoch ms or null), is_favorite (0/1), created_at, updated_at (epoch ms), deleted_at.
+GoalDraft fields: title, whyItMatters, area (String, '' when empty), targetDate (DateTime?), status (GoalStatus), progress (int), milestones, tags.
+Goal constructor: Goal(id:, title:, whyItMatters:, area:, targetDate:, status:, progress:, completedAt:, isFavorite:, milestones:, tags:, createdAt:, updatedAt:).
+INPUT: note_row_model.dart = pattern; cert_row_helpers.dart.txt = helper pattern.
+STEPS:
+1. `/// Translates between `goals` rows and goals.` `abstract final class GoalRowModel {`
+2. `static const statusNames = {GoalStatus.planned: 'planned', GoalStatus.inProgress: 'in_progress', GoalStatus.done: 'done', GoalStatus.abandoned: 'abandoned'};`
+3. `/// A new goal: not a favorite, created now, completed now when saved as Done.` `static Map<String, Object?> newRowOf(GoalDraft draft, int now) => {...rowOf(draft, now, completedAt: draft.status == GoalStatus.done ? now : null), 'is_favorite': 0, 'created_at': now};`
+4. `/// The values of a save, keeping `created_at` and `is_favorite`.` `static Map<String, Object?> rowOf(GoalDraft draft, int now, {required int? completedAt}) => {'title': draft.title, 'why_it_matters': _optional(draft.whyItMatters), 'area': _optional(draft.area), 'target_date': switch (draft.targetDate) { final date? => _encodeDate(date), null => null }, 'status': statusNames[draft.status], 'progress': draft.progress, 'completed_at': completedAt, 'updated_at': now};`
+5. `static Goal goalOf(Map<String, Object?> row, {required List<GoalMilestone> milestones, required List<String> tags}) => Goal(id: row['id']! as int, title: row['title']! as String, whyItMatters: row['why_it_matters'] as String?, area: row['area'] as String?, targetDate: switch (row['target_date']) { final String date => _decodeDate(date), _ => null }, status: statusOf(row['status']! as String), progress: row['progress']! as int, completedAt: switch (row['completed_at']) { final int time => _decodeTime(time), _ => null }, isFavorite: (row['is_favorite']! as int) == 1, milestones: milestones, tags: tags, createdAt: _decodeTime(row['created_at']! as int), updatedAt: _decodeTime(row['updated_at']! as int));`
+6. `static GoalStatus statusOf(String name) => statusNames.entries.firstWhere((entry) => entry.value == name).key;`
+7. `static String? _optional(String value) => value.trim().isEmpty ? null : value;` plus `_encodeDate`, `_decodeDate` and `_decodeTime` copied from cert_row_helpers.dart.txt (with its doc comment on _encodeDate).
+MUST: every member above.
+MUST NOT: add other members.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

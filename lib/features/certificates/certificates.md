@@ -24,7 +24,7 @@ The owner keeps certificates with their details and one attached file. They are 
 | `CertificateDeletionCubit` | delete, the 5 second offer, Undo; app-wide, provided by `MyHubApp` |
 
 ## Decisions
-- Status and day counts are worked out from calendar dates; `TodayBuilder` refreshes them.
+- Status and day counts are worked out from calendar dates (`CertificateStatus.daysBetween` delegates to `lib/core/calendar_date.dart`, shared with Goals); `TodayBuilder` refreshes them.
 - A save with a file is crash safe: list the final path in `file_cleanup`, move, write rows and unlist in one transaction.
 - A damaged or lost database shows the load error, never the empty state, and the file is kept.
 - An edit changes stored files only when the save succeeds; the replaced file is listed for removal in the same transaction and deleted after it.
@@ -39,7 +39,7 @@ The owner keeps certificates with their details and one attached file. They are 
 - `presentation/`: `bloc/`, `pages/`, `widgets/`.
 
 ## Depends on
-`core/`, `handlers/database/`, `handlers/file_store_handler.dart`, `shared/local_data/`, `shared/certificate_count/`, `shared/link_opener/` and `shared/utils/` (promoted from this feature for Notes), shared widgets (`SwipeToDelete`, `TagEditor`, `AppTextInput`, `ItemGone` and others, also promoted), `navigation/app_routes.dart`.
+`core/`, `handlers/database/`, `handlers/file_store_handler.dart`, `shared/local_data/`, `shared/certificate_count/`, `shared/link_opener/` and `shared/utils/` (promoted from this feature for Notes), shared widgets (`SwipeToDelete`, `TagEditor`, `AppTextInput`, `ItemGone` and others, also promoted), `TodayBuilder`, `LabelledSection` and `AppDateInput` (moved to `lib/shared/widgets/` for Goals), `core/calendar_date.dart`, `navigation/app_routes.dart`.
 
 ## Status
 Slices A and B of WI-0003 built. Pickers, camera denial, share sheet, PDF rendering, swipe, Undo timing across a real suspend and the bundled SQLite at run time are pending device QA.

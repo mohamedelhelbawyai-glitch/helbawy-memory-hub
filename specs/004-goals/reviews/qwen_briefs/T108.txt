@@ -1,0 +1,15 @@
+ROLE: Technical writer (Markdown file updater).
+GOAL: Update lib/features/home/home.md for the new Goals row on Home.
+CONTEXT: The attached file is the file to change. Changes in the code: Home now shows three rows, Certificates, Notes and Goals, each with its count; the empty state shows only when all three counts are 0 (D14 of specs/004-goals/spec.md); placeholders while any count is read; one StoredDataError retrying all three when any cannot be read; tapping Goals opens `/goals` on the In progress tab. New state holder `HomeGoalsCubit` follows `GoalCount` the same way. New files `home_goals_cubit.dart`, `home_goals_state.dart` and `home_goals_row.dart`. New dependency `lib/shared/goal_overview/domain/repositories/goal_count.dart` (the only link to goals). Status: Goals row added in WI-0005.
+INPUT: home.md = file to change (return the whole new file).
+STEPS:
+1. Purpose: "the "Certificates", "Notes" and "Goals" rows with their counts"; "while all three are empty".
+2. Flows: "placeholders while any count is read; the empty state above the rows only when all three are 0; ... one `StoredDataError` (retry all, reset) when any cannot be read"; "Deleted certificates, notes and goals are not counted"; "Tapping a row opens its list (`/certificates`, `/notes` or `/goals`; Goals opens on In progress)".
+3. State holders: add "- HomeGoalsCubit: follows `GoalCount` the same way."
+4. Files: add "- home_goals_cubit.dart, home_goals_state.dart: the goals count and its states." after the notes line; "home_areas_section.dart: what shows in each state, from the three counts."; the rows line becomes "home_certificates_row.dart, home_notes_row.dart, home_goals_row.dart: the ways into certificates, notes and goals."
+5. Depends on: add "- lib/shared/goal_overview/domain/repositories/goal_count.dart (the only link to goals)" after the note_count line.
+6. Status: append "; Goals row added in WI-0005." in place of the final period of the first sentence group, keeping "On-device biometric checks are pending."
+MUST: every other line unchanged.
+MUST NOT: add sections, emojis or other facts.
+OUTPUT: only the Markdown content, no code fences around it, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

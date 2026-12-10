@@ -1,3 +1,5 @@
+import '../../../../core/calendar_date.dart' as calendar;
+
 /// Worked out from the expiry date; never entered or stored.
 enum CertificateStatus {
   active,
@@ -14,9 +16,6 @@ enum CertificateStatus {
   }
 
   /// Whole calendar days from [from] to [to], unmoved by daylight saving.
-  static int daysBetween(DateTime from, DateTime to) => DateTime.utc(
-    to.year,
-    to.month,
-    to.day,
-  ).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
+  static int daysBetween(DateTime from, DateTime to) =>
+      calendar.daysBetween(from, to);
 }

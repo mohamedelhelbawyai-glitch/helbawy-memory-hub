@@ -64,3 +64,63 @@ class _DestructiveConfirm extends StatelessWidget {
     );
   }
 }
+
+/// Asks the owner to confirm a non-destructive choice. Completes with true
+/// only on confirmation; cancelling or dismissing completes with false.
+Future<bool> showConfirm(
+  BuildContext context, {
+  required String title,
+  required String body,
+  required String confirmLabel,
+  required String cancelLabel,
+}) async {
+  final isConfirmed = await showDialog<bool>(
+    context: context,
+    builder: (_) => _Confirm(
+      title: title,
+      body: body,
+      confirmLabel: confirmLabel,
+      cancelLabel: cancelLabel,
+    ),
+  );
+  return isConfirmed ?? false;
+}
+
+class _Confirm extends StatelessWidget {
+  const _Confirm({
+    required this.title,
+    required this.body,
+    required this.confirmLabel,
+    required this.cancelLabel,
+  });
+
+  final String title;
+  final String body;
+  final String confirmLabel;
+  final String cancelLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      scrollable: true,
+      title: Text(title),
+      content: Text(body),
+      actions: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpacing.s8,
+          children: [
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(confirmLabel),
+            ),
+            OutlinedButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(cancelLabel),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}

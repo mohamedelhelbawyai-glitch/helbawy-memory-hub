@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/clock.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../shared/widgets/command_header.dart';
 import '../../../../shared/widgets/layout/app_page.dart';
 import '../widgets/home_app_bar.dart';
 import '../widgets/home_areas_section.dart';
+import '../widgets/home_goals_in_progress_section.dart';
 
 class HomePage extends StatelessWidget {
-  const HomePage({super.key});
+  const HomePage({super.key, required this.clock});
+
+  final Clock clock;
 
   @override
   Widget build(BuildContext context) {
@@ -21,6 +25,7 @@ class HomePage extends StatelessWidget {
           subtitle: l10n.tagline,
         ),
         const HomeAreasSection(),
+        HomeGoalsInProgressSection(clock: clock),
       ],
     );
   }

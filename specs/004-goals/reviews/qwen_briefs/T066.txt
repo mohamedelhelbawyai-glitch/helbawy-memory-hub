@@ -1,0 +1,12 @@
+ROLE: Dart code-fragment writer (get_it registrations).
+GOAL: Write one Dart function `_registerGoalStateHolders(GetIt locator)` for lib/app/di/service_locator.dart.
+CONTEXT: The attached excerpt shows how state holders are registered (cascade on `locator`, `registerFactory`, `registerFactoryParam<T, P, void>((param, _) => ...)`, every dependency is `locator()`). Constructors to register:
+- `GoalsListCubit({required LoadGoals loadGoals, required WatchGoals watchGoals, required SetGoalFavorite setFavorite})` → registerFactory.
+- `GoalDetailCubit(int id, {required GetGoal getGoal, required WatchGoals watchGoals, required SetGoalFavorite setFavorite, required SetGoalProgress setProgress, required SetGoalMilestoneDone setMilestoneDone, required MarkGoalDone markDone})` → `registerFactoryParam<GoalDetailCubit, int, void>`.
+- `GoalFormBloc({required SaveNewGoal saveNewGoal, required MarkGoalDone markDone, required ValidateGoal validate, required CheckPastTargetDate checkPastTargetDate, required Clock clock, int? goalId})` → `registerFactoryParam<GoalFormBloc, int?, void>` with `goalId: goalId` first.
+INPUT: state_holders_pattern.dart.txt = pattern excerpt.
+STEPS: 1. `void _registerGoalStateHolders(GetIt locator) {` 2. `locator` then the three cascades in the order above, named arguments in the order listed, each value `locator()`. 3. close with `;` and `}`.
+MUST: only this one function; parameter names `id` for the detail cubit and `goalId` for the form bloc.
+MUST NOT: add imports, other functions, comments or code fences.
+OUTPUT: only the Dart function, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

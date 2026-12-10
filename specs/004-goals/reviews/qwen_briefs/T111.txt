@@ -1,0 +1,11 @@
+ROLE: Dart file writer (domain use case).
+GOAL: Write lib/features/goals/domain/usecases/update_goal.dart: the UpdateGoal use case.
+CONTEXT: Flutter app, clean architecture, relative imports. Copy the attached update_note.dart exactly, renaming Note -> Goal. Available: '../../../../core/result.dart' (Result), '../entities/goal_draft.dart' (GoalDraft with resolvedForSave()), '../repositories/goal_repository.dart' (GoalRepository with `Future<Result<void>> update(int id, GoalDraft draft)`).
+INPUT: update_note.dart = pattern to copy.
+STEPS:
+1. Same three imports, with goal_draft.dart and goal_repository.dart.
+2. `final class UpdateGoal { const UpdateGoal(this._goals); final GoalRepository _goals; Future<Result<void>> call(int id, GoalDraft draft) => _goals.update(id, draft.resolvedForSave()); }`
+MUST: exactly this class, field named _goals.
+MUST NOT: add comments or other members.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

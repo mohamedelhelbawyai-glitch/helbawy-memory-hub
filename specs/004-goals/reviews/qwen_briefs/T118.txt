@@ -1,0 +1,12 @@
+ROLE: Dart file writer (small Flutter widget).
+GOAL: Write lib/features/goals/presentation/widgets/goal_status_chips.dart: GoalStatusChips.
+CONTEXT: Relative imports. Attached choice_setting.dart is the pattern (Wrap of ChoiceChip). Available: FormFieldLabel({required String label, required Widget child, bool isOptional = false}) in '../../../../shared/widgets/form_field_label.dart'; goalStatusLabel(AppLocalizations l10n, GoalStatus status) in '../../../../shared/goal_overview/presentation/widgets/goal_status_label.dart'; GoalStatus in '../../../../shared/goal_overview/domain/entities/goal_status.dart'; AppSpacing.s8 in '../../../../utils/style/app_dimensions.dart'; GoalFormBloc and GoalFormStatusChangedEvent(GoalStatus status) in '../bloc/goal_form_bloc.dart'; l10n.fieldStatus.
+INPUT: choice_setting.dart = pattern.
+STEPS:
+1. Imports in order: 'package:flutter/material.dart'; 'package:flutter_bloc/flutter_bloc.dart'; blank line; '../../../../l10n/generated/app_localizations.dart'; '../../../../shared/goal_overview/domain/entities/goal_status.dart'; '../../../../shared/goal_overview/presentation/widgets/goal_status_label.dart'; '../../../../shared/widgets/form_field_label.dart'; '../../../../utils/style/app_dimensions.dart'; '../bloc/goal_form_bloc.dart'.
+2. `/// The four statuses as exclusive chips; the one picked wins over the slider.` then `class GoalStatusChips extends StatelessWidget { const GoalStatusChips({super.key, required this.selected}); final GoalStatus selected; ... }`
+3. build: `final l10n = AppLocalizations.of(context); final bloc = context.read<GoalFormBloc>(); return FormFieldLabel(label: l10n.fieldStatus, child: Wrap(spacing: AppSpacing.s8, runSpacing: AppSpacing.s8, children: [for (final status in GoalStatus.values) ChoiceChip(label: Text(goalStatusLabel(l10n, status)), selected: status == selected, onSelected: (_) => bloc.add(GoalFormStatusChangedEvent(status)))]));`
+MUST: exactly this widget.
+MUST NOT: add help text, colours or other members.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

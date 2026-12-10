@@ -1,37 +1,48 @@
 # home
 
 ## Purpose
-The landing screen: a command header and the "Certificates" and "Notes" rows with their counts. An empty state shows above the rows while both are empty. The app bar offers "Lock now" when the lock is on.
+The landing screen: a command header and the "Certificates", "Notes" and "Goals" rows with their counts. An empty state shows above the rows while all three are empty. The app bar offers "Lock now" when the lock is on. Below the rows, "Goals in progress" lists up to three goals in progress.
 
 ## Flows
 - User opens the app and sees the `CommandHeader` displaying "ls ~/memory" and the tagline.
-- The count states: placeholders while either count is read; the empty state above the rows only when both are 0; the rows alone otherwise; one `StoredDataError` (retry both, reset) when either cannot be read.
-- Deleted certificates and notes are not counted; Undo counts them again.
-- Tapping a row opens its list (`/certificates` or `/notes`).
+- The count states: placeholders while any count is read; the empty state above the rows only when all three are 0; the rows alone otherwise; one `StoredDataError` (retry all, reset) when any cannot be read.
+- Deleted certificates, notes and goals are not counted; Undo counts them again.
+- Tapping a row opens its list (`/certificates`, `/notes` or `/goals`; Goals opens on In progress).
 - With the lock on, the lock button in `HomeAppBar` adds `AppLockLockNowEvent` to `AppLockBloc`.
+- "Goals in progress" (`// Goals in progress`): up to 3 In progress goals, most recently updated first, as the same rows as the Goals list (title, area and date, bar and percent, status and due badges, tags, star); hidden with none, while reading and on a read error (the areas show those); a fresh list after any change, delete or Undo.
+- Tapping a goal there pushes its detail; Back returns to Home. The star saves at once without reordering and goes back with "Could not save. Try again." when it fails.
+- The areas' "Try again" also reads the goals in progress again when they failed with the same error.
 
 ## State holders
 - HomeCertificatesCubit: follows `CertificateCount`; loading again is the retry.
 - HomeNotesCubit: follows `NoteCount` the same way.
+- HomeGoalsCubit: follows `GoalCount` the same way.
+- HomeGoalsInProgressCubit: follows `GoalsInProgress` (limit 3) and stars goals optimistically; loading again is the retry.
 
 ## Files
-- home_page.dart: Main page widget building the layout with header and empty state.
+- home_page.dart: Main page widget building the layout with header and empty state; takes `clock` for the goals' due badges.
 - home_certificates_cubit.dart, home_certificates_state.dart: the count and its states.
 - home_notes_cubit.dart, home_notes_state.dart: the notes count and its states.
-- home_areas_section.dart: what shows in each state, from both counts.
-- home_certificates_row.dart, home_notes_row.dart: the ways into certificates and notes.
+- home_goals_cubit.dart, home_goals_state.dart: the goals count and its states.
+- home_areas_section.dart: what shows in each state, from the three counts.
+- home_certificates_row.dart, home_notes_row.dart, home_goals_row.dart: the ways into certificates, notes and goals.
 - home_app_bar.dart: App bar widget that reads lock state and exposes the lock action.
+- home_goals_in_progress_cubit.dart, home_goals_in_progress_state.dart: the goals in progress and their states.
+- home_goals_in_progress_section.dart: the "Goals in progress" section.
 
 ## Depends on
 - lib/shared/blocs/app_lock/app_lock_bloc.dart
 - lib/shared/certificate_count/domain/certificate_count.dart (the only link to certificates)
 - lib/shared/note_count/domain/note_count.dart (the only link to notes)
+- lib/shared/goal_overview/ (`GoalCount`, `GoalsInProgress` and the shared `GoalSummaryRow`; the only link to goals)
 - lib/shared/widgets/stored_data_error.dart
 - lib/shared/widgets/shimmer_container.dart
 - lib/shared/widgets/command_header.dart
 - lib/shared/widgets/app_empty_state.dart
 - lib/shared/widgets/app_icon.dart
 - lib/shared/widgets/logo_mark.dart
+- lib/shared/widgets/labelled_section.dart
+- lib/shared/widgets/today_builder.dart
 
 ## Status
-Built in WI-0002 (`specs/001-welcome-home-lock/`); Notes row added in WI-0004. On-device biometric checks are pending.
+Built in WI-0002 (`specs/001-welcome-home-lock/`); Notes row added in WI-0004; Goals row added in WI-0005. On-device biometric checks are pending. "Goals in progress" added in WI-0005 Slice B.

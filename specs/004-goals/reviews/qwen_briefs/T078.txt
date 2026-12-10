@@ -1,0 +1,17 @@
+ROLE: Dart file writer (Flutter StatefulWidget).
+GOAL: Write lib/features/goals/presentation/widgets/goal_status_tabs.dart: GoalStatusTabs, the four status tabs of the Goals list with their counts.
+CONTEXT: Package my_hub, relative imports, design tokens only (AppSpacing from ../../../../utils/style/app_dimensions.dart). `enum GoalStatus { inProgress, planned, done, abandoned }` in ../../../../shared/goal_overview/domain/entities/goal_status.dart; `String goalStatusLabel(AppLocalizations l10n, GoalStatus status)` in ../../../../shared/goal_overview/presentation/widgets/goal_status_label.dart; AppLocalizations in ../../../../l10n/generated/app_localizations.dart. The attached note_row.dart only shows the import style.
+INPUT: note_row.dart = import and style pattern.
+STEPS:
+1. Imports: 'package:flutter/material.dart'; blank; '../../../../l10n/generated/app_localizations.dart'; '../../../../shared/goal_overview/domain/entities/goal_status.dart'; '../../../../shared/goal_overview/presentation/widgets/goal_status_label.dart'; '../../../../utils/style/app_dimensions.dart'.
+2. Doc `/// One tab per status, in [GoalStatus.values] order, each with its count.`
+3. `class GoalStatusTabs extends StatefulWidget { const GoalStatusTabs({super.key, required this.selected, required this.counts, required this.onSelected}); final GoalStatus selected; final Map<GoalStatus, int> counts; final ValueChanged<GoalStatus> onSelected; @override State<GoalStatusTabs> createState() => _GoalStatusTabsState(); }`
+4. `class _GoalStatusTabsState extends State<GoalStatusTabs> with SingleTickerProviderStateMixin {`
+   `late final TabController _controller = TabController(length: GoalStatus.values.length, vsync: this, initialIndex: widget.selected.index);`
+   `@override void didUpdateWidget(GoalStatusTabs oldWidget) { super.didUpdateWidget(oldWidget); if (widget.selected != oldWidget.selected) _controller.animateTo(widget.selected.index); }`
+   `@override void dispose() { _controller.dispose(); super.dispose(); }`
+   build: `final l10n = AppLocalizations.of(context); return TabBar(controller: _controller, isScrollable: true, tabAlignment: TabAlignment.start, onTap: (index) => widget.onSelected(GoalStatus.values[index]), tabs: [for (final status in GoalStatus.values) Tab(child: Row(mainAxisSize: MainAxisSize.min, spacing: AppSpacing.s8, children: [Text(goalStatusLabel(l10n, status)), Text('${widget.counts[status] ?? 0}')]))]);`
+MUST: exactly these members.
+MUST NOT: read a cubit, hard-code colors or sizes, add other comments.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

@@ -1,0 +1,30 @@
+ROLE: Dart file writer (Flutter widget).
+GOAL: Write lib/features/goals/presentation/widgets/goal_detail_view.dart with the StatelessWidget GoalDetailView: every part of one goal on its detail screen.
+CONTEXT: Copy the style of note_detail_view.dart (a Column of parts, callbacks instead of a cubit). Package my_hub, design tokens only, strings only from AppLocalizations. Available APIs:
+- `Goal` (../../domain/entities/goal.dart): `String title`, `String? whyItMatters`, `GoalStatus status`, `List<GoalMilestone> milestones`, `List<String> tags`.
+- `GoalStatus` enum (../../../../shared/goal_overview/domain/entities/goal_status.dart) with values inProgress, planned, done, abandoned.
+- `GoalStatusBadge(GoalStatus status)` in ../../../../shared/goal_overview/presentation/widgets/goal_status_badge.dart.
+- `SectionCaption(String text)` in ../../../../shared/widgets/section_caption.dart; `TagPill(String label)` in ../../../../shared/widgets/tag_pill.dart; `LabelledSection({required String label, required Widget child})` in ../../../../shared/widgets/labelled_section.dart.
+- `TextDirection? typedTextDirection(String text)` in ../../../../shared/utils/typed_text_direction.dart.
+- Sibling widgets: `GoalFactsCard({required Goal goal, required DateTime today})` in goal_facts_card.dart; `GoalProgressSection({required Goal goal, required ValueChanged<double> onProgressSet})` in goal_progress_section.dart; `GoalMilestoneChecklist({required List<GoalMilestone> milestones, required void Function(int milestoneId, {required bool isDone}) onDoneChanged})` in goal_milestone_checklist.dart.
+- AppLocalizations: `goalsTitle`, `goalReached`, `goalSetAside`, `fieldWhyItMatters`.
+- `AppSpacing.s8`, `AppSpacing.s16` in ../../../../utils/style/app_dimensions.dart; `context.typography.h2`, `context.typography.body`, `context.colors.mutedForeground` from ../../../../utils/style/theme_context.dart.
+INPUT: note_detail_view.dart = pattern.
+STEPS:
+1. Imports in this order: 'package:flutter/material.dart'; blank; '../../../../l10n/generated/app_localizations.dart'; '../../../../shared/goal_overview/domain/entities/goal_status.dart'; '../../../../shared/goal_overview/presentation/widgets/goal_status_badge.dart'; '../../../../shared/utils/typed_text_direction.dart'; '../../../../shared/widgets/labelled_section.dart'; '../../../../shared/widgets/section_caption.dart'; '../../../../shared/widgets/tag_pill.dart'; '../../../../utils/style/app_dimensions.dart'; '../../../../utils/style/theme_context.dart'; '../../domain/entities/goal.dart'; 'goal_facts_card.dart'; 'goal_milestone_checklist.dart'; 'goal_progress_section.dart'.
+2. `/// Everything about one goal; empty tags, milestones and why it matters\n/// are left out.` `class GoalDetailView extends StatelessWidget { const GoalDetailView({super.key, required this.goal, required this.today, required this.onProgressSet, required this.onMilestoneDone}); final Goal goal; final DateTime today; final ValueChanged<double> onProgressSet; final void Function(int milestoneId, {required bool isDone}) onMilestoneDone;`
+3. build: `final l10n = AppLocalizations.of(context); final whyItMatters = goal.whyItMatters; final outcome = switch (goal.status) { GoalStatus.done => l10n.goalReached, GoalStatus.abandoned => l10n.goalSetAside, GoalStatus.inProgress || GoalStatus.planned => null };`
+   return `Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: AppSpacing.s16, children: [`
+   `Row(spacing: AppSpacing.s8, children: [GoalStatusBadge(goal.status), SectionCaption(l10n.goalsTitle)]),`
+   `Text(goal.title, textDirection: typedTextDirection(goal.title), style: context.typography.h2),`
+   `if (goal.tags.isNotEmpty) Wrap(spacing: AppSpacing.s8, runSpacing: AppSpacing.s8, children: [for (final tag in goal.tags) TagPill(tag)]),`
+   `GoalFactsCard(goal: goal, today: today),`
+   `GoalProgressSection(goal: goal, onProgressSet: onProgressSet),`
+   `if (outcome != null) Text(outcome, style: context.typography.body.copyWith(color: context.colors.mutedForeground)),`
+   `if (goal.milestones.isNotEmpty) GoalMilestoneChecklist(milestones: goal.milestones, onDoneChanged: onMilestoneDone),`
+   `if (whyItMatters != null) LabelledSection(label: l10n.fieldWhyItMatters, child: Text(whyItMatters, textDirection: typedTextDirection(whyItMatters), style: context.typography.body)),`
+   `])`.
+MUST: exactly one class GoalDetailView; the parts in exactly this order; the imports above.
+MUST NOT: read a cubit, add dates, buttons, icons or other text, or add comments beyond the class doc comment.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

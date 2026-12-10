@@ -1,0 +1,54 @@
+ROLE: Dart file editor.
+GOAL: Return the full updated lib/features/goals/presentation/bloc/goal_form_state.dart with four new states.
+CONTEXT: The file is a `part of 'goal_form_bloc.dart'`; Failure, FailureKind (core/result.dart), Equatable and GoalStatus are imported by the library. The attached certificate_form_state.dart shows the Loading, NotFound and LoadError states to copy. Keep every existing line exactly.
+INPUT: goal_form_state.dart = the file to change; certificate_form_state.dart = pattern.
+STEPS:
+1. Directly after the sealed class GoalFormState block, insert (blank line between classes):
+final class GoalFormLoadingState extends GoalFormState {
+  const GoalFormLoadingState();
+}
+
+final class GoalFormNotFoundState extends GoalFormState {
+  const GoalFormNotFoundState();
+}
+
+final class GoalFormLoadErrorState extends GoalFormState {
+  const GoalFormLoadErrorState({
+    required this.message,
+    this.code,
+    this.exception,
+    this.stackTrace,
+    this.isRetryable = true,
+  });
+
+  factory GoalFormLoadErrorState.from(Failure failure) =>
+      GoalFormLoadErrorState(
+        message: 'The goal could not be read',
+        exception: failure.exception,
+        stackTrace: failure.stackTrace,
+      );
+
+  final String message;
+  final int? code;
+  final Object? exception;
+  final StackTrace? stackTrace;
+  final bool isRetryable;
+
+  @override
+  List<Object?> get props => [message, code, exception, isRetryable];
+}
+2. At the end of the file, after GoalFormSavedState, append:
+
+/// Left without writing: an edit with nothing changed.
+final class GoalFormClosedState extends GoalFormState {
+  const GoalFormClosedState({this.goalId});
+
+  final int? goalId;
+
+  @override
+  List<Object?> get props => [goalId];
+}
+MUST: every existing class and doc comment kept, unchanged and in order.
+MUST NOT: add imports, rename anything, abbreviate with "...".
+OUTPUT: only the full Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

@@ -1,0 +1,11 @@
+ROLE: Dart code writer (get_it dependency wiring).
+GOAL: Write ONLY two new functions, `_registerGoalData` and `_registerGoalUseCases`, to append to lib/app/di/service_locator.dart.
+CONTEXT: note_di.dart.txt holds the sibling functions `_registerNoteData` and `_registerNoteUseCases`: copy their style (cascade `locator..registerLazySingleton...`, `registerFactory(() => X(locator()))`, `const` use cases registered as `() => const X()`). Goal types: GoalLocalDatasource(AppDatabase); GoalRepositoryImpl(GoalLocalDatasource, StartupCleanup, Clock); GoalCountImpl(GoalRepository) implements GoalCount; GoalsInProgressImpl(GoalRepository) implements GoalsInProgress. Use cases taking the repository: LoadGoals, WatchGoals, GetGoal, SaveNewGoal, SetGoalFavorite, SetGoalProgress, SetGoalMilestoneDone, MarkGoalDone. Use cases with const no-arg constructors: ValidateGoal, CheckPastTargetDate.
+INPUT: note_di.dart.txt = pattern.
+STEPS:
+1. `void _registerGoalData(GetIt locator, GoalRepository? goals) { locator ..registerLazySingleton(() => GoalLocalDatasource(locator())) ..registerLazySingleton<GoalRepository>(() => goals ?? GoalRepositoryImpl(locator(), locator(), locator())) ..registerLazySingleton<GoalCount>(() => GoalCountImpl(locator())) ..registerLazySingleton<GoalsInProgress>(() => GoalsInProgressImpl(locator())); }`
+2. `void _registerGoalUseCases(GetIt locator) { locator ..registerFactory(() => LoadGoals(locator())) ..registerFactory(() => WatchGoals(locator())) ..registerFactory(() => GetGoal(locator())) ..registerFactory(() => const ValidateGoal()) ..registerFactory(() => const CheckPastTargetDate()) ..registerFactory(() => SaveNewGoal(locator())) ..registerFactory(() => SetGoalFavorite(locator())) ..registerFactory(() => SetGoalProgress(locator())) ..registerFactory(() => SetGoalMilestoneDone(locator())) ..registerFactory(() => MarkGoalDone(locator())); }`
+MUST: exactly these two functions, formatted one cascade per line.
+MUST NOT: repeat the pattern, add imports, add other code.
+OUTPUT: only the two functions as Dart text, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

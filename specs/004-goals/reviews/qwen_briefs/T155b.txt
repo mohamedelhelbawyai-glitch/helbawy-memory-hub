@@ -1,0 +1,22 @@
+ROLE: Dart test writer (Flutter widget tests).
+GOAL: Write one testWidgets case 'goal badges, mixed text and save failures fit: $name' to be pasted into test/app/ui_matrix_test.dart right after the 'goals screens fit: $name' test, inside the same loops.
+CONTEXT: The attached ui_matrix_test.dart is the file; reuse `useDevice(tester)`, `l10n`, `name`, and the AppHarness helpers (`app.launch`, `app.tap`, `app.tapText`, `app.dismissSnackBar`, `app.close`). The test clock's today is 5 Dec 2026. `app.goals` is a FakeGoalRepository with `updateFailure` (FailureKind?). Any overflow fails the test by itself.
+INPUT: ui_matrix_test.dart = file and style (copy the goals case style).
+STEPS: write exactly this sequence (Dart syntax, every step in order):
+1. useDevice(tester); seedFinishedOwner(); final app = AppHarness(tester);
+2. app.goals.items.addAll([
+     aGoal(id: 1, title: 'قراءة أربعة وعشرين كتابًا هذا العام مع ملاحظات طويلة ' * 2, area: 'تطوير ذاتي ومهارات طويلة الاسم', targetDate: DateTime(2026, 12, 5), updatedAt: DateTime(2026, 12, 5), tags: const ['قراءة', 'عادات يومية طويلة الاسم', 'books'], milestones: [GoalMilestone(id: 1, title: 'إنهاء الفصل الأول من الكتاب الطويل جدًا ' * 2, isDone: false), const GoalMilestone(id: 2, title: 'Finish the English chapter', isDone: true)]),
+     aGoal(id: 2, title: 'Run a marathon in the spring with friends', targetDate: DateTime(2026, 12, 12), updatedAt: DateTime(2026, 12, 4)),
+   ]);
+3. await app.launch(); expect(find.text(l10n.goalDueToday), findsOneWidget); expect(find.text(l10n.goalDaysLeft(7)), findsOneWidget);
+4. await app.tap(find.byType(HomeGoalsRow)); expect(find.text(l10n.goalDueToday), findsOneWidget); expect(find.text(l10n.goalDaysLeft(7)), findsOneWidget); expect(find.text('Run a marathon in the spring with friends'), findsOneWidget);
+5. await app.tap(find.textContaining('قراءة أربعة')); expect(find.text('Finish the English chapter'), findsOneWidget);
+6. await app.tap(find.byTooltip(l10n.editAction)); expect(find.text(l10n.goalsEditTitle), findsOneWidget);
+7. await tester.enterText(find.descendant(of: find.byKey(const ValueKey(GoalTextField.title)), matching: find.byType(TextField)), 'هدف جديد with English words'); await tester.pump();
+8. app.goals.updateFailure = FailureKind.storageFull; await app.tapText(l10n.saveChanges); expect(find.text(l10n.storageFullBody), findsOneWidget);
+9. app.goals.updateFailure = FailureKind.saveFailed; await app.tap(find.text(l10n.saveChanges).last); expect(find.text(l10n.couldNotSave), findsOneWidget); await app.dismissSnackBar();
+10. app.goals.updateFailure = null; await app.tap(find.text(l10n.cancel).last); await app.tapText(l10n.discard); await app.close();
+MUST: name exactly as above; every step in order.
+MUST NOT: imports, helpers, other tests; no "..." abbreviations (the Dart string repetition `' ' * 2` is required).
+OUTPUT: only the testWidgets(...) call (indented 8 spaces), no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

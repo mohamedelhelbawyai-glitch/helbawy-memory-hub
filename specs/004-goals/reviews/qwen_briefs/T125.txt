@@ -1,0 +1,10 @@
+ROLE: Dart file writer (domain use case).
+GOAL: Write lib/features/goals/domain/usecases/delete_goal.dart: DeleteGoal.
+CONTEXT: Copy the attached delete_notes.dart, but for one goal id. Available: '../../../../core/result.dart' (Result), '../repositories/goal_repository.dart' (GoalRepository with `Future<Result<void>> delete(int id)`).
+STEPS:
+1. Imports: '../../../../core/result.dart'; '../repositories/goal_repository.dart'.
+2. `final class DeleteGoal { const DeleteGoal(this._goals); /// How long a delete can be undone. static const undoWindow = Duration(seconds: 5); final GoalRepository _goals; Future<Result<void>> call(int id) => _goals.delete(id); }` (format like the pattern, blank lines between members).
+MUST: exactly this class.
+MUST NOT: other members or comments.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

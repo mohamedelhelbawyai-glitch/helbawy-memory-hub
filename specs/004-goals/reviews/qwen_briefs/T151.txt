@@ -1,0 +1,43 @@
+ROLE: Dart file writer (Flutter widget, modal bottom sheet).
+GOAL: Write lib/features/goals/presentation/widgets/goals_filter_sheet.dart.
+CONTEXT: Flutter app. The sheet edits a draft GoalListQuery and returns it on "Show N"; dismissing returns null. Pattern for the sheet call and layout: attach_source_sheet.dart (attached). GoalListQuery API (goal_list_query.dart, attached): fields status, search, favoritesOnly, tags (Set<String>), sort (GoalSort); copyWith; withoutFilters(); select(goals); static tagsOf(goals). Shared widgets: `LabelledSection(label:, child:)` ('../../../../shared/widgets/labelled_section.dart') shows '// label' over child; `OptionRow(label:, isSelected:, onTap:)` ('../../../../shared/widgets/option_row.dart') is one choice with a check. `goalSortLabel(AppLocalizations l10n, GoalSort sort)` is in 'goal_sort_label.dart'. `typedTextDirection(String)` is in '../../../../shared/utils/typed_text_direction.dart'. Typography: `context.typography.title`, `context.typography.button` via '../../../../utils/style/theme_context.dart'. Spacing: AppSpacing.s8 / s16 via '../../../../utils/style/app_dimensions.dart'. Strings (AppLocalizations l10n): listFilterSort, listSortBy, listFavoritesOnly, fieldTags, listShowCount(int n), listClearAll.
+INPUT: attach_source_sheet.dart = pattern; goal_list_query.dart = query API.
+STEPS:
+1. Imports: package:flutter/material.dart; relative '../../../../l10n/generated/app_localizations.dart', '../../../../shared/utils/typed_text_direction.dart', '../../../../shared/widgets/labelled_section.dart', '../../../../shared/widgets/option_row.dart', '../../../../utils/style/app_dimensions.dart', '../../../../utils/style/theme_context.dart', '../../domain/entities/goal.dart', '../../domain/entities/goal_list_query.dart', 'goal_sort_label.dart'.
+2. Top-level function with doc `/// Lets the owner choose the sort and filters. Completes with the choice on "Show N", or null when dismissed.`:
+Future<GoalListQuery?> showGoalsFilterSheet(
+  BuildContext context, {
+  required List<Goal> goals,
+  required GoalListQuery query,
+}) => showModalBottomSheet<GoalListQuery>(
+  context: context,
+  useRootNavigator: true,
+  isScrollControlled: true,
+  useSafeArea: true,
+  builder: (_) => _GoalsFilterSheet(goals: goals, query: query),
+);
+3. `class _GoalsFilterSheet extends StatefulWidget` with const constructor `{required this.goals, required this.query}` and fields `final List<Goal> goals; final GoalListQuery query;`.
+4. State `_GoalsFilterSheetState`:
+  late GoalListQuery _draft = widget.query;
+
+  void _change(GoalListQuery draft) => setState(() => _draft = draft);
+
+  Set<String> _toggled(String tag) => _draft.tags.contains(tag)
+      ? ({..._draft.tags}..remove(tag))
+      : {..._draft.tags, tag};
+
+  build: `final l10n = AppLocalizations.of(context); final tags = GoalListQuery.tagsOf(widget.goals);` returns
+  SafeArea(child: SingleChildScrollView(padding: const EdgeInsets.all(AppSpacing.s16), child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, spacing: AppSpacing.s16, children: [
+    Text(l10n.listFilterSort, style: context.typography.title),
+    _SortOptions(selected: _draft.sort, onSelected: (sort) => _change(_draft.copyWith(sort: sort))),
+    SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(l10n.listFavoritesOnly, style: context.typography.button), value: _draft.favoritesOnly, onChanged: (isOn) => _change(_draft.copyWith(favoritesOnly: isOn))),
+    if (tags.isNotEmpty) _TagOptions(tags: tags, selected: _draft.tags, onToggled: (tag) => _change(_draft.copyWith(tags: _toggled(tag)))),
+    FilledButton(onPressed: () => Navigator.of(context).pop(_draft), child: Text(l10n.listShowCount(_draft.select(widget.goals).length))),
+    TextButton(onPressed: () => _change(_draft.withoutFilters()), child: Text(l10n.listClearAll)),
+  ])));
+5. `class _SortOptions extends StatelessWidget` (const, fields `final GoalSort selected; final ValueChanged<GoalSort> onSelected;`): build returns LabelledSection(label: l10n.listSortBy, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: AppSpacing.s8, children: [for (final sort in GoalSort.values) OptionRow(label: goalSortLabel(l10n, sort), isSelected: sort == selected, onTap: () => onSelected(sort))])).
+6. `class _TagOptions extends StatelessWidget` (const, fields `final List<String> tags; final Set<String> selected; final ValueChanged<String> onToggled;`): build returns LabelledSection(label: AppLocalizations.of(context).fieldTags, child: Wrap(spacing: AppSpacing.s8, runSpacing: AppSpacing.s8, children: [for (final tag in tags) FilterChip(label: Text('#$tag', textDirection: typedTextDirection(tag)), selected: selected.contains(tag), onSelected: (_) => onToggled(tag))])).
+MUST: names above exactly; doc comment lines at most 80 characters.
+MUST NOT: a status filter; other strings, colors or sizes; "..." abbreviations (the Dart spreads `{..._draft.tags}` are required code, keep them).
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

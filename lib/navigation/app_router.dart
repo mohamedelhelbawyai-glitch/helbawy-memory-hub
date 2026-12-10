@@ -19,7 +19,15 @@ import '../features/app_lock/presentation/bloc/pin_setup_bloc.dart';
 import '../features/app_lock/presentation/pages/lock_page.dart';
 import '../features/app_lock/presentation/pages/pin_setup_page.dart';
 import '../features/app_lock/presentation/pages/pin_verify_page.dart';
+import '../features/goals/presentation/bloc/goal_detail_cubit.dart';
+import '../features/goals/presentation/bloc/goal_form_bloc.dart';
+import '../features/goals/presentation/bloc/goals_list_cubit.dart';
+import '../features/goals/presentation/pages/goal_detail_page.dart';
+import '../features/goals/presentation/pages/goal_form_page.dart';
+import '../features/goals/presentation/pages/goals_list_page.dart';
 import '../features/home/presentation/bloc/home_certificates_cubit.dart';
+import '../features/home/presentation/bloc/home_goals_cubit.dart';
+import '../features/home/presentation/bloc/home_goals_in_progress_cubit.dart';
 import '../features/home/presentation/bloc/home_notes_cubit.dart';
 import '../features/home/presentation/pages/home_page.dart';
 import '../features/notes/presentation/bloc/note_detail_cubit.dart';
@@ -107,6 +115,48 @@ GoRouter buildAppRouter({
       ),
     ],
   );
+  final goals = GoRoute(
+    path: _under(AppRoutes.home, AppRoutes.goals),
+    builder: (context, state) => BlocProvider(
+      create: (_) => locator<GoalsListCubit>()..load(),
+      child: GoalsListPage(
+        clock: clock,
+        statusRequest: AppRoutes.goalsShowingOf(state.uri.queryParameters),
+      ),
+    ),
+    routes: [
+      // Before `:id`, which would otherwise take "new" for an id.
+      GoRoute(
+        path: _under(AppRoutes.goals, AppRoutes.goalNew),
+        parentNavigatorKey: rootNavigator,
+        builder: (context, state) => BlocProvider(
+          create: (_) => locator<GoalFormBloc>(param1: null),
+          child: GoalFormPage(clock: clock),
+        ),
+      ),
+      GoRoute(
+        path: ':id',
+        builder: (context, state) => BlocProvider(
+          key: ValueKey(idOf(state)),
+          create: (_) => locator<GoalDetailCubit>(param1: idOf(state))..load(),
+          child: GoalDetailPage(clock: clock),
+        ),
+        routes: [
+          GoRoute(
+            path: 'edit',
+            parentNavigatorKey: rootNavigator,
+            builder: (context, state) => BlocProvider(
+              key: ValueKey(idOf(state)),
+              create: (_) =>
+                  locator<GoalFormBloc>(param1: idOf(state))
+                    ..add(const GoalFormStartedEvent()),
+              child: GoalFormPage(clock: clock),
+            ),
+          ),
+        ],
+      ),
+    ],
+  );
   final certificates = GoRoute(
     path: _under(AppRoutes.home, AppRoutes.certificates),
     builder: (context, state) => BlocProvider(
@@ -183,10 +233,17 @@ GoRouter buildAppRouter({
                     BlocProvider(
                       create: (_) => locator<HomeNotesCubit>()..load(),
                     ),
+                    BlocProvider(
+                      create: (_) => locator<HomeGoalsCubit>()..load(),
+                    ),
+                    BlocProvider(
+                      create: (_) =>
+                          locator<HomeGoalsInProgressCubit>()..load(),
+                    ),
                   ],
-                  child: const HomePage(),
+                  child: HomePage(clock: clock),
                 ),
-                routes: [certificates, notes],
+                routes: [certificates, notes, goals],
               ),
             ],
           ),

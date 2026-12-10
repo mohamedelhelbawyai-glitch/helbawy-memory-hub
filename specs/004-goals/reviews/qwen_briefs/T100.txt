@@ -1,0 +1,10 @@
+ROLE: Dart file writer (Cubit).
+GOAL: Write lib/features/home/presentation/bloc/home_goals_cubit.dart, the Cubit for the number of goals shown on Home.
+CONTEXT: Copy home_notes_cubit.dart exactly with these renames: `HomeNotes` → `HomeGoals`; `NoteCount` → `GoalCount`; part file `home_goals_state.dart`; the import '../../../../shared/note_count/domain/note_count.dart' → '../../../../shared/goal_overview/domain/repositories/goal_count.dart'; class doc `/// The number of goals shown on Home.`. `GoalCount` has `Stream<Result<int>> watch()`.
+INPUT: home_notes_cubit.dart = pattern.
+STEPS:
+1. Copy the pattern line by line applying the renames.
+MUST: class HomeGoalsCubit with load(), _stateOf and close() exactly as in the pattern, including the comments `/// Follows the count. Also the retry after an error.` and `// The old subscription is silent from this call on.`.
+MUST NOT: add, drop or reorder anything else.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

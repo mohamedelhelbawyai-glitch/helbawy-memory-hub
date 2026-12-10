@@ -1,0 +1,25 @@
+ROLE: Dart file writer (pure domain entity).
+GOAL: Write lib/features/goals/domain/entities/goal.dart: the immutable Goal entity with its rule methods.
+CONTEXT: Pattern note.dart: final class, const constructor with required named fields, copyWith with nullable parameters, operator == comparing every field (lists compared element by element with `.length` and `.indexed.every`), hashCode with Object.hash and Object.hashAll for lists. goal_test.dart is the test to pass.
+Imports (relative, in this order):
+import '../../../../shared/goal_overview/domain/entities/goal_status.dart';
+import '../../../../shared/goal_overview/domain/entities/goal_summary.dart';
+import 'goal_milestone.dart';
+import 'goal_progress.dart';
+GoalProgress has: static int snapToStep(double value); static int ofMilestones({required int done, required int total}); static GoalStatus statusAfterRise(GoalStatus status, int progress); static const full = 100.
+GoalMilestone has: id, title, isDone, and `GoalMilestone copyWith({bool? isDone})`.
+GoalSummary const constructor: GoalSummary({required id, required title, required area, required targetDate, required status, required progress, required tags, required isFavorite}).
+INPUT: note.dart = pattern; goal_test.dart = tests to pass.
+STEPS:
+1. Doc `/// A goal stored on this device.` `final class Goal { const Goal({required this.id, required this.title, required this.whyItMatters, required this.area, required this.targetDate, required this.status, required this.progress, required this.completedAt, required this.isFavorite, required this.milestones, required this.tags, required this.createdAt, required this.updatedAt}); }`
+2. Fields: `final int id; final String title; final String? whyItMatters; final String? area; final DateTime? targetDate; final GoalStatus status; final int progress; final DateTime? completedAt; final bool isFavorite; final List<GoalMilestone> milestones; final List<String> tags; final DateTime createdAt; final DateTime updatedAt;`
+3. `/// What the goal's row shows.` `GoalSummary get summary => GoalSummary(id: id, title: title, area: area, targetDate: targetDate, status: status, progress: progress, tags: tags, isFavorite: isFavorite);`
+4. `/// The goal after the progress slider stops at [value].` `Goal withSliderProgress(double value) { final snapped = GoalProgress.snapToStep(value); return copyWith(progress: snapped, status: GoalProgress.statusAfterRise(status, snapped)); }`
+5. `/// The goal after one milestone is ticked or unticked; progress follows the milestones.` `Goal withMilestoneDone(int milestoneId, {required bool isDone}) { final ticked = [for (final milestone in milestones) milestone.id == milestoneId ? milestone.copyWith(isDone: isDone) : milestone]; final done = ticked.where((milestone) => milestone.isDone).length; final progress = GoalProgress.ofMilestones(done: done, total: ticked.length); return copyWith(milestones: ticked, progress: progress, status: GoalProgress.statusAfterRise(status, progress)); }`
+6. `/// Reached 100% without being Done, so the owner is asked to mark it Done.` `bool get asksToMarkDone => progress == GoalProgress.full && status != GoalStatus.done;`
+7. `Goal copyWith({...})` with one nullable parameter per field (int? id, String? title, String? whyItMatters, String? area, DateTime? targetDate, GoalStatus? status, int? progress, DateTime? completedAt, bool? isFavorite, List<GoalMilestone>? milestones, List<String>? tags, DateTime? createdAt, DateTime? updatedAt), each `x ?? this.x`.
+8. operator == over all 13 fields (milestones and tags compared element by element like the pattern's tags) and hashCode = Object.hash(id, title, whyItMatters, area, targetDate, status, progress, completedAt, isFavorite, createdAt, updatedAt, Object.hashAll(milestones), Object.hashAll(tags)).
+MUST: all 13 fields, every method above, @override on == and hashCode.
+MUST NOT: add other members, use "...", drop fields.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

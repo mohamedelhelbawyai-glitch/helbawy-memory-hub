@@ -1,0 +1,9 @@
+ROLE: Dart unit-test writer (package my_hub).
+GOAL: Write test/features/goals/domain/validate_goal_test.dart testing ValidateGoal.
+CONTEXT: API (written after this test), package:my_hub/features/goals/domain/usecases/validate_goal.dart: `enum GoalError { titleRequired }` and `final class ValidateGoal { const ValidateGoal(); Set<GoalError> call(GoalDraft draft); }` — returns {GoalError.titleRequired} when draft.title.trim() is empty, else an empty set. GoalDraft: package:my_hub/features/goals/domain/entities/goal_draft.dart with const constructor GoalDraft({String title = '', ...}).
+INPUT: validate_note_test.dart = pattern.
+STEPS: `const validate = ValidateGoal();` inside main; test 'an empty or spaces-only title is required': expect(validate(const GoalDraft()), {GoalError.titleRequired}); expect(validate(const GoalDraft(title: '   \n\t')), {GoalError.titleRequired}); test 'any title passes': expect(validate(const GoalDraft(title: 'Run')), isEmpty).
+MUST: imports flutter_test, goal_draft.dart, validate_goal.dart via package:my_hub/...
+MUST NOT: invent APIs, add comments.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

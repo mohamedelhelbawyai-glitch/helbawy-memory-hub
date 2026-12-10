@@ -1,0 +1,12 @@
+ROLE: Dart file writer (Flutter widget).
+GOAL: Write lib/shared/goal_overview/presentation/widgets/goal_due_badge.dart: GoalDueBadge.
+CONTEXT: Pattern certificate_status_badge.dart. Relative imports. ../../domain/entities/goal_due.dart has `sealed class GoalDue` with subclasses `GoalDueToday()`, `GoalDaysLeft(int days)` with `bool get isSoon`, `GoalOverdue(int days)`. AppLocalizations has `goalDueToday`, `String goalDaysLeft(int n)`, `goalOverdue`. AppBadge(String label, {AppBadgeVariant variant}) in ../../../widgets/app_badge.dart.
+INPUT: certificate_status_badge.dart = pattern.
+STEPS:
+1. Imports: 'package:flutter/material.dart'; blank line; '../../../../l10n/generated/app_localizations.dart'; '../../../widgets/app_badge.dart'; '../../domain/entities/goal_due.dart'.
+2. Doc `/// How near a goal's target date is: due today, days left, or overdue.`
+3. `class GoalDueBadge extends StatelessWidget { const GoalDueBadge(this.due, {super.key}); final GoalDue due; @override Widget build(BuildContext context) { final l10n = AppLocalizations.of(context); return switch (due) { GoalDueToday() => AppBadge(l10n.goalDueToday, variant: AppBadgeVariant.warning), GoalDaysLeft(:final days, :final isSoon) => AppBadge(l10n.goalDaysLeft(days), variant: isSoon ? AppBadgeVariant.warning : AppBadgeVariant.outline), GoalOverdue() => AppBadge(l10n.goalOverdue, variant: AppBadgeVariant.destructive) }; } }`
+MUST: exactly this.
+MUST NOT: add comments or other members.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

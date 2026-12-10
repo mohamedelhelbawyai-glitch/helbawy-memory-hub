@@ -1,0 +1,12 @@
+ROLE: Dart file writer (Flutter widget).
+GOAL: Write lib/shared/goal_overview/presentation/widgets/goal_progress_bar.dart: GoalProgressBar.
+CONTEXT: Design-system only: context.typography (caption) from ../../../../utils/style/theme_context.dart; AppSpacing and AppSizes (progressHeight) from ../../../../utils/style/app_dimensions.dart. AppLocalizations has `String goalPercent(int progress)`. The attached note_row.dart shows the import and token style.
+INPUT: note_row.dart = style pattern.
+STEPS:
+1. Imports: 'package:flutter/material.dart'; blank line; '../../../../l10n/generated/app_localizations.dart'; '../../../../utils/style/app_dimensions.dart'; '../../../../utils/style/theme_context.dart'.
+2. Doc `/// A goal's progress as a bar with its percent. Mirrors in right to left.`
+3. `class GoalProgressBar extends StatelessWidget { const GoalProgressBar(this.progress, {super.key}); /// Whole percent, 0 to 100. final int progress; build → Row(spacing: AppSpacing.s8, children: [Expanded(child: LinearProgressIndicator(value: progress / 100, minHeight: AppSizes.progressHeight)), Text(AppLocalizations.of(context).goalPercent(progress), style: context.typography.caption)]) }`
+MUST: exactly this.
+MUST NOT: hard-code colors, sizes or text; add other comments.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

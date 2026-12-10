@@ -1,0 +1,26 @@
+ROLE: Dart file writer (Flutter widget).
+GOAL: Write lib/features/goals/presentation/widgets/goals_list_view.dart: GoalsListView, the body of the Goals list for each state.
+CONTEXT: Copy the structure of notes_list_view.dart (a StatelessWidget switching on the sealed state, a private `_Empty` widget) WITHOUT drafts, selection, swipe and long press. Relative imports. Available:
+- ../bloc/goals_list_cubit.dart exports the states: GoalsListInitialState, GoalsListLoadingState, GoalsListErrorState, GoalsListLoadedState with `goals`, `query` (GoalListQuery with `status`), `counts` (Map<GoalStatus, int>), `shown` (List<Goal>), `isEmpty`, `isTabEmpty`.
+- ../../domain/entities/goal.dart: Goal with `id` and `summary` (GoalSummary).
+- Same folder: AddGoalButton() in add_goal_button.dart; GoalsSkeleton() in goals_skeleton.dart; GoalStatusTabs({required GoalStatus selected, required Map<GoalStatus, int> counts, required ValueChanged<GoalStatus> onSelected}) in goal_status_tabs.dart.
+- ../../../../shared/goal_overview/presentation/widgets/goal_summary_row.dart: GoalSummaryRow({required GoalSummary summary, required DateTime today, required VoidCallback onTap, required VoidCallback onToggleFavorite}).
+- ../../../../shared/goal_overview/presentation/widgets/goal_status_label.dart: goalStatusLabel(AppLocalizations, GoalStatus).
+- ../../../../shared/goal_overview/domain/entities/goal_status.dart: GoalStatus.
+- ../../../../shared/widgets/app_empty_state.dart: AppEmptyState({required String iconPath, required String title, String? description, Widget? action, String? command}).
+- ../../../../shared/widgets/stored_data_error.dart: StoredDataError({required VoidCallback onRetry}).
+- AppAssetsIcons.inbox (../../../../utils/assets/app_assets_icons.dart); AppSpacing (../../../../utils/style/app_dimensions.dart); AppRoutes.goal(int id) (../../../../navigation/app_routes.dart); context.go from package:go_router.
+- l10n: goalsEmptyTitle, goalsEmptyBody, `goalsTabSummary(String status, int count)`.
+INPUT: notes_list_view.dart = pattern.
+STEPS:
+1. Imports in this order: 'package:flutter/material.dart'; 'package:go_router/go_router.dart'; blank; '../../../../l10n/generated/app_localizations.dart'; '../../../../navigation/app_routes.dart'; '../../../../shared/goal_overview/domain/entities/goal_status.dart'; '../../../../shared/goal_overview/presentation/widgets/goal_status_label.dart'; '../../../../shared/goal_overview/presentation/widgets/goal_summary_row.dart'; '../../../../shared/widgets/app_empty_state.dart'; '../../../../shared/widgets/stored_data_error.dart'; '../../../../utils/assets/app_assets_icons.dart'; '../../../../utils/style/app_dimensions.dart'; '../../domain/entities/goal.dart'; '../bloc/goals_list_cubit.dart'; 'add_goal_button.dart'; 'goal_status_tabs.dart'; 'goals_skeleton.dart'.
+2. Doc `/// The body of the Goals list for each of its states.` `class GoalsListView extends StatelessWidget { const GoalsListView({super.key, required this.state, required this.today, required this.onRetry, required this.onSelectStatus, required this.onToggleFavorite}); final GoalsListState state; /// Today's calendar date, for the due badges. final DateTime today; final VoidCallback onRetry; final ValueChanged<GoalStatus> onSelectStatus; final void Function(int id) onToggleFavorite;`
+3. build: `return switch (state) { GoalsListInitialState() || GoalsListLoadingState() => const GoalsSkeleton(), GoalsListErrorState() => StoredDataError(onRetry: onRetry), final GoalsListLoadedState loaded => Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: AppSpacing.s16, children: [const AddGoalButton(), GoalStatusTabs(selected: loaded.query.status, counts: loaded.counts, onSelected: onSelectStatus), _body(context, loaded)]) };`
+4. `Widget _body(BuildContext context, GoalsListLoadedState loaded) { if (loaded.isEmpty) return const _NoGoals(); if (loaded.isTabEmpty) return _EmptyTab(status: loaded.query.status); return Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: AppSpacing.s12, children: [for (final goal in loaded.shown) _row(context, goal)]); }`
+5. `Widget _row(BuildContext context, Goal goal) => GoalSummaryRow(key: ValueKey(goal.id), summary: goal.summary, today: today, onTap: () => context.go(AppRoutes.goal(goal.id)), onToggleFavorite: () => onToggleFavorite(goal.id));`
+6. `class _NoGoals extends StatelessWidget` (const) building `AppEmptyState(iconPath: AppAssetsIcons.inbox, command: r'$ ls goals/ → 0', title: l10n.goalsEmptyTitle, description: l10n.goalsEmptyBody)`.
+7. `class _EmptyTab extends StatelessWidget { const _EmptyTab({required this.status}); final GoalStatus status;` building `AppEmptyState(iconPath: AppAssetsIcons.inbox, title: l10n.goalsTabSummary(goalStatusLabel(l10n, status), 0), description: l10n.goalsEmptyBody)`.
+MUST: exactly these members, imports and doc comments.
+MUST NOT: add search, filters, drafts, selection, swipe, or other comments; hard-code strings other than the command.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

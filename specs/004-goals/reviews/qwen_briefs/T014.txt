@@ -1,0 +1,21 @@
+ROLE: Dart test writer (package my_hub, sqflite_common_ffi).
+GOAL: Write ONLY two new `test(...)` blocks to paste inside `main()` of test/handlers/database/app_database_test.dart, covering the new Goals schema (migration 3).
+CONTEXT: In the attached app_database_test.dart, `storage` is a TempStorage; `storage.database()` returns an AppDatabase using all migrations, and `storage.database(migrations: [...])` uses only the given ones; `appMigrations` is the list of migrations (length 3 after this change: certificates, notes, goals). `(await database.open())` returns a sqflite Database. goals_sql.md holds the exact SQL of the new tables.
+INPUT: app_database_test.dart = existing file and pattern (copy the 'upgrades from v1 to v2 ...' and 'enforces notes CHECK constraints and ON DELETE CASCADE' tests); goals_sql.md = the Goals schema.
+STEPS:
+1. test('upgrades from v2 to v3 keeping certificates and notes', () async { ... }):
+   - `final v2 = storage.database(migrations: appMigrations.take(2).toList());` open it, expect getVersion 2.
+   - insert a certificate (title 'Cloud', issuer 'Academy', issue_date '2025-03-14', created_at 1000, updated_at 1000) and a note (title 'Idea', body 'B', note_type 'idea', created_at 1000, updated_at 1000); close v2.
+   - `final v3Db = await storage.database().open();` expect getVersion 3; query sqlite_master names containsAll(['goals', 'goals_listing', 'goal_milestones', 'goal_tags']); expect `(await v3Db.query('certificates')).single['title']` == 'Cloud' and `(await v3Db.query('notes')).single['title']` == 'Idea'.
+2. test('enforces goals CHECK constraints and ON DELETE CASCADE', () async { ... }):
+   - `final db = await storage.database().open();`
+   - Local helper inside the test: `Map<String, Object?> goal({String status = 'planned', int progress = 0, int? completedAt}) => {'title': 'Read', 'status': status, 'progress': progress, 'completed_at': completedAt, 'created_at': 1, 'updated_at': 1};`
+   - Each of these inserts must throw: `await expectLater(db.insert('goals', <row>), throwsA(isA<DatabaseException>()));` for rows goal(status: 'unknown'), goal(progress: -1), goal(progress: 101), goal(status: 'done') (done without completed_at), goal(completedAt: 5) (completed_at while planned).
+   - `final goalId = await db.insert('goals', goal(status: 'done', progress: 100, completedAt: 5));`
+   - an empty milestone title must throw: `db.insert('goal_milestones', {'goal_id': goalId, 'position': 0, 'title': '  '})`.
+   - insert a milestone {'goal_id': goalId, 'position': 0, 'title': 'Chapter 1'} and a tag {'goal_id': goalId, 'position': 0, 'label': 'books'}.
+   - `await db.delete('goals', where: 'id = ?', whereArgs: [goalId]);` then expect `await db.query('goal_milestones')` isEmpty and `await db.query('goal_tags')` isEmpty.
+MUST: use only APIs already used in the attached test (insert, query, delete, getVersion, close, expectLater, throwsA, isA<DatabaseException>(), containsAll).
+MUST NOT: repeat existing tests, write `void main()`, add imports, add comments.
+OUTPUT: only the two test blocks as Dart text, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

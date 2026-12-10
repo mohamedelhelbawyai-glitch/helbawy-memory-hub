@@ -4,7 +4,11 @@ typedef Migration = Future<void> Function(DatabaseExecutor db);
 
 /// The schema version is the length of this list. A released migration is never
 /// edited: later features append one.
-const List<Migration> appMigrations = [_createCertificates, _createNotes];
+const List<Migration> appMigrations = [
+  _createCertificates,
+  _createNotes,
+  _createGoals,
+];
 
 Future<void> _createCertificates(DatabaseExecutor db) async {
   const statements = [
@@ -87,6 +91,49 @@ CREATE TABLE note_drafts (
     (draft_key = 'new' AND note_id IS NULL) OR
     (draft_key = 'edit:' || note_id AND note_id IS NOT NULL)
   )
+)''',
+  ];
+  for (final statement in statements) {
+    await db.execute(statement);
+  }
+}
+
+Future<void> _createGoals(DatabaseExecutor db) async {
+  const statements = [
+    '''
+CREATE TABLE goals (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
+  why_it_matters TEXT,
+  area TEXT,
+  target_date TEXT,
+  status TEXT NOT NULL CHECK (status IN ('planned', 'in_progress', 'done', 'abandoned')),
+  progress INTEGER NOT NULL CHECK (progress BETWEEN 0 AND 100),
+  completed_at INTEGER,
+  is_favorite INTEGER NOT NULL DEFAULT 0 CHECK (is_favorite IN (0, 1)),
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  deleted_at INTEGER,
+  CHECK ((status = 'done') = (completed_at IS NOT NULL))
+)''',
+    '''
+CREATE INDEX goals_listing
+ON goals (deleted_at, status, updated_at, created_at, id)''',
+    '''
+CREATE TABLE goal_milestones (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  goal_id INTEGER NOT NULL REFERENCES goals(id) ON DELETE CASCADE,
+  position INTEGER NOT NULL,
+  title TEXT NOT NULL CHECK (length(trim(title)) > 0),
+  is_done INTEGER NOT NULL DEFAULT 0 CHECK (is_done IN (0, 1)),
+  UNIQUE (goal_id, position)
+)''',
+    '''
+CREATE TABLE goal_tags (
+  goal_id INTEGER NOT NULL REFERENCES goals(id) ON DELETE CASCADE,
+  position INTEGER NOT NULL,
+  label TEXT NOT NULL,
+  PRIMARY KEY (goal_id, position)
 )''',
   ];
   for (final statement in statements) {

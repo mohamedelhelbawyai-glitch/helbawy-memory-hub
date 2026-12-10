@@ -1,0 +1,11 @@
+ROLE: Dart code-fragment writer (go_router route).
+GOAL: Write one GoRoute expression for the New goal form, to go in the `routes:` list of the `goals` route in lib/navigation/app_router.dart.
+CONTEXT: The attached excerpt is the New note route in the same function. In scope: `locator`, `clock`, `rootNavigator`, `_under`, `AppRoutes.goals`, `AppRoutes.goalNew`. The page is `GoalFormPage({required Clock clock})`; the bloc is `GoalFormBloc`, created with `locator<GoalFormBloc>(param1: null)` and NO started event.
+INPUT: note_new_route.dart.txt = pattern.
+STEPS:
+1. First line: `// Before `:id`, which would otherwise take "new" for an id.`
+2. `GoRoute(path: _under(AppRoutes.goals, AppRoutes.goalNew), parentNavigatorKey: rootNavigator, builder: (context, state) => BlocProvider(create: (_) => locator<GoalFormBloc>(param1: null), child: GoalFormPage(clock: clock)),),`
+MUST: the comment line and this GoRoute followed by a comma.
+MUST NOT: add imports or other code.
+OUTPUT: only the comment and the expression, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

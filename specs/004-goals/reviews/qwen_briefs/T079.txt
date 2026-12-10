@@ -1,0 +1,13 @@
+ROLE: Dart file writer (Flutter StatefulWidget).
+GOAL: Write lib/features/goals/presentation/widgets/goal_status_request_listener.dart: GoalStatusRequestListener, which shows the tab asked for in the address (after a new goal is saved).
+CONTEXT: Package my_hub, relative imports. GoalsListCubit (with `void selectStatus(GoalStatus status)`) is in ../bloc/goals_list_cubit.dart. GoalStatus in ../../../../shared/goal_overview/domain/entities/goal_status.dart. Read the cubit with `context.read<GoalsListCubit>()` from package:flutter_bloc. The request type is the record `({GoalStatus status, int goalId})?` returned by AppRoutes.goalsShowingOf; the goalId makes two saves into the same tab distinct.
+INPUT: note_row.dart = import style pattern only.
+STEPS:
+1. Imports: 'package:flutter/material.dart'; 'package:flutter_bloc/flutter_bloc.dart'; blank; '../../../../shared/goal_overview/domain/entities/goal_status.dart'; '../bloc/goals_list_cubit.dart'.
+2. Doc `/// Selects the tab asked for by the address when it opens and whenever the\n/// request changes, for example after saving a new goal.`
+3. `class GoalStatusRequestListener extends StatefulWidget { const GoalStatusRequestListener({super.key, required this.request, required this.child}); final ({GoalStatus status, int goalId})? request; final Widget child; @override State<GoalStatusRequestListener> createState() => _GoalStatusRequestListenerState(); }`
+4. State: `@override void initState() { super.initState(); _select(); }` `@override void didUpdateWidget(GoalStatusRequestListener oldWidget) { super.didUpdateWidget(oldWidget); if (widget.request != oldWidget.request) _select(); }` `void _select() { final request = widget.request; if (request != null) context.read<GoalsListCubit>().selectStatus(request.status); }` `@override Widget build(BuildContext context) => widget.child;`
+MUST: exactly these members.
+MUST NOT: add other comments or members.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

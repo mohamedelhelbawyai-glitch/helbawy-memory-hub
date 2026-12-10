@@ -1,0 +1,24 @@
+ROLE: Dart file editor.
+GOAL: Return the full updated lib/features/goals/presentation/bloc/goal_form_event.dart with two new events and an updated comment.
+CONTEXT: The file is a `part of 'goal_form_bloc.dart'`; GoalStatus is already imported by the library. Keep every existing line exactly as it is except the one comment named below.
+INPUT: goal_form_event.dart = the file to change.
+STEPS:
+1. Replace the comment line above GoalFormStartedEvent, `/// Opens the form. A new goal needs nothing loaded.`, with `/// Opens the form; editing loads the goal first.`
+2. Directly after the GoalFormTargetDateChangedEvent class (and its closing brace and blank line), insert these two classes, each followed by a blank line:
+/// The status picked with the chips, when editing.
+final class GoalFormStatusChangedEvent extends GoalFormEvent {
+  const GoalFormStatusChangedEvent(this.status);
+
+  final GoalStatus status;
+}
+
+/// The slider value, when editing a goal without milestones.
+final class GoalFormProgressChangedEvent extends GoalFormEvent {
+  const GoalFormProgressChangedEvent(this.value);
+
+  final double value;
+}
+MUST: every existing class kept, in the same order, unchanged.
+MUST NOT: add imports (part files cannot), rename anything, abbreviate with "...".
+OUTPUT: only the full Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

@@ -718,4 +718,242 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get goalsTitle => 'الأهداف';
+
+  @override
+  String get goalsTagline => 'وجهتك القادمة، مع تاريخ تسعى إليه.';
+
+  @override
+  String get goalsAdd => 'إضافة هدف';
+
+  @override
+  String get goalsNewTitle => 'هدف جديد';
+
+  @override
+  String get goalsEditTitle => 'تعديل الهدف';
+
+  @override
+  String get goalsEmptyTitle => 'لا توجد أهداف بعد';
+
+  @override
+  String get goalsEmptyBody => 'اكتب هدفك الأول وحدّد له تاريخًا.';
+
+  @override
+  String goalsTabSummary(String status, int count) {
+    return '$status · $count';
+  }
+
+  @override
+  String get goalsHintTitle => 'مثال: قراءة 24 كتابًا هذا العام';
+
+  @override
+  String get fieldWhyItMatters => 'لماذا يهمني';
+
+  @override
+  String get goalsHintWhy => 'لماذا يهمك هذا الهدف';
+
+  @override
+  String get fieldArea => 'المجال';
+
+  @override
+  String get goalsHintArea => 'مثال: شخصي';
+
+  @override
+  String get fieldTargetDate => 'التاريخ المستهدف';
+
+  @override
+  String get fieldStatus => 'الحالة';
+
+  @override
+  String get fieldMilestones => 'المراحل';
+
+  @override
+  String get fieldProgress => 'التقدّم';
+
+  @override
+  String get goalStatusInProgress => 'قيد التنفيذ';
+
+  @override
+  String get goalStatusPlanned => 'مخطط';
+
+  @override
+  String get goalStatusDone => 'منجز';
+
+  @override
+  String get goalStatusAbandoned => 'متروك';
+
+  @override
+  String get goalOverdue => 'متأخر';
+
+  @override
+  String get goalDueToday => 'يستحق اليوم';
+
+  @override
+  String goalDaysLeft(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'باقي $n يوم',
+      many: 'باقي $n يومًا',
+      few: 'باقي $n أيام',
+      two: 'باقي يومان',
+      one: 'باقي يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalOverdueBy(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'متأخر $n يوم',
+      many: 'متأخر $n يومًا',
+      few: 'متأخر $n أيام',
+      two: 'متأخر يومين',
+      one: 'متأخر يومًا واحدًا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalTargetDateLine(String date, String due) {
+    return '$date · $due';
+  }
+
+  @override
+  String goalAreaAndDate(String area, String date) {
+    return '$area · $date';
+  }
+
+  @override
+  String get goalNoValue => '—';
+
+  @override
+  String goalPercent(int progress) {
+    return '$progress%';
+  }
+
+  @override
+  String get goalProgressHelp => 'اسحب لضبط التقدّم بخطوات 5٪.';
+
+  @override
+  String get goalProgressByMilestones => 'يُحدَّد من مراحلك';
+
+  @override
+  String goalMilestonesDone(int done, int total) {
+    return '$done / $total منجزة';
+  }
+
+  @override
+  String goalMilestonesSummary(int done, int total, int progress) {
+    return '$done / $total منجزة · التقدّم $progress%';
+  }
+
+  @override
+  String get goalReached => 'تحقق الهدف. أحسنت.';
+
+  @override
+  String get goalSetAside => 'وضعت هذا الهدف جانبًا.';
+
+  @override
+  String get goalMilestonesEmpty =>
+      'لا توجد مراحل بعد. أضف خطوات لتتابع هذا الهدف.';
+
+  @override
+  String get goalMilestoneAdd => 'إضافة مرحلة';
+
+  @override
+  String get goalMilestoneHint => 'مرحلة';
+
+  @override
+  String get goalMilestoneMoveUp => 'تحريك لأعلى';
+
+  @override
+  String get goalMilestoneMoveDown => 'تحريك لأسفل';
+
+  @override
+  String get goalMilestoneRemove => 'إزالة المرحلة';
+
+  @override
+  String get goalPastDateTitle => 'هذا التاريخ مضى';
+
+  @override
+  String get goalPastDateBody =>
+      'التاريخ المستهدف قبل اليوم. هل تريد حفظ الهدف على أي حال؟';
+
+  @override
+  String get goalPastDateSave => 'حفظ على أي حال';
+
+  @override
+  String get goalPastDateChange => 'تغيير التاريخ';
+
+  @override
+  String get goalDoneQuestionTitle => 'هل تريد تعليم هذا الهدف كمنجز؟';
+
+  @override
+  String get goalDoneQuestionBody => 'وصل التقدّم إلى 100%.';
+
+  @override
+  String get goalMarkDone => 'تعليمه كمنجز';
+
+  @override
+  String get goalNotNow => 'ليس الآن';
+
+  @override
+  String get goalFavoriteAdd => 'إضافة إلى المفضلة';
+
+  @override
+  String get goalFavoriteRemove => 'إزالة من المفضلة';
+
+  @override
+  String get goalsInProgressTitle => 'أهداف قيد التنفيذ';
+
+  @override
+  String get listSearchHint => 'ابحث في هذه القائمة';
+
+  @override
+  String get listFilterSort => 'تصفية وترتيب';
+
+  @override
+  String listFilterSortCount(int n) {
+    return 'تصفية وترتيب ($n)';
+  }
+
+  @override
+  String get listSortBy => 'ترتيب حسب';
+
+  @override
+  String get listSortUpdated => 'الأحدث تحديثًا';
+
+  @override
+  String get listSortTitle => 'العنوان من أ إلى ي';
+
+  @override
+  String listSortChip(String sort) {
+    return 'ترتيب حسب: $sort';
+  }
+
+  @override
+  String get listFavoritesOnly => 'المفضلة فقط';
+
+  @override
+  String get listClearAll => 'مسح الكل';
+
+  @override
+  String listShowCount(int n) {
+    return 'عرض $n';
+  }
+
+  @override
+  String get listRemoveFilter => 'إزالة عامل التصفية';
+
+  @override
+  String get listNoMatchesTitle => 'لا نتائج مطابقة';
+
+  @override
+  String get listNoMatchesBody =>
+      'لا شيء في هذه القائمة يطابق عوامل التصفية. جرّب عوامل أقل أو كلمة أقصر.';
 }

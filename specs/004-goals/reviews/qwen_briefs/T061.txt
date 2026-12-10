@@ -1,0 +1,33 @@
+ROLE: Dart file writer (flutter_bloc Cubit).
+GOAL: Write lib/features/goals/presentation/bloc/goal_detail_cubit.dart: GoalDetailCubit.
+CONTEXT: Copy note_detail_cubit.dart (load, _read with the `_reads` counter, optimistic toggleFavorite with a guard, close), renamed for goals, with the differences below. The part file goal_detail_state.dart defines GoalDetailAction { favorite, tracking, markDone } and the states; GoalDetailLoadedState(goal, {failedAction, actionFailureCount = 0, doneQuestionCount = 0}) has copyWith of all four. goal_detail_cubit_test.dart is the test to pass. Imports (in this order):
+import 'dart:async';
+
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../core/result.dart';
+import '../../domain/entities/goal.dart';
+import '../../domain/usecases/get_goal.dart';
+import '../../domain/usecases/mark_goal_done.dart';
+import '../../domain/usecases/set_goal_favorite.dart';
+import '../../domain/usecases/set_goal_milestone_done.dart';
+import '../../domain/usecases/set_goal_progress.dart';
+import '../../domain/usecases/watch_goals.dart';
+
+part 'goal_detail_state.dart';
+APIs: SetGoalProgress `Future<Result<Goal>> call(Goal goal, double sliderValue)`; SetGoalMilestoneDone `Future<Result<Goal>> call(Goal goal, int milestoneId, {required bool isDone})`; MarkGoalDone `Future<Result<void>> call(int id)`. Goal has `withSliderProgress(double)`, `withMilestoneDone(int, {required bool isDone})`, `bool get asksToMarkDone`, `status.isOpen` (GoalStatus getter), `milestones`, `copyWith(isFavorite:)`.
+INPUT: note_detail_cubit.dart = pattern; goal_detail_cubit_test.dart = tests to pass.
+STEPS:
+1. `/// One goal: its progress, milestones, star and the Done question.` `class GoalDetailCubit extends Cubit<GoalDetailState> { GoalDetailCubit(this._id, {required this._getGoal, required this._watchGoals, required this._setFavorite, required this._setProgress, required this._setMilestoneDone, required this._markDone}) : super(const GoalDetailInitialState());` with the matching final fields, `StreamSubscription<void>? _changes; bool _isTogglingFavorite = false; bool _isTracking = false; bool _isMarkingDone = false; int _reads = 0;`
+2. load() and toggleFavorite() as in the pattern (Goal instead of Note, GoalDetailAction.favorite).
+3. `/// Saves the slider value when the thumb is released.` `Future<void> setProgress(double sliderValue) async { final current = state; if (current is! GoalDetailLoadedState || _isTracking) return; final goal = current.goal; if (goal.milestones.isNotEmpty || !goal.status.isOpen) return; await _track(current, goal.withSliderProgress(sliderValue), () => _setProgress(goal, sliderValue)); }`
+4. `/// Ticks or unticks one milestone and saves the new progress.` `Future<void> setMilestoneDone(int milestoneId, {required bool isDone}) async { final current = state; if (current is! GoalDetailLoadedState || _isTracking) return; final goal = current.goal; await _track(current, goal.withMilestoneDone(milestoneId, isDone: isDone), () => _setMilestoneDone(goal, milestoneId, isDone: isDone)); }`
+5. Private `/// Shows [updated] at once; puts the saved goal back if saving fails.` `Future<void> _track(GoalDetailLoadedState current, Goal updated, Future<Result<Goal>> Function() save) async { _isTracking = true; emit(current.copyWith(goal: updated)); final result = await save(); _isTracking = false; final latest = state; if (isClosed || latest is! GoalDetailLoadedState) return; switch (result) { case Success(:final value) when value.asksToMarkDone: emit(latest.copyWith(doneQuestionCount: latest.doneQuestionCount + 1)); case Success(): return; case Failed(): emit(latest.copyWith(goal: current.goal, failedAction: GoalDetailAction.tracking, actionFailureCount: latest.actionFailureCount + 1)); } }`
+6. `/// The answer "Mark as Done"; success arrives through the change stream.` `Future<void> markDone() async { if (state is! GoalDetailLoadedState || _isMarkingDone) return; _isMarkingDone = true; final result = await _markDone(_id); _isMarkingDone = false; final latest = state; if (result is! Failed || isClosed || latest is! GoalDetailLoadedState) return; emit(latest.copyWith(failedAction: GoalDetailAction.markDone, actionFailureCount: latest.actionFailureCount + 1)); }`
+7. `_read()`: like the pattern, but a success keeps the counters: `final current = state; emit(switch (result) { Success(:final value) => current is GoalDetailLoadedState ? current.copyWith(goal: value) : GoalDetailLoadedState(value), Failed(failure: Failure(kind: FailureKind.notFound)) => const GoalDetailNotFoundState(), Failed(:final failure) => GoalDetailErrorState(message: failure.kind.name, exception: failure.exception, stackTrace: failure.stackTrace) });`
+8. close() as in the pattern.
+MUST: every member above.
+MUST NOT: add openLink or other members.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

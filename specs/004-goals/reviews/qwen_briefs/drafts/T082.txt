@@ -1,0 +1,4 @@
+final goals = GoRoute(
+  path: _under(AppRoutes.home, AppRoutes.goals),
+  builder: (context, state) => BlocProvider(create: (_) => locator<GoalsListCubit>()..load(), child: GoalsListPage(clock: clock, statusRequest: AppRoutes.goalsShowingOf(state.uri.queryParameters))),
+);
