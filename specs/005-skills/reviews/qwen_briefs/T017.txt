@@ -1,0 +1,12 @@
+ROLE: Dart file writer for a Flutter app.
+GOAL: Write lib/features/skills/domain/usecases/validate_skill.dart, the Skills copy of the attached validate_goal.dart.
+CONTEXT: Import `../entities/skill_draft.dart` (class SkillDraft with a `String name` field).
+INPUT: validate_goal.dart = pattern to copy exactly.
+STEPS:
+1. `enum SkillError { nameRequired }`
+2. Doc comment `/// Checks that a skill draft can be saved: it needs a name.`
+3. `final class ValidateSkill { const ValidateSkill(); Set<SkillError> call(SkillDraft draft) => { if (draft.name.trim().isEmpty) SkillError.nameRequired, }; }` formatted like the pattern.
+MUST: exactly these names.
+MUST NOT: add other members or imports.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

@@ -1,0 +1,14 @@
+ROLE: Dart test writer for a Flutter app.
+GOAL: Write test/features/skills/presentation/skill_detail_cubit_test.dart for SkillDetailCubit, copying the style of the attached goal_detail_cubit_test.dart.
+CONTEXT: Package my_hub; flutter_test; hand-written fakes only.
+Imports: package:flutter_test/flutter_test.dart; package:my_hub/core/result.dart; package:my_hub/features/skills/domain/usecases/get_skill.dart; .../set_skill_favorite.dart; .../watch_skills.dart; package:my_hub/features/skills/presentation/bloc/skill_detail_cubit.dart; '../../../support/skill_fakes.dart'.
+API: `SkillDetailCubit(int id, {required GetSkill getSkill, required WatchSkills watchSkills, required SetSkillFavorite setFavorite})`, `Future<void> load()`, `Future<void> toggleFavorite()`. States: SkillDetailInitialState, SkillDetailLoadingState, SkillDetailNotFoundState, SkillDetailErrorState, SkillDetailLoadedState (fields `detail` SkillDetail with `detail.skill` and `detail.linkedCertificates`, `actionFailureCount` int).
+Fakes: `FakeSkillRepository` with `items`, `links` (Map<int, List<CertificateReference>>), `isUnreadable`, `favoriteFailure`, `listeners`, `notifyChanged()`; builders `aSkill({int id})`, `aCertificate({int id, String title})`.
+INPUT: goal_detail_cubit_test.dart = style pattern.
+STEPS:
+1. setUp: `skills = FakeSkillRepository()..items.add(aSkill(id: 1));`; helper `build([int id = 1])` with addTearDown(cubit.close); helper `loaded(cubit)`.
+2. Tests: 'goes from initial through loading to loaded'; 'an unknown skill is gone' (build(99), load → NotFound); 'a read failure can be retried' (isUnreadable true → Error; false, load → Loaded); 'goes to NotFound when the skill disappears' (load, `skills.items.clear(); skills.notifyChanged(); await pumpEventQueue();` → NotFound); 'a change shows and hides a linked certificate' (load; `skills.links[1] = [aCertificate(id: 7)]; skills.notifyChanged(); await pumpEventQueue();` expect linkedCertificates map ids [7]; then `skills.links[1] = []; notifyChanged; pump` expect empty); 'a reload keeps the failure count' (favoriteFailure saveFailed, toggleFavorite, favoriteFailure null, notifyChanged, pump, actionFailureCount 1); 'toggleFavorite stars at once and reverts on failure' (like the pattern, checking `loaded(cubit).detail.skill.isFavorite` and actionFailureCount 1); 'stops listening when closed'.
+MUST: all eight tests.
+MUST NOT: use milestones, progress, markDone, failedAction, doneQuestionCount; invent APIs.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

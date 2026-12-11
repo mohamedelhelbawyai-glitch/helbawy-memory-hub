@@ -1,0 +1,9 @@
+ROLE: Writer of short ARB string descriptions for a Flutter app.
+GOAL: Return a JSON object mapping each of the 40 keys in the attached list to a one-line English description for translators.
+CONTEXT: The app is My Hub; this is the Skills area (a list of the owner's skills with level, years, last used, tags, and linked certificates). Each line of the input is `key: English text`. Descriptions look like the existing ones: "Skills section title", "Button to add a goal to favorites", "Number of items in an area, on Home".
+INPUT: l10n_keys.txt = the 40 keys and their English text.
+STEPS: For every key, write a description under 12 words saying where and how the text is used. Mention the placeholder for skillLevelSemantics (level name read by screen readers), skillYears (whole years of experience) and skillDuplicateBody (the skill name).
+MUST: exactly 40 entries, keys spelled exactly as given, in the same order.
+MUST NOT: change keys, add keys, or include the English text itself.
+OUTPUT: only the JSON object.
+IF UNSURE: reply "BLOCKED: <reason>".

@@ -7,6 +7,7 @@ import 'package:my_hub/core/result.dart';
 import 'package:my_hub/features/home/presentation/widgets/home_certificates_row.dart';
 import 'package:my_hub/features/home/presentation/widgets/home_goals_row.dart';
 import 'package:my_hub/features/home/presentation/widgets/home_notes_row.dart';
+import 'package:my_hub/features/home/presentation/widgets/home_skills_row.dart';
 import 'package:my_hub/l10n/generated/app_localizations.dart';
 import 'package:my_hub/shared/goal_overview/domain/entities/goal_status.dart';
 import 'package:my_hub/shared/goal_overview/presentation/widgets/goal_summary_row.dart';
@@ -18,6 +19,7 @@ import '../../support/certificate_fakes.dart';
 import '../../support/fakes.dart';
 import '../../support/goal_fakes.dart';
 import '../../support/note_fakes.dart';
+import '../../support/skill_fakes.dart';
 
 void main() {
   for (final language in ['en', 'ar']) {
@@ -27,6 +29,7 @@ void main() {
       WidgetTester tester, {
       int certificates = 0,
       int notes = 0,
+      int skills = 0,
       int goals = 0,
     }) async {
       tester.platformDispatcher.localesTestValue = [Locale(language)];
@@ -38,6 +41,9 @@ void main() {
       ]);
       app.notes.items.addAll([
         for (var id = 1; id <= notes; id++) aNote(id: id),
+      ]);
+      app.skills.items.addAll([
+        for (var id = 1; id <= skills; id++) aSkill(id: id),
       ]);
       app.goals.items.addAll([
         for (var id = 1; id <= goals; id++) aGoal(id: id),
@@ -58,13 +64,15 @@ void main() {
           tester,
           certificates: count,
           notes: count,
+          skills: count,
           goals: count,
         );
 
         expect(find.text(l10n.certTitle), findsOneWidget);
         expect(find.text(l10n.notesTitle), findsOneWidget);
+        expect(find.text(l10n.skillsTitle), findsOneWidget);
         expect(find.text(l10n.goalsTitle), findsOneWidget);
-        expect(find.text(text[language]!), findsNWidgets(3));
+        expect(find.text(text[language]!), findsNWidgets(4));
         expect(
           find.text(l10n.homeEmptyTitle),
           count == 0 ? findsOneWidget : findsNothing,
@@ -75,7 +83,7 @@ void main() {
     }
 
     testWidgets(
-      'the empty state sits above Certificates, Notes then Goals ($language)',
+      'the empty state sits above Certificates, Notes, Skills, Goals ($language)',
       (tester) async {
         final app = await launch(tester);
 
@@ -89,9 +97,18 @@ void main() {
         );
         expect(
           tester.getBottomLeft(find.byType(HomeNotesRow)).dy,
+          lessThan(tester.getTopLeft(find.byType(HomeSkillsRow)).dy),
+        );
+        expect(
+          tester.getBottomLeft(find.byType(HomeSkillsRow)).dy,
           lessThan(tester.getTopLeft(find.byType(HomeGoalsRow)).dy),
         );
-        for (final row in [HomeCertificatesRow, HomeNotesRow, HomeGoalsRow]) {
+        for (final row in [
+          HomeCertificatesRow,
+          HomeNotesRow,
+          HomeSkillsRow,
+          HomeGoalsRow,
+        ]) {
           final chevron = tester.widget<SvgPicture>(
             find
                 .descendant(
@@ -115,7 +132,7 @@ void main() {
     await app.launch();
 
     expect(find.text('Nothing here yet'), findsNothing);
-    expect(find.text('No items yet'), findsNWidgets(2));
+    expect(find.text('No items yet'), findsNWidgets(3));
     expect(find.text('1 item'), findsOneWidget);
     await app.close();
   });
@@ -129,7 +146,7 @@ void main() {
 
     expect(find.text('Nothing here yet'), findsNothing);
     expect(find.text('1 item'), findsOneWidget);
-    expect(find.text('No items yet'), findsNWidgets(2));
+    expect(find.text('No items yet'), findsNWidgets(3));
     await app.close();
   });
 
@@ -142,7 +159,20 @@ void main() {
 
     expect(find.text('Nothing here yet'), findsNothing);
     expect(find.text('1 item'), findsOneWidget);
-    expect(find.text('No items yet'), findsNWidgets(2));
+    expect(find.text('No items yet'), findsNWidgets(3));
+    await app.close();
+  });
+
+  testWidgets('hides Nothing here yet when only Skills has items', (
+    tester,
+  ) async {
+    seedFinishedOwner();
+    final app = AppHarness(tester)..skills.items.add(aSkill());
+    await app.launch();
+
+    expect(find.text('Nothing here yet'), findsNothing);
+    expect(find.text('1 item'), findsOneWidget);
+    expect(find.text('No items yet'), findsNWidgets(3));
     await app.close();
   });
 
@@ -155,6 +185,7 @@ void main() {
     expect(find.byTooltip('Lock now'), findsOneWidget);
     expect(find.byType(HomeCertificatesRow), findsOneWidget);
     expect(find.byType(HomeNotesRow), findsOneWidget);
+    expect(find.byType(HomeSkillsRow), findsOneWidget);
     expect(find.byType(HomeGoalsRow), findsOneWidget);
     await app.close();
   });
@@ -164,25 +195,31 @@ void main() {
     final app = AppHarness(tester);
     final holdCerts = app.certificates.holdReads = Completer<void>();
     final holdNotes = app.notes.holdReads = Completer<void>();
+    final holdSkills = app.skills.holdReads = Completer<void>();
     final holdGoals = app.goals.holdReads = Completer<void>();
     // A shimmer never settles, so the frames are pumped by hand.
     await app.launchWithoutSettling();
 
-    expect(find.byType(ShimmerContainer), findsNWidgets(3));
+    expect(find.byType(ShimmerContainer), findsNWidgets(4));
     expect(find.byType(HomeCertificatesRow), findsNothing);
     expect(find.byType(HomeNotesRow), findsNothing);
     expect(find.byType(HomeGoalsRow), findsNothing);
 
     holdCerts.complete();
     await app.pumpFrames();
-    expect(find.byType(ShimmerContainer), findsNWidgets(3));
+    expect(find.byType(ShimmerContainer), findsNWidgets(4));
     expect(find.byType(HomeNotesRow), findsNothing);
     expect(find.byType(HomeGoalsRow), findsNothing);
 
     holdNotes.complete();
     await app.pumpFrames();
-    expect(find.byType(ShimmerContainer), findsNWidgets(3));
+    expect(find.byType(ShimmerContainer), findsNWidgets(4));
     expect(find.byType(HomeGoalsRow), findsNothing);
+
+    holdSkills.complete();
+    await app.pumpFrames();
+    expect(find.byType(ShimmerContainer), findsNWidgets(4));
+    expect(find.byType(HomeSkillsRow), findsNothing);
 
     holdGoals.complete();
     await tester.pumpAndSettle();
@@ -243,6 +280,36 @@ void main() {
     expect(find.byType(HomeCertificatesRow), findsOneWidget);
     expect(find.byType(HomeNotesRow), findsOneWidget);
     expect(find.byType(HomeGoalsRow), findsOneWidget);
+    await app.close();
+  });
+
+  testWidgets('an unreadable skills count offers one retry and reset', (
+    tester,
+  ) async {
+    seedFinishedOwner();
+    final app = AppHarness(tester)..skills.isUnreadable = true;
+    await app.launch();
+
+    expect(find.byType(StoredDataError), findsOneWidget);
+    expect(find.text('Nothing here yet'), findsNothing);
+    app.skills.isUnreadable = false;
+    await app.tapText('Try again');
+
+    expect(find.byType(HomeCertificatesRow), findsOneWidget);
+    expect(find.byType(HomeNotesRow), findsOneWidget);
+    expect(find.byType(HomeSkillsRow), findsOneWidget);
+    expect(find.byType(HomeGoalsRow), findsOneWidget);
+    await app.close();
+  });
+
+  testWidgets('tapping Skills opens /skills', (tester) async {
+    seedFinishedOwner();
+    final app = AppHarness(tester);
+    await app.launch();
+
+    await app.tap(find.byType(HomeSkillsRow));
+
+    expect(find.text(r'$ ls skills/'), findsOneWidget);
     await app.close();
   });
 

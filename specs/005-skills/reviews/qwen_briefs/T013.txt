@@ -1,0 +1,16 @@
+ROLE: Dart file writer for a Flutter app.
+GOAL: Write lib/features/skills/domain/entities/skill.dart containing the value class Skill.
+CONTEXT: Domain entity, pure Dart. Copy the style of the attached goal.dart (final class, const constructor with required named params, final fields, operator == comparing lists element by element with `.indexed.every`, hashCode with Object.hash and Object.hashAll).
+INPUT: goal.dart = pattern to copy.
+STEPS:
+1. Imports: `import 'skill_level.dart';` only.
+2. Doc comment `/// A skill stored on this device.` then `final class Skill {`.
+3. Constructor `const Skill({required ...})` with ALL fields required, in this order: id, name, category, level, yearsOfExperience, lastUsed, notes, isFavorite, tags, createdAt, updatedAt.
+4. Fields in that order: `final int id;` `final String name;` `/// Trimmed; null when there is none.` `final String? category;` `final SkillLevel level;` `/// Whole years, 0 to 60.` `final int yearsOfExperience;` `/// A calendar date; null when not set.` `final DateTime? lastUsed;` `/// Null when not filled.` `final String? notes;` `final bool isFavorite;` `/// In the order the owner added them.` `final List<String> tags;` `final DateTime createdAt;` `final DateTime updatedAt;`
+5. `Skill copyWith({bool? isFavorite})` returning a Skill with every field copied and `isFavorite: isFavorite ?? this.isFavorite`. Only this one parameter.
+6. `operator ==` over every field; tags compared by length and `.indexed.every((entry) => tags[entry.$1] == entry.$2)`.
+7. `hashCode => Object.hash(id, name, category, level, yearsOfExperience, lastUsed, notes, isFavorite, createdAt, updatedAt, Object.hashAll(tags));`
+MUST: all 11 fields; copyWith with only isFavorite.
+MUST NOT: add summary getters, milestones, other methods or imports.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

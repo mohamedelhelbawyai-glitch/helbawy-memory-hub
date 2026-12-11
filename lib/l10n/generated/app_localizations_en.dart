@@ -934,4 +934,139 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get listNoMatchesBody =>
       'Nothing in this list matches those filters. Try fewer filters or a shorter word.';
+
+  @override
+  String get skillsTitle => 'Skills';
+
+  @override
+  String get skillsTagline => 'What you can do, and how far along you are.';
+
+  @override
+  String get skillsAdd => 'Add skill';
+
+  @override
+  String get skillsNewTitle => 'New skill';
+
+  @override
+  String get skillsEditTitle => 'Edit skill';
+
+  @override
+  String get skillsEmptyTitle => 'No skills yet';
+
+  @override
+  String get skillsEmptyBody => 'Add a skill to follow your progress.';
+
+  @override
+  String get skillsHintName => 'Public speaking';
+
+  @override
+  String get skillsHintCategory => 'Soft skills';
+
+  @override
+  String get skillsHintNotes => 'How you practise, what is next';
+
+  @override
+  String get fieldName => 'Name';
+
+  @override
+  String get fieldCategory => 'Category';
+
+  @override
+  String get fieldLevel => 'Level';
+
+  @override
+  String get fieldYearsOfExperience => 'Years of experience';
+
+  @override
+  String get fieldLastUsed => 'Last used';
+
+  @override
+  String get fieldNotes => 'Notes';
+
+  @override
+  String get nameRequired => 'Add a name to save this.';
+
+  @override
+  String get skillLevelBeginner => 'Beginner';
+
+  @override
+  String get skillLevelIntermediate => 'Intermediate';
+
+  @override
+  String get skillLevelAdvanced => 'Advanced';
+
+  @override
+  String skillLevelSemantics(String level) {
+    return 'Level: $level';
+  }
+
+  @override
+  String skillYears(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n years',
+      one: '1 year',
+      zero: '0 years',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get skillYearsLess => 'Less';
+
+  @override
+  String get skillYearsMore => 'More';
+
+  @override
+  String get skillNoCategory => 'No category';
+
+  @override
+  String get skillNoValue => '—';
+
+  @override
+  String get skillDuplicateTitle => 'You already have this skill';
+
+  @override
+  String skillDuplicateBody(String name) {
+    return 'A skill named “$name” already exists. Open it, or save this one anyway?';
+  }
+
+  @override
+  String get skillOpenExisting => 'Open existing skill';
+
+  @override
+  String get skillSaveAnyway => 'Save anyway';
+
+  @override
+  String get skillLinkCertificate => 'Link certificate';
+
+  @override
+  String get skillLinkSheetTitle => 'Link certificates';
+
+  @override
+  String get skillLinkDone => 'Done';
+
+  @override
+  String get skillLinkEmptyBody =>
+      'Add a certificate first, then link it here.';
+
+  @override
+  String get skillLinkedCertificates => 'Linked certificates';
+
+  @override
+  String get skillRemoveLink => 'Remove link';
+
+  @override
+  String get skillsSortName => 'Name A to Z';
+
+  @override
+  String get skillsNoMatchesBody =>
+      'Nothing in this list matches those filters. Try fewer filters.';
+
+  @override
+  String get skillFavoriteAdd => 'Add to favorites';
+
+  @override
+  String get skillFavoriteRemove => 'Remove from favorites';
 }

@@ -1,0 +1,13 @@
+ROLE: Dart file writer for a Flutter app.
+GOAL: Write lib/features/skills/domain/entities/skill_level.dart containing the enum SkillLevel.
+CONTEXT: Pure Dart domain file, no imports. Doc comments are short, plain English, like the attached goal_progress.dart.
+INPUT: goal_progress.dart = style pattern only.
+STEPS:
+1. Doc comment: `/// How well the owner knows a skill. Declaration order is the order shown.`
+2. `enum SkillLevel {` with values `beginner, intermediate, advanced;` (note the semicolon after the last value).
+3. Inside the enum: doc comment `/// Segments of the level indicator, one per level.` then `static const segments = 3;`
+4. Doc comment `/// How many indicator segments this level fills.` then `int get filledSegments => index + 1;`
+MUST: exactly these names and values.
+MUST NOT: add imports, other members, or labels.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

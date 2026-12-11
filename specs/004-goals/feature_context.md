@@ -7,7 +7,7 @@
 |---|---|
 | Platforms | Android, iOS (Flutter) |
 | Status | Done (`WI-0005` completed 2026-12-10); spec approved (`U11`), plan approved (`U14`), verification approved (`U16`); pending device QA listed below |
-| Version | 1.0.0 |
+| Version | 1.0.1 |
 | Related | `spec.md`, `plan.md`, `research.md`, `data-model.md`, `quickstart.md`, `contracts/interfaces.md`, `contracts/ui-and-l10n.md`, `contracts/file-plan.md`, `checklists/requirements.md`, `verification.md`, `reviews/` (incl. `code_review_r1.md`) |
 
 Code context (Phase 05): `lib/features/goals/goals.md`.
@@ -20,7 +20,7 @@ The owner creates goals with a target date (`GO-01`), breaks them into milestone
 No account, backend or API (`U5`). Out of scope (`spec.md` *Out of Scope*): Recently Deleted screen and restore after the 5-second Undo; swipe and multi-select delete; drafts that survive closing the app (`D16`); milestone reorder on detail (`D8`); showing the completion date (`U7`); Home Quick Add, Favorites, Recently updated, Certificates expiring soon, global search; a status filter in "Filter and sort"; reminders, sharing, export, sync.
 
 ## Screens and navigation
-- **Home**: `HomeGoalsRow` below the Notes row with the live goal count (`HOME-GO`); `HomeGoalsInProgressSection` below the area rows, top 3 In progress goals with the list row anatomy, hidden when none (`HOME-GP`, `D13`). Home empty state only when certificates, notes and goals are all 0 (`D14`).
+- **Home**: `HomeGoalsRow` below the Notes row with the live goal count (`HOME-GO`); *Amendment* 2026-12-11 (WI-0006, U13): Home order is now Certificates, Notes, Skills, Goals; Goals sits below Skills. `HomeGoalsInProgressSection` below the area rows, top 3 In progress goals with the list row anatomy, hidden when none (`HOME-GP`, `D13`). Home empty state only when certificates, notes and goals are all 0 (`D14`).
 - **Goals list** `/goals` (Home branch): status tabs with counts, search, filter sheet, filter chips, rows, `AddGoalButton` (Loaded states only). `/goals?status=&goal=` shows a goal's tab after a new goal is saved (`D9`).
 - **Detail** `/goals/:id` (Home branch): facts, progress slider (saves on lift), milestone checklist, star, Edit, Delete; item-gone and read-error states.
 - **Form** `/goals/new`, `/goals/:id/edit` (root navigator, no tabs): Title, Why it matters, Area, Target date, Milestones (drag, Move up / Move down / Remove), Tags; Edit adds Status chips and the slider when there are no milestones (`U7`).
@@ -84,3 +84,4 @@ Slice A (T001–T109) and Slice B (T111–T163) implemented. One code review of 
 | 0.1.1 | 2026-12-09 | context-registrar | Phase 04: link to the `tasks.md` coverage matrix (`WI-0005`) |
 | 0.2.0 | 2026-12-10 | context-registrar | Phase 05: Slice A implemented; deviations IM1–IM17 (`WI-0005`) |
 | 1.0.0 | 2026-12-10 | context-registrar | Phase 05 Slice B, code review PASS, Phase 06 verification approved (`U16`), Phase 07 handoff: status Done, IM18–IM25, link `verification.md`, pending device QA (`WI-0005`) |
+| 1.0.1 | 2026-12-11 | context-registrar | U13 amendment note on Home order (`WI-0006`) |

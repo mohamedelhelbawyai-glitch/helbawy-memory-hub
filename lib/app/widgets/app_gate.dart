@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/certificates/presentation/bloc/certificate_deletion_cubit.dart';
 import '../../features/goals/presentation/bloc/goal_deletion_cubit.dart';
 import '../../features/notes/presentation/bloc/note_deletion_cubit.dart';
+import '../../features/skills/presentation/bloc/skill_deletion_cubit.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../navigation/app_routes.dart';
 import '../../shared/blocs/app_lock/app_lock_bloc.dart';
@@ -135,6 +136,7 @@ class _AppGateState extends State<AppGate> {
             context.read<CertificateDeletionCubit>().clear();
             context.read<NoteDeletionCubit>().clear();
             context.read<GoalDeletionCubit>().clear();
+            context.read<SkillDeletionCubit>().clear();
             await context.read<SettingsCubit>().reload();
             if (!mounted) return;
             // Drops any PIN screen still open over the welcome.

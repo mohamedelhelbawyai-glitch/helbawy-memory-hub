@@ -956,4 +956,141 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get listNoMatchesBody =>
       'لا شيء في هذه القائمة يطابق عوامل التصفية. جرّب عوامل أقل أو كلمة أقصر.';
+
+  @override
+  String get skillsTitle => 'المهارات';
+
+  @override
+  String get skillsTagline => 'ما تجيده، وإلى أي مدى وصلت.';
+
+  @override
+  String get skillsAdd => 'إضافة مهارة';
+
+  @override
+  String get skillsNewTitle => 'مهارة جديدة';
+
+  @override
+  String get skillsEditTitle => 'تعديل المهارة';
+
+  @override
+  String get skillsEmptyTitle => 'لا توجد مهارات بعد';
+
+  @override
+  String get skillsEmptyBody => 'أضف مهارة لتتابع تقدّمك فيها.';
+
+  @override
+  String get skillsHintName => 'مثال: التحدث أمام الجمهور';
+
+  @override
+  String get skillsHintCategory => 'مثال: مهارات شخصية';
+
+  @override
+  String get skillsHintNotes => 'كيف تتدرب وما التالي';
+
+  @override
+  String get fieldName => 'الاسم';
+
+  @override
+  String get fieldCategory => 'التصنيف';
+
+  @override
+  String get fieldLevel => 'المستوى';
+
+  @override
+  String get fieldYearsOfExperience => 'سنوات الخبرة';
+
+  @override
+  String get fieldLastUsed => 'آخر استخدام';
+
+  @override
+  String get fieldNotes => 'ملاحظات';
+
+  @override
+  String get nameRequired => 'أضف اسمًا لتتمكن من الحفظ.';
+
+  @override
+  String get skillLevelBeginner => 'مبتدئ';
+
+  @override
+  String get skillLevelIntermediate => 'متوسط';
+
+  @override
+  String get skillLevelAdvanced => 'متقدم';
+
+  @override
+  String skillLevelSemantics(String level) {
+    return 'المستوى: $level';
+  }
+
+  @override
+  String skillYears(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n سنة',
+      many: '$n سنة',
+      few: '$n سنوات',
+      two: 'سنتان',
+      one: 'سنة واحدة',
+      zero: '0 سنة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get skillYearsLess => 'أقل';
+
+  @override
+  String get skillYearsMore => 'أكثر';
+
+  @override
+  String get skillNoCategory => 'بلا تصنيف';
+
+  @override
+  String get skillNoValue => '—';
+
+  @override
+  String get skillDuplicateTitle => 'لديك هذه المهارة بالفعل';
+
+  @override
+  String skillDuplicateBody(String name) {
+    return 'توجد مهارة باسم “$name” بالفعل. هل تريد فتحها، أم حفظ هذه على أي حال؟';
+  }
+
+  @override
+  String get skillOpenExisting => 'فتح المهارة الموجودة';
+
+  @override
+  String get skillSaveAnyway => 'حفظ على أي حال';
+
+  @override
+  String get skillLinkCertificate => 'ربط شهادة';
+
+  @override
+  String get skillLinkSheetTitle => 'ربط الشهادات';
+
+  @override
+  String get skillLinkDone => 'تم';
+
+  @override
+  String get skillLinkEmptyBody => 'أضف شهادة أولًا، ثم اربطها هنا.';
+
+  @override
+  String get skillLinkedCertificates => 'الشهادات المرتبطة';
+
+  @override
+  String get skillRemoveLink => 'إزالة الرابط';
+
+  @override
+  String get skillsSortName => 'الاسم من أ إلى ي';
+
+  @override
+  String get skillsNoMatchesBody =>
+      'لا شيء في هذه القائمة يطابق عوامل التصفية. جرّب عوامل أقل.';
+
+  @override
+  String get skillFavoriteAdd => 'إضافة إلى المفضلة';
+
+  @override
+  String get skillFavoriteRemove => 'إزالة من المفضلة';
 }

@@ -1,0 +1,745 @@
+{
+ "v": 3,
+ "attachments": {},
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Prototype - tap through everything (PIN 1234)",
+   "is_interactive": true
+  },
+  "IconSet.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 3380,
+   "title": "Icon set - Lucide 0.460.0",
+   "page": "assets"
+  },
+  "ListEn.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Section list - certificates",
+   "is_interactive": false
+  },
+  "DetailEn.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Detail - goal with milestones",
+   "is_interactive": false
+  },
+  "FormEn.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Certificate form",
+   "is_interactive": false
+  },
+  "SettingsEnDark.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Settings - dark",
+   "is_interactive": false
+  },
+  "LockEnDark.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Lock screen - dark, wrong PIN",
+   "is_interactive": false
+  },
+  "HomeAr.dc.html": {
+   "x": 0,
+   "y": 1300,
+   "w": 390,
+   "h": 844,
+   "title": "Home - Arabic",
+   "is_interactive": false
+  },
+  "SkillsAr.dc.html": {
+   "x": 470,
+   "y": 1300,
+   "w": 390,
+   "h": 844,
+   "title": "Skills list - Arabic",
+   "is_interactive": false
+  },
+  "GoalArDark.dc.html": {
+   "x": 940,
+   "y": 1300,
+   "w": 390,
+   "h": 844,
+   "title": "Goal detail - Arabic, dark",
+   "is_interactive": false
+  },
+  "FormAr.dc.html": {
+   "x": 1410,
+   "y": 1300,
+   "w": 390,
+   "h": 844,
+   "title": "Goal form - Arabic",
+   "is_interactive": false
+  },
+  "SettingsArDark.dc.html": {
+   "x": 1880,
+   "y": 1300,
+   "w": 390,
+   "h": 844,
+   "title": "Settings - Arabic, dark",
+   "is_interactive": false
+  },
+  "HomeEn.dc.html": {
+   "x": 2350,
+   "y": 1300,
+   "w": 390,
+   "h": 844,
+   "title": "Home - English",
+   "is_interactive": false
+  },
+  "WelcomeEn.dc.html": {
+   "x": 0,
+   "y": 2600,
+   "w": 390,
+   "h": 844,
+   "title": "Welcome - language, English",
+   "is_interactive": false
+  },
+  "WelcomeArDark.dc.html": {
+   "x": 470,
+   "y": 2600,
+   "w": 390,
+   "h": 844,
+   "title": "Welcome - theme, Arabic dark",
+   "is_interactive": false
+  },
+  "SearchEn.dc.html": {
+   "x": 940,
+   "y": 2600,
+   "w": 390,
+   "h": 844,
+   "title": "Search across all types",
+   "is_interactive": false
+  },
+  "GoalsEn.dc.html": {
+   "x": 1410,
+   "y": 2600,
+   "w": 390,
+   "h": 844,
+   "title": "Goals - tabs and days left",
+   "is_interactive": false
+  },
+  "FilterEn.dc.html": {
+   "x": 1880,
+   "y": 2600,
+   "w": 390,
+   "h": 844,
+   "title": "Filter and sort sheet",
+   "is_interactive": false
+  },
+  "CertDetailEn.dc.html": {
+   "x": 2350,
+   "y": 2600,
+   "w": 390,
+   "h": 844,
+   "title": "Certificate - file, status, share",
+   "is_interactive": false
+  },
+  "NoteFormEn.dc.html": {
+   "x": 0,
+   "y": 3900,
+   "w": 390,
+   "h": 844,
+   "title": "Note form - formatting toolbar",
+   "is_interactive": false
+  },
+  "TrashEn.dc.html": {
+   "x": 470,
+   "y": 3900,
+   "w": 390,
+   "h": 844,
+   "title": "Recently Deleted",
+   "is_interactive": false
+  },
+  "DeleteDlgEn.dc.html": {
+   "x": 940,
+   "y": 3900,
+   "w": 390,
+   "h": 844,
+   "title": "Delete - moves to Recently Deleted",
+   "is_interactive": false
+  },
+  "UndoEn.dc.html": {
+   "x": 1410,
+   "y": 3900,
+   "w": 390,
+   "h": 844,
+   "title": "Delete - Undo snackbar",
+   "is_interactive": false
+  },
+  "VerifyPinDark.dc.html": {
+   "x": 1880,
+   "y": 3900,
+   "w": 390,
+   "h": 844,
+   "title": "Verify PIN before turning lock off",
+   "is_interactive": false
+  },
+  "LockoutAr.dc.html": {
+   "x": 2350,
+   "y": 3900,
+   "w": 390,
+   "h": 844,
+   "title": "Lock screen - Arabic, locked out",
+   "is_interactive": false
+  },
+  "MixedTextAr.dc.html": {
+   "x": 0,
+   "y": 5200,
+   "w": 390,
+   "h": 844,
+   "title": "Arabic app, English entry",
+   "is_interactive": false
+  },
+  "FlowWelcome.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1840,
+   "h": 2492,
+   "title": "Welcome - english, light",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowWelcomeDark.dc.html": {
+   "x": 2000,
+   "y": 0,
+   "w": 1840,
+   "h": 1428,
+   "title": "Welcome - english, dark",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowWelcomeAr.dc.html": {
+   "x": 0,
+   "y": 2692,
+   "w": 1840,
+   "h": 1428,
+   "title": "Welcome - arabic, light",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowWelcomeArDark.dc.html": {
+   "x": 2000,
+   "y": 2692,
+   "w": 1840,
+   "h": 1428,
+   "title": "Welcome - arabic, dark",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowUnlock.dc.html": {
+   "x": 0,
+   "y": 4600,
+   "w": 1840,
+   "h": 2492,
+   "title": "Unlock - english, light",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowUnlockDark.dc.html": {
+   "x": 2000,
+   "y": 4600,
+   "w": 1840,
+   "h": 1428,
+   "title": "Unlock - english, dark",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowUnlockAr.dc.html": {
+   "x": 0,
+   "y": 7292,
+   "w": 1840,
+   "h": 1428,
+   "title": "Unlock - arabic, light",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowUnlockArDark.dc.html": {
+   "x": 2000,
+   "y": 7292,
+   "w": 1840,
+   "h": 1428,
+   "title": "Unlock - arabic, dark",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowHome.dc.html": {
+   "x": 0,
+   "y": 9200,
+   "w": 1840,
+   "h": 2492,
+   "title": "Home - english, light",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowHomeDark.dc.html": {
+   "x": 2000,
+   "y": 9200,
+   "w": 1840,
+   "h": 1428,
+   "title": "Home - english, dark",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowHomeAr.dc.html": {
+   "x": 0,
+   "y": 11892,
+   "w": 1840,
+   "h": 1428,
+   "title": "Home - arabic, light",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowHomeArDark.dc.html": {
+   "x": 2000,
+   "y": 11892,
+   "w": 1840,
+   "h": 1428,
+   "title": "Home - arabic, dark",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowSearch.dc.html": {
+   "x": 0,
+   "y": 13800,
+   "w": 1840,
+   "h": 1428,
+   "title": "Search - english, light",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowSearchDark.dc.html": {
+   "x": 2000,
+   "y": 13800,
+   "w": 1840,
+   "h": 1428,
+   "title": "Search - english, dark",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowSearchAr.dc.html": {
+   "x": 0,
+   "y": 15428,
+   "w": 1840,
+   "h": 1428,
+   "title": "Search - arabic, light",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowSearchArDark.dc.html": {
+   "x": 2000,
+   "y": 15428,
+   "w": 1840,
+   "h": 1428,
+   "title": "Search - arabic, dark",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowBrowse.dc.html": {
+   "x": 0,
+   "y": 17336,
+   "w": 1840,
+   "h": 3556,
+   "title": "Browse - english, light",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowBrowseDark.dc.html": {
+   "x": 2000,
+   "y": 17336,
+   "w": 1840,
+   "h": 1428,
+   "title": "Browse - english, dark",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowBrowseAr.dc.html": {
+   "x": 0,
+   "y": 21092,
+   "w": 1840,
+   "h": 1428,
+   "title": "Browse - arabic, light",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowBrowseArDark.dc.html": {
+   "x": 2000,
+   "y": 21092,
+   "w": 1840,
+   "h": 1428,
+   "title": "Browse - arabic, dark",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowView.dc.html": {
+   "x": 0,
+   "y": 23000,
+   "w": 1840,
+   "h": 3556,
+   "title": "View an item - english, light",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowViewDark.dc.html": {
+   "x": 2000,
+   "y": 23000,
+   "w": 1840,
+   "h": 1428,
+   "title": "View an item - english, dark",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowViewAr.dc.html": {
+   "x": 0,
+   "y": 26756,
+   "w": 1840,
+   "h": 1428,
+   "title": "View an item - arabic, light",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowViewArDark.dc.html": {
+   "x": 2000,
+   "y": 26756,
+   "w": 1840,
+   "h": 1428,
+   "title": "View an item - arabic, dark",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowForms.dc.html": {
+   "x": 0,
+   "y": 28664,
+   "w": 1840,
+   "h": 3556,
+   "title": "Forms by type - english, light",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowFormsDark.dc.html": {
+   "x": 2000,
+   "y": 28664,
+   "w": 1840,
+   "h": 2492,
+   "title": "Forms by type - english, dark",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowFormsAr.dc.html": {
+   "x": 0,
+   "y": 32420,
+   "w": 1840,
+   "h": 2492,
+   "title": "Forms by type - arabic, light",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowFormsArDark.dc.html": {
+   "x": 2000,
+   "y": 32420,
+   "w": 1840,
+   "h": 2492,
+   "title": "Forms by type - arabic, dark",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowFormEdge.dc.html": {
+   "x": 0,
+   "y": 35392,
+   "w": 1840,
+   "h": 3556,
+   "title": "Form edge cases - english, light",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowFormEdgeDark.dc.html": {
+   "x": 2000,
+   "y": 35392,
+   "w": 1840,
+   "h": 2492,
+   "title": "Form edge cases - english, dark",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowFormEdgeAr.dc.html": {
+   "x": 0,
+   "y": 39148,
+   "w": 1840,
+   "h": 2492,
+   "title": "Form edge cases - arabic, light",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowFormEdgeArDark.dc.html": {
+   "x": 2000,
+   "y": 39148,
+   "w": 1840,
+   "h": 2492,
+   "title": "Form edge cases - arabic, dark",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowDelete.dc.html": {
+   "x": 0,
+   "y": 42120,
+   "w": 1840,
+   "h": 2492,
+   "title": "Delete and restore - english, light",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowDeleteDark.dc.html": {
+   "x": 2000,
+   "y": 42120,
+   "w": 1840,
+   "h": 1428,
+   "title": "Delete and restore - english, dark",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowDeleteAr.dc.html": {
+   "x": 0,
+   "y": 44812,
+   "w": 1840,
+   "h": 1428,
+   "title": "Delete and restore - arabic, light",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowDeleteArDark.dc.html": {
+   "x": 2000,
+   "y": 44812,
+   "w": 1840,
+   "h": 1428,
+   "title": "Delete and restore - arabic, dark",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowAppLock.dc.html": {
+   "x": 0,
+   "y": 46720,
+   "w": 1840,
+   "h": 3556,
+   "title": "App lock setup - english, light",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowAppLockDark.dc.html": {
+   "x": 2000,
+   "y": 46720,
+   "w": 1840,
+   "h": 1428,
+   "title": "App lock setup - english, dark",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowAppLockAr.dc.html": {
+   "x": 0,
+   "y": 50476,
+   "w": 1840,
+   "h": 1428,
+   "title": "App lock setup - arabic, light",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowAppLockArDark.dc.html": {
+   "x": 2000,
+   "y": 50476,
+   "w": 1840,
+   "h": 1428,
+   "title": "App lock setup - arabic, dark",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowLanguageTheme.dc.html": {
+   "x": 0,
+   "y": 52384,
+   "w": 1840,
+   "h": 1428,
+   "title": "Language and theme - english, light",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowLanguageThemeDark.dc.html": {
+   "x": 2000,
+   "y": 52384,
+   "w": 1840,
+   "h": 1428,
+   "title": "Language and theme - english, dark",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowLanguageThemeAr.dc.html": {
+   "x": 0,
+   "y": 54012,
+   "w": 1840,
+   "h": 1428,
+   "title": "Language and theme - arabic, light",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "FlowLanguageThemeArDark.dc.html": {
+   "x": 2000,
+   "y": 54012,
+   "w": 1840,
+   "h": 1428,
+   "title": "Language and theme - arabic, dark",
+   "is_interactive": true,
+   "page": "v1"
+  },
+  "AppV1.dc.html": {
+   "x": 4080,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Prototype v1 - tap through everything",
+   "is_interactive": true,
+   "page": "v1"
+  }
+ },
+ "createdOnFiles": {
+  "at": "2026-12-05T12:12:00Z",
+  "v": 1
+ },
+ "designSystems": [
+  {
+   "artifact": "https://claude.ai/code/artifact/2920065b-e5c6-49de-95da-f8625b253c63",
+   "copiedAt": "2026-12-05T12:07:00Z",
+   "namespace": "helbawy-hub",
+   "title": "Helbawy Hub",
+   "version": "1796471839-2898"
+  }
+ ],
+ "launch": {
+  "view": "canvas"
+ },
+ "noteOrder": [
+  "row-en",
+  "row-ar"
+ ],
+ "notes": {
+  "row-ar": {
+   "kind": "title1",
+   "maxW": 2270,
+   "text": "Arabic, right to left",
+   "w": 240,
+   "x": 0,
+   "y": 1060
+  },
+  "row-en": {
+   "kind": "title1",
+   "maxW": 2740,
+   "text": "English, left to right",
+   "w": 240,
+   "x": 0,
+   "y": -240
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "IconSet.dc.html",
+  "ListEn.dc.html",
+  "DetailEn.dc.html",
+  "FormEn.dc.html",
+  "SettingsEnDark.dc.html",
+  "LockEnDark.dc.html",
+  "HomeAr.dc.html",
+  "SkillsAr.dc.html",
+  "GoalArDark.dc.html",
+  "FormAr.dc.html",
+  "SettingsArDark.dc.html",
+  "HomeEn.dc.html",
+  "WelcomeEn.dc.html",
+  "WelcomeArDark.dc.html",
+  "SearchEn.dc.html",
+  "GoalsEn.dc.html",
+  "FilterEn.dc.html",
+  "CertDetailEn.dc.html",
+  "NoteFormEn.dc.html",
+  "TrashEn.dc.html",
+  "DeleteDlgEn.dc.html",
+  "UndoEn.dc.html",
+  "VerifyPinDark.dc.html",
+  "LockoutAr.dc.html",
+  "MixedTextAr.dc.html",
+  "FlowWelcome.dc.html",
+  "FlowWelcomeDark.dc.html",
+  "FlowWelcomeAr.dc.html",
+  "FlowWelcomeArDark.dc.html",
+  "FlowUnlock.dc.html",
+  "FlowUnlockDark.dc.html",
+  "FlowUnlockAr.dc.html",
+  "FlowUnlockArDark.dc.html",
+  "FlowHome.dc.html",
+  "FlowHomeDark.dc.html",
+  "FlowHomeAr.dc.html",
+  "FlowHomeArDark.dc.html",
+  "FlowSearch.dc.html",
+  "FlowSearchDark.dc.html",
+  "FlowSearchAr.dc.html",
+  "FlowSearchArDark.dc.html",
+  "FlowBrowse.dc.html",
+  "FlowBrowseDark.dc.html",
+  "FlowBrowseAr.dc.html",
+  "FlowBrowseArDark.dc.html",
+  "FlowView.dc.html",
+  "FlowViewDark.dc.html",
+  "FlowViewAr.dc.html",
+  "FlowViewArDark.dc.html",
+  "FlowForms.dc.html",
+  "FlowFormsDark.dc.html",
+  "FlowFormsAr.dc.html",
+  "FlowFormsArDark.dc.html",
+  "FlowFormEdge.dc.html",
+  "FlowFormEdgeDark.dc.html",
+  "FlowFormEdgeAr.dc.html",
+  "FlowFormEdgeArDark.dc.html",
+  "FlowDelete.dc.html",
+  "FlowDeleteDark.dc.html",
+  "FlowDeleteAr.dc.html",
+  "FlowDeleteArDark.dc.html",
+  "FlowAppLock.dc.html",
+  "FlowAppLockDark.dc.html",
+  "FlowAppLockAr.dc.html",
+  "FlowAppLockArDark.dc.html",
+  "FlowLanguageTheme.dc.html",
+  "FlowLanguageThemeDark.dc.html",
+  "FlowLanguageThemeAr.dc.html",
+  "FlowLanguageThemeArDark.dc.html",
+  "AppV1.dc.html"
+ ],
+ "pages": [
+  {
+   "id": "page-1",
+   "name": "POC"
+  },
+  {
+   "id": "assets",
+   "name": "assets"
+  },
+  {
+   "id": "v1",
+   "name": "Mobile App Design v1"
+  }
+ ],
+ "title": "Memory hub - mobile app"
+}

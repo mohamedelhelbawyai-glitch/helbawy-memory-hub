@@ -1,0 +1,23 @@
+ROLE: Dart test writer for a Flutter app.
+GOAL: Write test/features/skills/domain/skill_duplicate_test.dart testing `SkillDuplicates.find`.
+CONTEXT: Package my_hub, flutter_test, no mocking library. Style: like the attached goal_progress_test.dart (group + short tests, one idea each).
+API under test (package:my_hub/features/skills/domain/entities/skill_duplicate.dart):
+  sealed class DuplicateCheck; final class NoDuplicate (const constructor, value equality); final class DuplicateOf (const DuplicateOf(this.skillId), field `int skillId`, value equality).
+  abstract final class SkillDuplicates { static DuplicateCheck find(String name, List<Skill> visible, {int? excludingId}); }
+Skill (package:my_hub/features/skills/domain/entities/skill.dart) constructor, all named and required: id (int), name (String), category (String?), level (SkillLevel), yearsOfExperience (int), lastUsed (DateTime?), notes (String?), isFavorite (bool), tags (List<String>), createdAt (DateTime), updatedAt (DateTime). SkillLevel is in package:my_hub/features/skills/domain/entities/skill_level.dart with value `SkillLevel.beginner`.
+INPUT: goal_progress_test.dart = style pattern.
+STEPS:
+1. Top-level helper: `Skill skill(int id, String name, {DateTime? updatedAt}) => Skill(id: id, name: name, category: null, level: SkillLevel.beginner, yearsOfExperience: 0, lastUsed: null, notes: null, isFavorite: false, tags: const [], createdAt: DateTime(2026), updatedAt: updatedAt ?? DateTime(2026));`
+2. `void main() { group('SkillDuplicates.find', () { ... }); }` with these tests:
+  a. 'matches after trimming and ignoring case': find('  dart and FLUTTER ', [skill(1, 'Dart and Flutter')]) equals `const DuplicateOf(1)`.
+  b. 'never matches the skill being edited': find('Dart', [skill(1, 'Dart')], excludingId: 1) equals `const NoDuplicate()`.
+  c. 'only looks at the skills it is given, so deleted ones never match': find('Dart', [skill(2, 'Go')]) equals `const NoDuplicate()`.
+  d. 'picks the most recently updated of several matches': list [skill(1, 'Dart', updatedAt: DateTime(2026, 1, 1)), skill(2, 'dart', updatedAt: DateTime(2026, 3, 1)), skill(3, 'DART', updatedAt: DateTime(2026, 2, 1))] → `const DuplicateOf(2)`.
+  e. 'breaks an updatedAt tie with the higher id': [skill(4, 'Dart'), skill(9, 'Dart'), skill(6, 'Dart')] → `const DuplicateOf(9)`.
+  f. 'no match is NoDuplicate': find('Rust', [skill(1, 'Dart'), skill(2, 'Go')]) → `const NoDuplicate()`.
+  g. 'an empty list is NoDuplicate': find('Dart', const []) → `const NoDuplicate()`.
+3. Use `expect(actual, matcher)` with the const values directly.
+MUST: imports of flutter_test and the three package paths above; all seven tests.
+MUST NOT: invent other APIs, use mocks, add setUp.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

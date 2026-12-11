@@ -8,6 +8,7 @@ const List<Migration> appMigrations = [
   _createCertificates,
   _createNotes,
   _createGoals,
+  _createSkills,
 ];
 
 Future<void> _createCertificates(DatabaseExecutor db) async {
@@ -135,6 +136,50 @@ CREATE TABLE goal_tags (
   label TEXT NOT NULL,
   PRIMARY KEY (goal_id, position)
 )''',
+  ];
+  for (final statement in statements) {
+    await db.execute(statement);
+  }
+}
+
+Future<void> _createSkills(DatabaseExecutor db) async {
+  const statements = [
+    // last_used is a 'yyyy-MM-dd' calendar date, like goals.target_date.
+    '''
+CREATE TABLE skills (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  category TEXT,
+  level TEXT NOT NULL CHECK (level IN ('beginner', 'intermediate', 'advanced')),
+  years_of_experience INTEGER NOT NULL DEFAULT 0
+    CHECK (years_of_experience BETWEEN 0 AND 60),
+  last_used TEXT,
+  notes TEXT,
+  is_favorite INTEGER NOT NULL DEFAULT 0 CHECK (is_favorite IN (0, 1)),
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  deleted_at INTEGER
+)''',
+    '''
+CREATE INDEX skills_listing
+ON skills (deleted_at, updated_at, id)''',
+    '''
+CREATE TABLE skill_tags (
+  skill_id INTEGER NOT NULL REFERENCES skills(id) ON DELETE CASCADE,
+  position INTEGER NOT NULL,
+  label TEXT NOT NULL,
+  PRIMARY KEY (skill_id, position)
+)''',
+    // One row per link. Rows stay while either side is soft-deleted.
+    '''
+CREATE TABLE skill_certificates (
+  skill_id INTEGER NOT NULL REFERENCES skills(id) ON DELETE CASCADE,
+  certificate_id INTEGER NOT NULL REFERENCES certificates(id) ON DELETE CASCADE,
+  PRIMARY KEY (skill_id, certificate_id)
+)''',
+    '''
+CREATE INDEX skill_certificates_by_certificate
+ON skill_certificates (certificate_id)''',
   ];
   for (final statement in statements) {
     await db.execute(statement);

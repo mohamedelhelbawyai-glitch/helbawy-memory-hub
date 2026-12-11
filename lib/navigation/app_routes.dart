@@ -34,6 +34,13 @@ abstract final class AppRoutes {
 
   static String goalEdit(int id) => '${goal(id)}/edit';
 
+  static const skills = '/skills';
+  static const skillNew = '$skills/new';
+
+  static String skill(int id) => '$skills/$id';
+
+  static String skillEdit(int id) => '${skill(id)}/edit';
+
   static const _status = 'status';
   static const _goal = 'goal';
 

@@ -1,6 +1,6 @@
 {
-  "version": "1.0.6",
-  "updatedAt": "2026-12-10",
+  "version": "1.0.9",
+  "updatedAt": "2026-12-11",
   "features": [
     {
       "id": "FEAT-001",
@@ -46,6 +46,18 @@
       "status": "done",
       "contextFilePath": "specs/004-goals/feature_context.md",
       "notes": "WI-0005 completed 2026-12-10 (automated checks pass: format 0 changed/472, analyze 0 issues, 988 tests passed; verification specs/004-goals/verification.md; pending device QA: 11 items listed there, incl. app switcher lock, OS backup scope FR-008, SC-001 timing, airplane mode). Local SQLite migration 3 (goals, goal_milestones, goal_tags) in my_hub.db, soft delete, favorite keeps updated_at; zero new packages, no API, no platform change. Module lib/features/goals; Home uses only lib/shared/goal_overview. Plan exceptions E1-E4 (plan.md Complexity Tracking)."
+    },
+    {
+      "id": "FEAT-005",
+      "name": "Skills",
+      "shortDescription": "Add, list by category with a 3-step level indicator, view, edit, favorite, filter/sort and delete local skills with a 5-second Undo, linked certificates as evidence, and a Home row",
+      "dependencies": [
+        "FEAT-001",
+        "FEAT-002"
+      ],
+      "status": "done",
+      "contextFilePath": "specs/005-skills/feature_context.md",
+      "notes": "WI-0006 completed 2026-12-11 (automated checks pass: format 0 changed/571, analyze 0 issues, 1278 tests passed; verification specs/005-skills/verification.md; pending device QA: 8 items listed there, incl. SC-001 timing, real out-of-storage, OS backup scope FR-009, airplane mode SC-009, app switcher lock FR-007, visual SC-008, iOS build re-check IM-27; not committed). Local SQLite migration 4 (skills, skill_tags, skill_certificates) in my_hub.db, soft delete, favorite keeps updated_at; no API, no new package, permission or native change. Module lib/features/skills; certificate links via new lib/shared/certificate_lookup (Skills does not import Certificates), Home count via new lib/shared/skill_count. Plan exceptions E1-E5 (plan.md Complexity Tracking). U13 changes Home order to Certificates, Notes, Skills, Goals (amends 004 HOME-GO.1)."
     }
   ]
 }

@@ -16,6 +16,7 @@ class AppDateInput extends StatelessWidget {
     required this.onChanged,
     this.error,
     this.isOptional = false,
+    this.latest,
   });
 
   static final _first = DateTime(1900);
@@ -27,6 +28,9 @@ class AppDateInput extends StatelessWidget {
   final ValueChanged<DateTime?> onChanged;
   final String? error;
   final bool isOptional;
+
+  /// The last date the picker offers; far in the future when not given.
+  final DateTime? latest;
 
   @override
   Widget build(BuildContext context) {
@@ -65,11 +69,14 @@ class AppDateInput extends StatelessWidget {
 
   Future<void> _pick(BuildContext context) async {
     FocusScope.of(context).unfocus();
+    final last = latest ?? _last;
+    final wanted = value ?? today;
     final picked = await showDatePicker(
       context: context,
-      initialDate: value ?? today,
+      // A stored date after [last] (a changed clock) opens on [last].
+      initialDate: wanted.isAfter(last) ? last : wanted,
       firstDate: _first,
-      lastDate: _last,
+      lastDate: last,
     );
     if (picked != null) onChanged(picked);
   }

@@ -1,0 +1,13 @@
+ROLE: Dart test writer for a Flutter app.
+GOAL: Write test/features/skills/domain/validate_skill_test.dart, the Skills copy of the attached validate_goal_test.dart.
+CONTEXT: Package name is my_hub. Classes under test: `ValidateSkill` (const constructor, `Set<SkillError> call(SkillDraft draft)`) and `enum SkillError { nameRequired }` in package:my_hub/features/skills/domain/usecases/validate_skill.dart. `SkillDraft` (const constructor with optional named `name`, default '') is in package:my_hub/features/skills/domain/entities/skill_draft.dart.
+INPUT: validate_goal_test.dart = pattern to copy exactly, renaming Goal to Skill and title to name.
+STEPS:
+1. Same imports as the pattern with the Skills paths above.
+2. `const validate = ValidateSkill();` and `group('ValidateSkill', ...)`.
+3. Test 'an empty or spaces-only name is required': `validate(const SkillDraft())` and `validate(const SkillDraft(name: '   \n\t'))` both equal `{SkillError.nameRequired}`.
+4. Test 'any name passes': `validate(const SkillDraft(name: 'Dart'))` isEmpty.
+MUST: exactly these names.
+MUST NOT: add other tests or imports.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

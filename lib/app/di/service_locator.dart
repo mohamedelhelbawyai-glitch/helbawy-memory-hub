@@ -6,6 +6,7 @@ import '../../features/certificates/data/datasources/certificate_local_datasourc
 import '../../features/certificates/data/datasources/certificate_sharing_gateway.dart';
 import '../../features/certificates/data/repositories/attachment_repository_impl.dart';
 import '../../features/certificates/data/repositories/certificate_count_impl.dart';
+import '../../features/certificates/data/repositories/certificate_lookup_impl.dart';
 import '../../features/certificates/data/repositories/certificate_repository_impl.dart';
 import '../../features/certificates/domain/repositories/attachment_repository.dart';
 import '../../features/certificates/domain/repositories/certificate_repository.dart';
@@ -54,6 +55,7 @@ import '../../features/goals/presentation/bloc/goals_list_cubit.dart';
 import '../../features/home/presentation/bloc/home_certificates_cubit.dart';
 import '../../features/home/presentation/bloc/home_goals_cubit.dart';
 import '../../features/home/presentation/bloc/home_goals_in_progress_cubit.dart';
+import '../../features/home/presentation/bloc/home_skills_cubit.dart';
 import '../../features/home/presentation/bloc/home_notes_cubit.dart';
 import '../../features/notes/presentation/bloc/note_deletion_cubit.dart';
 import '../../features/notes/presentation/bloc/note_detail_cubit.dart';
@@ -81,6 +83,26 @@ import '../../features/notes/domain/usecases/validate_note.dart';
 import '../../features/notes/domain/usecases/validate_note_link.dart';
 import '../../features/notes/domain/usecases/watch_note_drafts.dart';
 import '../../features/notes/domain/usecases/watch_notes.dart';
+import '../../features/skills/data/datasources/skill_local_datasource.dart';
+import '../../features/skills/data/repositories/skill_count_impl.dart';
+import '../../features/skills/data/repositories/skill_repository_impl.dart';
+import '../../features/skills/domain/repositories/skill_repository.dart';
+import '../../features/skills/domain/usecases/delete_skill.dart';
+import '../../features/skills/domain/usecases/find_duplicate_skill.dart';
+import '../../features/skills/domain/usecases/get_skill.dart';
+import '../../features/skills/domain/usecases/load_linkable_certificates.dart';
+import '../../features/skills/domain/usecases/load_skills.dart';
+import '../../features/skills/domain/usecases/restore_skill.dart';
+import '../../features/skills/domain/usecases/save_new_skill.dart';
+import '../../features/skills/domain/usecases/set_skill_favorite.dart';
+import '../../features/skills/domain/usecases/update_skill.dart';
+import '../../features/skills/domain/usecases/validate_skill.dart';
+import '../../features/skills/domain/usecases/watch_skills.dart';
+import '../../features/skills/presentation/bloc/linkable_certificates_cubit.dart';
+import '../../features/skills/presentation/bloc/skill_deletion_cubit.dart';
+import '../../features/skills/presentation/bloc/skill_detail_cubit.dart';
+import '../../features/skills/presentation/bloc/skill_form_bloc.dart';
+import '../../features/skills/presentation/bloc/skills_list_cubit.dart';
 import '../../features/welcome/presentation/bloc/welcome_cubit.dart';
 import '../../handlers/biometric_handler.dart';
 import '../../handlers/database/app_database.dart';
@@ -92,6 +114,7 @@ import '../../handlers/secure_storage_handler.dart';
 import '../../shared/blocs/app_lock/app_lock_bloc.dart';
 import '../../shared/blocs/settings/settings_cubit.dart';
 import '../../shared/certificate_count/domain/certificate_count.dart';
+import '../../shared/certificate_lookup/domain/repositories/certificate_lookup.dart';
 import '../../shared/goal_overview/domain/repositories/goal_count.dart';
 import '../../shared/goal_overview/domain/repositories/goals_in_progress.dart';
 import '../../shared/link_opener/data/datasources/link_opener_gateway.dart';
@@ -124,6 +147,7 @@ import '../../shared/security/domain/usecases/set_preview_privacy.dart';
 import '../../shared/security/domain/usecases/should_lock_after_background.dart';
 import '../../shared/security/domain/usecases/unlock_with_biometrics.dart';
 import '../../shared/security/domain/usecases/verify_pin.dart';
+import '../../shared/skill_count/domain/skill_count.dart';
 
 /// Wires the app together: handlers, repositories, use cases, state holders.
 ///
@@ -145,6 +169,9 @@ void registerDependencies(
   NoteDraftRepository? noteDrafts,
   NoteCount? noteCount,
   GoalRepository? goals,
+  CertificateLookup? certificateLookup,
+  SkillRepository? skills,
+  SkillCount? skillCount,
 }) {
   locator
     ..registerSingleton<Clock>(clock ?? DateTime.now)
@@ -175,6 +202,7 @@ void registerDependencies(
     certificates: certificates,
     attachments: attachments,
     count: certificateCount,
+    lookup: certificateLookup,
     sharing: sharing,
     linkOpener: linkOpener,
   );
@@ -185,13 +213,16 @@ void registerDependencies(
     count: noteCount,
   );
   _registerGoalData(locator, goals: goals);
+  _registerSkillData(locator, skills: skills, count: skillCount);
   _registerUseCases(locator);
   _registerCertificateUseCases(locator);
   _registerNoteUseCases(locator);
   _registerGoalUseCases(locator);
+  _registerSkillUseCases(locator);
   _registerStateHolders(locator);
   _registerCertificateStateHolders(locator);
   _registerGoalStateHolders(locator);
+  _registerSkillStateHolders(locator);
 }
 
 void _registerLocalData(GetIt locator, LocalData? localData) {
@@ -210,6 +241,7 @@ void _registerCertificateData(
   CertificateRepository? certificates,
   AttachmentRepository? attachments,
   CertificateCount? count,
+  CertificateLookup? lookup,
   CertificateSharing? sharing,
   LinkOpener? linkOpener,
 }) {
@@ -236,6 +268,9 @@ void _registerCertificateData(
     )
     ..registerLazySingleton<CertificateCount>(
       () => count ?? CertificateCountImpl(locator()),
+    )
+    ..registerLazySingleton<CertificateLookup>(
+      () => lookup ?? CertificateLookupImpl(locator()),
     )
     ..registerLazySingleton<CertificateSharing>(
       () => sharing ?? const DeviceCertificateSharing(),
@@ -519,4 +554,76 @@ void _registerStateHolders(GetIt locator) {
     )
     ..registerFactory(() => PinSetupBloc(createPin: locator()))
     ..registerFactory(WelcomeCubit.new);
+}
+
+void _registerSkillData(
+  GetIt locator, {
+  SkillRepository? skills,
+  SkillCount? count,
+}) {
+  locator
+    ..registerLazySingleton(() => SkillLocalDatasource(locator()))
+    ..registerLazySingleton<SkillRepository>(
+      () =>
+          skills ??
+          SkillRepositoryImpl(locator(), locator(), locator(), locator()),
+    )
+    ..registerLazySingleton<SkillCount>(
+      () => count ?? SkillCountImpl(locator()),
+    );
+}
+
+void _registerSkillUseCases(GetIt locator) {
+  locator
+    ..registerFactory(() => LoadSkills(locator()))
+    ..registerFactory(() => WatchSkills(locator()))
+    ..registerFactory(() => GetSkill(locator()))
+    ..registerFactory(() => SaveNewSkill(locator()))
+    ..registerFactory(() => UpdateSkill(locator()))
+    ..registerFactory(() => SetSkillFavorite(locator()))
+    ..registerFactory(() => DeleteSkill(locator()))
+    ..registerFactory(() => RestoreSkill(locator()))
+    ..registerFactory(() => FindDuplicateSkill(locator()))
+    ..registerFactory(() => LoadLinkableCertificates(locator()))
+    ..registerFactory(() => const ValidateSkill());
+}
+
+void _registerSkillStateHolders(GetIt locator) {
+  locator
+    ..registerFactory(() => HomeSkillsCubit(locator()))
+    ..registerFactory(
+      () => SkillsListCubit(
+        loadSkills: locator(),
+        watchSkills: locator(),
+        setFavorite: locator(),
+      ),
+    )
+    ..registerFactoryParam<SkillDetailCubit, int, void>(
+      (id, _) => SkillDetailCubit(
+        id,
+        getSkill: locator(),
+        watchSkills: locator(),
+        setFavorite: locator(),
+      ),
+    )
+    ..registerFactoryParam<SkillFormBloc, int?, void>(
+      (id, _) => SkillFormBloc(
+        getSkill: locator(),
+        saveNewSkill: locator(),
+        updateSkill: locator(),
+        validate: locator(),
+        findDuplicate: locator(),
+        skillId: id,
+      ),
+    )
+    ..registerFactory(
+      () => LinkableCertificatesCubit(loadCertificates: locator()),
+    )
+    ..registerFactory(
+      () => SkillDeletionCubit(
+        deleteSkill: locator(),
+        restoreSkill: locator(),
+        clock: locator(),
+      ),
+    );
 }

@@ -28,6 +28,7 @@ import '../features/goals/presentation/pages/goals_list_page.dart';
 import '../features/home/presentation/bloc/home_certificates_cubit.dart';
 import '../features/home/presentation/bloc/home_goals_cubit.dart';
 import '../features/home/presentation/bloc/home_goals_in_progress_cubit.dart';
+import '../features/home/presentation/bloc/home_skills_cubit.dart';
 import '../features/home/presentation/bloc/home_notes_cubit.dart';
 import '../features/home/presentation/pages/home_page.dart';
 import '../features/notes/presentation/bloc/note_detail_cubit.dart';
@@ -37,6 +38,13 @@ import '../features/notes/presentation/pages/note_detail_page.dart';
 import '../features/notes/presentation/pages/note_form_page.dart';
 import '../features/notes/presentation/pages/notes_list_page.dart';
 import '../features/settings/presentation/pages/settings_page.dart';
+import '../features/skills/presentation/bloc/linkable_certificates_cubit.dart';
+import '../features/skills/presentation/bloc/skill_detail_cubit.dart';
+import '../features/skills/presentation/bloc/skill_form_bloc.dart';
+import '../features/skills/presentation/bloc/skills_list_cubit.dart';
+import '../features/skills/presentation/pages/skill_detail_page.dart';
+import '../features/skills/presentation/pages/skill_form_page.dart';
+import '../features/skills/presentation/pages/skills_list_page.dart';
 import '../features/welcome/presentation/bloc/welcome_cubit.dart';
 import '../features/welcome/presentation/pages/welcome_page.dart';
 import '../shared/blocs/app_lock/app_lock_bloc.dart';
@@ -157,6 +165,55 @@ GoRouter buildAppRouter({
       ),
     ],
   );
+  final skills = GoRoute(
+    path: _under(AppRoutes.home, AppRoutes.skills),
+    builder: (context, state) => BlocProvider(
+      create: (_) => locator<SkillsListCubit>()..load(),
+      child: const SkillsListPage(),
+    ),
+    routes: [
+      // Before `:id`, which would otherwise take "new" for an id.
+      GoRoute(
+        path: _under(AppRoutes.skills, AppRoutes.skillNew),
+        parentNavigatorKey: rootNavigator,
+        builder: (context, state) => MultiBlocProvider(
+          providers: [
+            BlocProvider(create: (_) => locator<SkillFormBloc>(param1: null)),
+            BlocProvider(create: (_) => locator<LinkableCertificatesCubit>()),
+          ],
+          child: SkillFormPage(clock: clock),
+        ),
+      ),
+      GoRoute(
+        path: ':id',
+        builder: (context, state) => BlocProvider(
+          key: ValueKey(idOf(state)),
+          create: (_) => locator<SkillDetailCubit>(param1: idOf(state))..load(),
+          child: const SkillDetailPage(),
+        ),
+        routes: [
+          GoRoute(
+            path: 'edit',
+            parentNavigatorKey: rootNavigator,
+            builder: (context, state) => MultiBlocProvider(
+              key: ValueKey(idOf(state)),
+              providers: [
+                BlocProvider(
+                  create: (_) =>
+                      locator<SkillFormBloc>(param1: idOf(state))
+                        ..add(const SkillFormStartedEvent()),
+                ),
+                BlocProvider(
+                  create: (_) => locator<LinkableCertificatesCubit>(),
+                ),
+              ],
+              child: SkillFormPage(clock: clock),
+            ),
+          ),
+        ],
+      ),
+    ],
+  );
   final certificates = GoRoute(
     path: _under(AppRoutes.home, AppRoutes.certificates),
     builder: (context, state) => BlocProvider(
@@ -234,6 +291,9 @@ GoRouter buildAppRouter({
                       create: (_) => locator<HomeNotesCubit>()..load(),
                     ),
                     BlocProvider(
+                      create: (_) => locator<HomeSkillsCubit>()..load(),
+                    ),
+                    BlocProvider(
                       create: (_) => locator<HomeGoalsCubit>()..load(),
                     ),
                     BlocProvider(
@@ -243,7 +303,7 @@ GoRouter buildAppRouter({
                   ],
                   child: HomePage(clock: clock),
                 ),
-                routes: [certificates, notes, goals],
+                routes: [certificates, notes, skills, goals],
               ),
             ],
           ),

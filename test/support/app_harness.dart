@@ -9,6 +9,7 @@ import 'certificate_fakes.dart';
 import 'fakes.dart';
 import 'goal_fakes.dart';
 import 'note_fakes.dart';
+import 'skill_fakes.dart';
 
 class AppHarness {
   AppHarness(this.tester) {
@@ -27,7 +28,20 @@ class AppHarness {
   final notes = FakeNoteRepository();
   late final noteDrafts = FakeNoteDraftRepository(notes: notes);
   final goals = FakeGoalRepository();
-  late final localData = FakeLocalData(certificates, notes, noteDrafts, goals);
+  late final skills = FakeSkillRepository()
+    ..followCertificates(
+      visibleIds: () => {
+        for (final certificate in certificates.items) certificate.id,
+      },
+      changes: certificates.changes,
+    );
+  late final localData = FakeLocalData(
+    certificates,
+    notes,
+    noteDrafts,
+    goals,
+    skills,
+  );
 
   /// Replaces the preference store, for example with one that cannot write.
   PreferencesHandler? preferences;
@@ -70,6 +84,7 @@ class AppHarness {
       notes: notes,
       noteDrafts: noteDrafts,
       goals: goals,
+      skills: skills,
     );
     final preferences = this.preferences;
     if (preferences != null) {

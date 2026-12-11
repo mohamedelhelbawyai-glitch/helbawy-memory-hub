@@ -1,0 +1,17 @@
+/* Layout: 1200px container, 12 columns, breakpoints, gutters, z-index layers. */
+:root{
+--container-max:1200px;--grid-columns:12; /* @kind other */
+--grid-gap:24px;
+--bp-sm:640px;--bp-md:768px;--bp-lg:1024px;--bp-xl:1280px;
+--gutter:16px;
+--header-height:64px;--statusbar-height:32px;
+--touch-target:40px;
+--z-base:0; /* @kind other */
+--z-sticky:100; /* @kind other */
+--z-dropdown:200; /* @kind other */
+--z-modal:300; /* @kind other */
+--z-toast:400; /* @kind other */
+
+}
+@media (min-width:768px){:root{--gutter:24px}}
+@media (min-width:1280px){:root{--gutter:40px}}

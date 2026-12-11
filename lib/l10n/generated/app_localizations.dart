@@ -1711,6 +1711,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing in this list matches those filters. Try fewer filters or a shorter word.'**
   String get listNoMatchesBody;
+
+  /// Section title for the user's skills list
+  ///
+  /// In en, this message translates to:
+  /// **'Skills'**
+  String get skillsTitle;
+
+  /// Subtitle explaining the purpose of the skills section
+  ///
+  /// In en, this message translates to:
+  /// **'What you can do, and how far along you are.'**
+  String get skillsTagline;
+
+  /// Button text to add a new skill entry
+  ///
+  /// In en, this message translates to:
+  /// **'Add skill'**
+  String get skillsAdd;
+
+  /// Header text for the screen when adding a new skill
+  ///
+  /// In en, this message translates to:
+  /// **'New skill'**
+  String get skillsNewTitle;
+
+  /// Header text for the screen when editing an existing skill
+  ///
+  /// In en, this message translates to:
+  /// **'Edit skill'**
+  String get skillsEditTitle;
+
+  /// Heading displayed when no skills are available
+  ///
+  /// In en, this message translates to:
+  /// **'No skills yet'**
+  String get skillsEmptyTitle;
+
+  /// Instructional text explaining how to add the first skill
+  ///
+  /// In en, this message translates to:
+  /// **'Add a skill to follow your progress.'**
+  String get skillsEmptyBody;
+
+  /// Placeholder example text for the name field
+  ///
+  /// In en, this message translates to:
+  /// **'Public speaking'**
+  String get skillsHintName;
+
+  /// Placeholder example text for the category field
+  ///
+  /// In en, this message translates to:
+  /// **'Soft skills'**
+  String get skillsHintCategory;
+
+  /// Placeholder example text for the notes field
+  ///
+  /// In en, this message translates to:
+  /// **'How you practise, what is next'**
+  String get skillsHintNotes;
+
+  /// Label for the input field where the user enters the skill name
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get fieldName;
+
+  /// Label for the dropdown or input field to select a category
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get fieldCategory;
+
+  /// Label for the dropdown or input field to select the proficiency level
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get fieldLevel;
+
+  /// Label for the input field to enter years of experience
+  ///
+  /// In en, this message translates to:
+  /// **'Years of experience'**
+  String get fieldYearsOfExperience;
+
+  /// Label for the date picker or text field showing last usage
+  ///
+  /// In en, this message translates to:
+  /// **'Last used'**
+  String get fieldLastUsed;
+
+  /// Label for the multi-line text area for additional notes
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get fieldNotes;
+
+  /// Error message stating a name is mandatory to save
+  ///
+  /// In en, this message translates to:
+  /// **'Add a name to save this.'**
+  String get nameRequired;
+
+  /// Option label representing beginner proficiency level
+  ///
+  /// In en, this message translates to:
+  /// **'Beginner'**
+  String get skillLevelBeginner;
+
+  /// Option label representing intermediate proficiency level
+  ///
+  /// In en, this message translates to:
+  /// **'Intermediate'**
+  String get skillLevelIntermediate;
+
+  /// Option label representing advanced proficiency level
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get skillLevelAdvanced;
+
+  /// Accessibility string announcing the current level name to screen readers
+  ///
+  /// In en, this message translates to:
+  /// **'Level: {level}'**
+  String skillLevelSemantics(String level);
+
+  /// Pluralized text displaying the number of years of experience
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =0{0 years} one{1 year} other{{n} years}}'**
+  String skillYears(int n);
+
+  /// Button or link text indicating less than expected experience
+  ///
+  /// In en, this message translates to:
+  /// **'Less'**
+  String get skillYearsLess;
+
+  /// Button or link text indicating more than expected experience
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get skillYearsMore;
+
+  /// Display text when no category is selected for a skill
+  ///
+  /// In en, this message translates to:
+  /// **'No category'**
+  String get skillNoCategory;
+
+  /// Placeholder text displayed in an empty value field
+  ///
+  /// In en, this message translates to:
+  /// **'—'**
+  String get skillNoValue;
+
+  /// Alert title informing the user of a duplicate skill name
+  ///
+  /// In en, this message translates to:
+  /// **'You already have this skill'**
+  String get skillDuplicateTitle;
+
+  /// Alert message asking whether to open existing or save new, using {name}
+  ///
+  /// In en, this message translates to:
+  /// **'A skill named “{name}” already exists. Open it, or save this one anyway?'**
+  String skillDuplicateBody(String name);
+
+  /// Button text to open the existing skill with the same name
+  ///
+  /// In en, this message translates to:
+  /// **'Open existing skill'**
+  String get skillOpenExisting;
+
+  /// Button text to save the new skill despite the duplicate name
+  ///
+  /// In en, this message translates to:
+  /// **'Save anyway'**
+  String get skillSaveAnyway;
+
+  /// Button text to initiate linking a certificate to a skill
+  ///
+  /// In en, this message translates to:
+  /// **'Link certificate'**
+  String get skillLinkCertificate;
+
+  /// Header title for the sheet listing available certificates
+  ///
+  /// In en, this message translates to:
+  /// **'Link certificates'**
+  String get skillLinkSheetTitle;
+
+  /// Confirmation message or button indicating certificates are linked
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get skillLinkDone;
+
+  /// Instruction telling the user to add a certificate before linking
+  ///
+  /// In en, this message translates to:
+  /// **'Add a certificate first, then link it here.'**
+  String get skillLinkEmptyBody;
+
+  /// Section header displaying the list of linked certificates
+  ///
+  /// In en, this message translates to:
+  /// **'Linked certificates'**
+  String get skillLinkedCertificates;
+
+  /// Button text to remove a specific certificate link
+  ///
+  /// In en, this message translates to:
+  /// **'Remove link'**
+  String get skillRemoveLink;
+
+  /// Filter option text for sorting skills alphabetically by name
+  ///
+  /// In en, this message translates to:
+  /// **'Name A to Z'**
+  String get skillsSortName;
+
+  /// Message displayed when no skills match the current filters
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in this list matches those filters. Try fewer filters.'**
+  String get skillsNoMatchesBody;
+
+  /// Button text to add a skill to the favorites list
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favorites'**
+  String get skillFavoriteAdd;
+
+  /// Button text to remove a skill from the favorites list
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favorites'**
+  String get skillFavoriteRemove;
 }
 
 class _AppLocalizationsDelegate

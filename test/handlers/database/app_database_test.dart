@@ -24,10 +24,10 @@ void main() {
   Future<int> rows(AppDatabase database) async =>
       (await (await database.open()).query('file_cleanup')).length;
 
-  test('creates schema version 3 and marks it with the sidecar', () async {
+  test('creates schema version 4 and marks it with the sidecar', () async {
     final db = await storage.database().open();
 
-    expect(await db.getVersion(), 3);
+    expect(await db.getVersion(), 4);
     final tables = await db.query('sqlite_master', columns: ['name']);
     expect(
       tables.map((row) => row['name']),
@@ -45,6 +45,11 @@ void main() {
         'goals_listing',
         'goal_milestones',
         'goal_tags',
+        'skills',
+        'skills_listing',
+        'skill_tags',
+        'skill_certificates',
+        'skill_certificates_by_certificate',
       ]),
     );
     expect(storage.sidecar.existsSync(), isTrue);
@@ -199,7 +204,9 @@ void main() {
     });
     await v2.close();
 
-    final v3Db = await storage.database().open();
+    final v3Db = await storage
+        .database(migrations: appMigrations.take(3).toList())
+        .open();
     expect(await v3Db.getVersion(), 3);
     final tables = await v3Db.query('sqlite_master', columns: ['name']);
     expect(
@@ -275,6 +282,139 @@ void main() {
     await db.delete('goals', where: 'id = ?', whereArgs: [goalId]);
     expect(await db.query('goal_milestones'), isEmpty);
     expect(await db.query('goal_tags'), isEmpty);
+  });
+
+  test(
+    'upgrades from v3 to v4 keeping certificates, notes and goals',
+    () async {
+      final v3 = storage.database(migrations: appMigrations.take(3).toList());
+      final v3Db = await v3.open();
+      expect(await v3Db.getVersion(), 3);
+      await v3Db.insert('certificates', {
+        'title': 'Cloud',
+        'issuer': 'Academy',
+        'issue_date': '2025-03-14',
+        'created_at': 1000,
+        'updated_at': 1000,
+      });
+      await v3Db.insert('notes', {
+        'title': 'Idea',
+        'body': 'B',
+        'note_type': 'idea',
+        'created_at': 1000,
+        'updated_at': 1000,
+      });
+      await v3Db.insert('goals', {
+        'title': 'Read',
+        'status': 'planned',
+        'progress': 0,
+        'created_at': 1000,
+        'updated_at': 1000,
+      });
+      await v3.close();
+
+      final v4Db = await storage.database().open();
+      expect(await v4Db.getVersion(), 4);
+      final tables = await v4Db.query('sqlite_master', columns: ['name']);
+      expect(
+        tables.map((row) => row['name']),
+        containsAll([
+          'skills',
+          'skills_listing',
+          'skill_tags',
+          'skill_certificates',
+          'skill_certificates_by_certificate',
+        ]),
+      );
+      expect((await v4Db.query('certificates')).single['title'], 'Cloud');
+      expect((await v4Db.query('notes')).single['title'], 'Idea');
+      expect((await v4Db.query('goals')).single['title'], 'Read');
+    },
+  );
+
+  group('skills constraints', () {
+    late Database db;
+
+    Map<String, Object?> skill({
+      String level = 'beginner',
+      int years = 0,
+      int favorite = 0,
+    }) => {
+      'name': 'Dart',
+      'level': level,
+      'years_of_experience': years,
+      'is_favorite': favorite,
+      'created_at': 1,
+      'updated_at': 1,
+    };
+
+    Future<int> certificate() => db.insert('certificates', {
+      'title': 'Cloud',
+      'issuer': 'Academy',
+      'issue_date': '2025-03-14',
+      'created_at': 1,
+      'updated_at': 1,
+    });
+
+    setUp(() async => db = await storage.database().open());
+
+    test('reject an unknown level', () async {
+      await expectLater(
+        db.insert('skills', skill(level: 'expert')),
+        throwsA(isA<DatabaseException>()),
+      );
+    });
+
+    test('reject years outside 0 to 60', () async {
+      await expectLater(
+        db.insert('skills', skill(years: -1)),
+        throwsA(isA<DatabaseException>()),
+      );
+      await expectLater(
+        db.insert('skills', skill(years: 61)),
+        throwsA(isA<DatabaseException>()),
+      );
+      await db.insert('skills', skill(years: 60));
+    });
+
+    test('reject a favorite flag other than 0 or 1', () async {
+      await expectLater(
+        db.insert('skills', skill(favorite: 2)),
+        throwsA(isA<DatabaseException>()),
+      );
+    });
+
+    test('reject a second identical certificate link', () async {
+      final skillId = await db.insert('skills', skill());
+      final certificateId = await certificate();
+      final link = {'skill_id': skillId, 'certificate_id': certificateId};
+      await db.insert('skill_certificates', link);
+
+      await expectLater(
+        db.insert('skill_certificates', link),
+        throwsA(isA<DatabaseException>()),
+      );
+    });
+
+    test('deleting a skill row removes its tags and links', () async {
+      final skillId = await db.insert('skills', skill());
+      final certificateId = await certificate();
+      await db.insert('skill_tags', {
+        'skill_id': skillId,
+        'position': 0,
+        'label': 'mobile',
+      });
+      await db.insert('skill_certificates', {
+        'skill_id': skillId,
+        'certificate_id': certificateId,
+      });
+
+      await db.delete('skills', where: 'id = ?', whereArgs: [skillId]);
+
+      expect(await db.query('skill_tags'), isEmpty);
+      expect(await db.query('skill_certificates'), isEmpty);
+      expect(await db.query('certificates'), hasLength(1));
+    });
   });
 
   test('turns foreign keys on and keeps temporary data in memory', () async {

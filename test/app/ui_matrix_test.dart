@@ -9,10 +9,14 @@ import 'package:my_hub/features/goals/presentation/widgets/goal_milestone_row.da
 import 'package:my_hub/features/home/presentation/widgets/home_certificates_row.dart';
 import 'package:my_hub/features/home/presentation/widgets/home_goals_row.dart';
 import 'package:my_hub/features/home/presentation/widgets/home_notes_row.dart';
+import 'package:my_hub/features/home/presentation/widgets/home_skills_row.dart';
 import 'package:my_hub/features/notes/domain/entities/note_draft.dart';
 import 'package:my_hub/features/notes/presentation/widgets/note_row.dart';
+import 'package:my_hub/features/skills/domain/entities/skill_level.dart';
+import 'package:my_hub/features/skills/presentation/bloc/skill_form_bloc.dart';
 import 'package:my_hub/l10n/generated/app_localizations.dart';
 import 'package:my_hub/shared/goal_overview/domain/entities/goal_status.dart';
+import 'package:my_hub/shared/widgets/tag_editor.dart';
 
 import '../support/app_harness.dart';
 import '../support/certificate_fakes.dart';
@@ -20,6 +24,7 @@ import '../support/certificate_form.dart';
 import '../support/fakes.dart';
 import '../support/goal_fakes.dart';
 import '../support/note_fakes.dart';
+import '../support/skill_fakes.dart';
 
 /// Walks every screen on a small phone with large text. A clipped or
 /// overflowing layout fails the test.
@@ -363,6 +368,113 @@ void main() {
           await app.close();
         });
 
+        testWidgets('skills screens fit: $name', (tester) async {
+          useDevice(tester);
+          seedFinishedOwner();
+          final app = AppHarness(tester);
+          app.certificates.items.add(
+            aCertificate(
+              id: 7,
+              title: 'A certificate with a long title ' * 2,
+              issuer: 'An issuer with a long name',
+            ),
+          );
+          app.skills.items.addAll([
+            aSkill(
+              name: 'A very long skill name that keeps on going ' * 3,
+              category: 'A category with a rather long name ' * 2,
+              level: SkillLevel.advanced,
+              yearsOfExperience: 11,
+              lastUsed: DateTime(2026, 11, 2),
+              notes: 'Practised every day for a long while. ' * 4,
+              tags: const ['a rather long tag name here', 'mobile', 'three'],
+              isFavorite: true,
+            ),
+            aSkill(id: 2, name: 'Figma', category: null, yearsOfExperience: 1),
+          ]);
+          app.skills.links[1] = [
+            aCertificateReference(
+              id: 7,
+              title: 'A certificate with a long title ' * 2,
+              issuer: 'An issuer with a long name',
+            ),
+          ];
+          await app.launch();
+          expect(find.byType(HomeSkillsRow), findsOneWidget);
+          await app.tap(find.byType(HomeSkillsRow));
+          expect(find.text('// ${l10n.skillNoCategory}'), findsOneWidget);
+          expect(find.text(l10n.skillYears(11)), findsOneWidget);
+          await app.tap(find.textContaining(l10n.listFilterSort));
+          expect(find.text('#mobile'), findsOneWidget);
+          await app.tapText(l10n.skillLevelBeginner);
+          await app.tapText(l10n.fieldLastUsed);
+          await app.tapText(l10n.listShowCount(0));
+          expect(find.text(l10n.listNoMatchesTitle), findsOneWidget);
+          expect(find.byType(InputChip), findsNWidgets(2));
+          await app.tap(find.widgetWithText(OutlinedButton, l10n.listClearAll));
+          await app.tap(find.textContaining('A very long skill name'));
+          expect(find.text(l10n.skillLevelAdvanced), findsOneWidget);
+          expect(
+            find.textContaining(language == 'ar' ? 'نوفمبر 2026' : 'Nov 2026'),
+            findsWidgets,
+          );
+          expect(find.textContaining(RegExp('[٠-٩]')), findsNothing);
+          await app.tap(find.byTooltip(l10n.editAction));
+          expect(find.text(l10n.skillsEditTitle), findsOneWidget);
+          for (final tag in ['five', 'six', 'seven', 'eight', 'nine']) {
+            await tester.enterText(
+              find.descendant(
+                of: find.byType(TagEditor),
+                matching: find.byType(TextField),
+              ),
+              tag,
+            );
+            await tester.pump();
+            await app.tapText(l10n.tagAdd);
+          }
+          await app.tapText(l10n.skillYearsMore);
+          await app.tapText(l10n.skillLinkCertificate);
+          expect(find.text(l10n.skillLinkSheetTitle), findsOneWidget);
+          await app.tapText(l10n.skillLinkDone);
+          await tester.enterText(
+            find.descendant(
+              of: find.byKey(const ValueKey(SkillTextField.name)),
+              matching: find.byType(TextField),
+            ),
+            'Figma',
+          );
+          await tester.pump();
+          await app.tapText(l10n.saveChanges);
+          expect(find.text(l10n.skillDuplicateTitle), findsOneWidget);
+          await app.tapText(l10n.skillSaveAnyway);
+          await app.dismissSnackBar();
+          await app.tap(find.byTooltip(l10n.deleteAction));
+          expect(find.text(l10n.deleteBody), findsOneWidget);
+          await tester.ensureVisible(find.text(l10n.deleteConfirm));
+          await app.pumpFrames();
+          await tester.tap(find.text(l10n.deleteConfirm));
+          await app.pumpFrames();
+          expect(find.text(l10n.undo), findsOneWidget);
+          await app.dismissSnackBar();
+          await app.tapText(l10n.skillsAdd);
+          expect(find.text(l10n.skillsNewTitle), findsOneWidget);
+          await app.tapText(l10n.skillLinkCertificate);
+          expect(find.byType(CheckboxListTile), findsOneWidget);
+          await app.tapText(l10n.skillLinkDone);
+          await app.close();
+        });
+
+        testWidgets('an empty Skills list fits: $name', (tester) async {
+          useDevice(tester);
+          seedFinishedOwner();
+          final app = AppHarness(tester);
+          await app.launch();
+          expect(find.byType(HomeSkillsRow), findsOneWidget);
+          await app.tap(find.byType(HomeSkillsRow));
+          expect(find.text(r'$ ls skills/ → 0'), findsOneWidget);
+          await app.close();
+        });
+
         testWidgets('goal badges, mixed text and save failures fit: $name', (
           tester,
         ) async {
@@ -445,4 +557,14 @@ void main() {
       }
     }
   }
+
+  test('Arabic year forms use Western digits and agree with the number', () {
+    final l10n = lookupAppLocalizations(const Locale('ar'));
+    expect(
+      [
+        for (final n in [0, 1, 2, 3, 11]) l10n.skillYears(n),
+      ],
+      ['0 سنة', 'سنة واحدة', 'سنتان', '3 سنوات', '11 سنة'],
+    );
+  });
 }
