@@ -1,13 +1,13 @@
 # home
 
 ## Purpose
-The landing screen: a command header and the "Certificates", "Notes", "Skills" and "Goals" rows, in that order, with their counts. An empty state shows above the rows while all four are empty. The app bar offers "Lock now" when the lock is on. Below the rows, "Goals in progress" lists up to three goals in progress.
+The landing screen: a command header and the "Certificates", "Notes", "Skills", "Goals" and "To learn" rows, in that order, with their counts. An empty state shows above the rows while all five are empty. The app bar offers "Lock now" when the lock is on. Below the rows, "Goals in progress" lists up to three goals in progress.
 
 ## Flows
 - User opens the app and sees the `CommandHeader` displaying "ls ~/memory" and the tagline.
-- The count states: placeholders while any count is read; the empty state above the rows only when all four are 0; the rows alone otherwise; one `StoredDataError` (retry all, reset) when any cannot be read.
-- Deleted certificates, notes, skills and goals are not counted; Undo counts them again.
-- Tapping a row opens its list (`/certificates`, `/notes`, `/skills` or `/goals`; Goals opens on In progress).
+- The count states: placeholders while any count is read; the empty state above the rows only when all five are 0; the rows alone otherwise; one `StoredDataError` (retry all, reset) when any cannot be read.
+- Deleted certificates, notes, skills, goals and learning topics are not counted; Undo counts them again.
+- Tapping a row opens its list (`/certificates`, `/notes`, `/skills`, `/goals` or `/learning`; Goals opens on In progress, To learn opens on To learn).
 - With the lock on, the lock button in `HomeAppBar` adds `AppLockLockNowEvent` to `AppLockBloc`.
 - "Goals in progress" (`// Goals in progress`): up to 3 In progress goals, most recently updated first, as the same rows as the Goals list (title, area and date, bar and percent, status and due badges, tags, star); hidden with none, while reading and on a read error (the areas show those); a fresh list after any change, delete or Undo.
 - Tapping a goal there pushes its detail; Back returns to Home. The star saves at once without reordering and goes back with "Could not save. Try again." when it fails.
@@ -18,6 +18,7 @@ The landing screen: a command header and the "Certificates", "Notes", "Skills" a
 - HomeNotesCubit: follows `NoteCount` the same way.
 - HomeSkillsCubit: follows `SkillCount` the same way.
 - HomeGoalsCubit: follows `GoalCount` the same way.
+- HomeLearningCubit: follows `LearningCount` the same way.
 - HomeGoalsInProgressCubit: follows `GoalsInProgress` (limit 3) and stars goals optimistically; loading again is the retry.
 
 ## Files
@@ -26,8 +27,9 @@ The landing screen: a command header and the "Certificates", "Notes", "Skills" a
 - home_notes_cubit.dart, home_notes_state.dart: the notes count and its states.
 - home_skills_cubit.dart, home_skills_state.dart: the skills count and its states.
 - home_goals_cubit.dart, home_goals_state.dart: the goals count and its states.
-- home_areas_section.dart: what shows in each state, from the four counts.
-- home_certificates_row.dart, home_notes_row.dart, home_skills_row.dart, home_goals_row.dart: the ways into certificates, notes, skills and goals.
+- home_learning_cubit.dart, home_learning_state.dart: the learning topics count and its states.
+- home_areas_section.dart: what shows in each state, from the five counts.
+- home_certificates_row.dart, home_notes_row.dart, home_skills_row.dart, home_goals_row.dart, home_learning_row.dart: the ways into certificates, notes, skills, goals and To learn.
 - home_app_bar.dart: App bar widget that reads lock state and exposes the lock action.
 - home_goals_in_progress_cubit.dart, home_goals_in_progress_state.dart: the goals in progress and their states.
 - home_goals_in_progress_section.dart: the "Goals in progress" section.
@@ -38,6 +40,7 @@ The landing screen: a command header and the "Certificates", "Notes", "Skills" a
 - lib/shared/note_count/domain/note_count.dart (the only link to notes)
 - lib/shared/skill_count/domain/skill_count.dart (the only link to skills)
 - lib/shared/goal_overview/ (`GoalCount`, `GoalsInProgress` and the shared `GoalSummaryRow`; the only link to goals)
+- lib/shared/learning_count/domain/learning_count.dart (the only link to learning)
 - lib/shared/widgets/stored_data_error.dart
 - lib/shared/widgets/shimmer_container.dart
 - lib/shared/widgets/command_header.dart
@@ -48,4 +51,4 @@ The landing screen: a command header and the "Certificates", "Notes", "Skills" a
 - lib/shared/widgets/today_builder.dart
 
 ## Status
-Built in WI-0002 (`specs/001-welcome-home-lock/`); Notes row added in WI-0004; Goals row added in WI-0005. Skills row added in WI-0006 (U13: order Certificates, Notes, Skills, Goals). On-device biometric checks are pending. "Goals in progress" added in WI-0005 Slice B.
+Built in WI-0002 (`specs/001-welcome-home-lock/`); Notes row added in WI-0004; Goals row added in WI-0005. Skills row added in WI-0006 (U13: order Certificates, Notes, Skills, Goals). To learn row added in WI-0007 (5th row below Goals; empty only when all five areas are 0). On-device biometric checks are pending. "Goals in progress" added in WI-0005 Slice B.

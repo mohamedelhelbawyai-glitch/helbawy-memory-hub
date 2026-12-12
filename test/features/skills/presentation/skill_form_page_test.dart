@@ -8,6 +8,7 @@ import 'package:my_hub/features/skills/domain/entities/skill_level.dart';
 import 'package:my_hub/features/skills/presentation/bloc/skill_form_bloc.dart';
 import 'package:my_hub/l10n/generated/app_localizations.dart';
 import 'package:my_hub/navigation/app_routes.dart';
+import 'package:my_hub/shared/skill_lookup/domain/entities/skill_prefill.dart';
 import 'package:my_hub/shared/widgets/layout/app_navigation_bar.dart';
 import 'package:my_hub/shared/widgets/storage_full_banner.dart';
 import 'package:my_hub/shared/widgets/tag_editor.dart';
@@ -366,5 +367,136 @@ void main() {
     await app.tap(find.byTooltip(l10n.skillRemoveLink));
     expect(find.text('Flutter expert'), findsNothing);
     await app.close();
+  });
+
+  group('prefilled returnId flow', () {
+    Future<(AppHarness, Future<int?>)> pushPrefilled(
+      WidgetTester tester, {
+      required SkillPrefill prefill,
+      void Function(AppHarness app)? arrange,
+    }) async {
+      seedFinishedOwner();
+      final app = AppHarness(tester);
+      arrange?.call(app);
+      await app.launch();
+      routerOf(tester).go(AppRoutes.skills);
+      await tester.pumpAndSettle();
+      final result = routerOf(tester)
+          .push<int>(AppRoutes.skillNew, extra: prefill);
+      await tester.pumpAndSettle();
+      return (app, result);
+    }
+
+    testWidgets(
+      'displays pre-filled Name, Notes, Level = Beginner, leaves without Discard when untouched, asks Discard after edit',
+      (tester) async {
+        final (app, result) = await pushPrefilled(
+          tester,
+          prefill: const SkillPrefill(
+            name: 'Dart isolates',
+            notes: 'Spawn and SendPort',
+          ),
+        );
+
+        expect(find.text('Dart isolates'), findsOneWidget);
+        expect(find.text('Spawn and SendPort'), findsOneWidget);
+        expect(
+          tester
+              .widget<SegmentedButton<SkillLevel>>(
+                find.byType(SegmentedButton<SkillLevel>),
+              )
+              .selected,
+          {SkillLevel.beginner},
+        );
+
+        // Untouched Cancel leaves without Discard dialog and resolves null.
+        await app.tapText(l10n.cancel);
+        expect(find.text(l10n.discardTitle), findsNothing);
+        expect(await result, isNull);
+
+        // Edited pre-filled form asks Discard on Cancel.
+        final second = routerOf(tester).push<int>(
+          AppRoutes.skillNew,
+          extra: const SkillPrefill(name: 'Dart isolates', notes: 'Initial'),
+        );
+        await tester.pumpAndSettle();
+        await type(tester, input(SkillTextField.notes), 'Edited');
+        await app.tapText(l10n.cancel);
+        expect(find.text(l10n.discardTitle), findsOneWidget);
+        await app.tapText(l10n.discard);
+        expect(await second, isNull);
+
+        await app.close();
+      },
+    );
+
+    testWidgets('Save under returnId shows Saved and pops created skillId', (
+      tester,
+    ) async {
+      final (app, result) = await pushPrefilled(
+        tester,
+        prefill: const SkillPrefill(name: 'Dart isolates', notes: 'Notes'),
+      );
+
+      await app.tapText(l10n.save);
+
+      expect(find.text(l10n.savedTitle), findsOneWidget);
+      final savedId = await result;
+      expect(savedId, isNotNull);
+      expect(app.skills.items.single.id, savedId);
+      expect(app.skills.items.single.name, 'Dart isolates');
+      expect(app.skills.items.single.notes, 'Notes');
+      await app.close();
+    });
+
+    testWidgets(
+      'duplicate Save anyway pops new id; Open existing skips Discard when untouched and asks Discard when edited',
+      (tester) async {
+        final (app, untouchedResult) = await pushPrefilled(
+          tester,
+          prefill: const SkillPrefill(name: 'Dart', notes: 'Prefilled'),
+          arrange: (app) => app.skills.items.add(aSkill(id: 4, name: 'Dart')),
+        );
+
+        // Untouched pre-filled duplicate -> Open existing skips Discard, pops null, opens existing skill.
+        await app.tapText(l10n.save);
+        expect(find.text(l10n.skillDuplicateTitle), findsOneWidget);
+        await app.tapText(l10n.skillOpenExisting);
+        expect(find.text(l10n.discardTitle), findsNothing);
+        expect(await untouchedResult, isNull);
+        expect(find.text('// Level'), findsOneWidget);
+        await app.tap(find.byType(BackButton));
+
+        // Edited pre-filled duplicate -> Open existing asks Discard first.
+        final editedResult = routerOf(tester).push<int>(
+          AppRoutes.skillNew,
+          extra: const SkillPrefill(name: 'Dart', notes: 'Prefilled'),
+        );
+        await tester.pumpAndSettle();
+        await type(tester, input(SkillTextField.notes), 'Changed');
+        await app.tapText(l10n.save);
+        await app.tapText(l10n.skillOpenExisting);
+        expect(find.text(l10n.discardTitle), findsOneWidget);
+        await app.tapText(l10n.discard);
+        expect(await editedResult, isNull);
+        expect(find.text('// Level'), findsOneWidget);
+        await app.tap(find.byType(BackButton));
+
+        // Save anyway creates a second skill and pops its id.
+        final saveAnywayResult = routerOf(tester).push<int>(
+          AppRoutes.skillNew,
+          extra: const SkillPrefill(name: 'Dart', notes: 'Prefilled'),
+        );
+        await tester.pumpAndSettle();
+        await app.tapText(l10n.save);
+        await app.tapText(l10n.skillSaveAnyway);
+        final newId = await saveAnywayResult;
+        expect(newId, isNotNull);
+        expect(newId, isNot(4));
+        expect(app.skills.items, hasLength(2));
+
+        await app.close();
+      },
+    );
   });
 }

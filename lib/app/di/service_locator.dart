@@ -55,8 +55,30 @@ import '../../features/goals/presentation/bloc/goals_list_cubit.dart';
 import '../../features/home/presentation/bloc/home_certificates_cubit.dart';
 import '../../features/home/presentation/bloc/home_goals_cubit.dart';
 import '../../features/home/presentation/bloc/home_goals_in_progress_cubit.dart';
+import '../../features/home/presentation/bloc/home_learning_cubit.dart';
 import '../../features/home/presentation/bloc/home_skills_cubit.dart';
 import '../../features/home/presentation/bloc/home_notes_cubit.dart';
+import '../../features/learning/data/datasources/learning_topic_local_datasource.dart';
+import '../../features/learning/data/repositories/learning_count_impl.dart';
+import '../../features/learning/data/repositories/learning_topic_repository_impl.dart';
+import '../../features/learning/domain/repositories/learning_topic_repository.dart';
+import '../../features/learning/domain/usecases/change_learning_stage.dart';
+import '../../features/learning/domain/usecases/delete_learning_topic.dart';
+import '../../features/learning/domain/usecases/get_learning_topic.dart';
+import '../../features/learning/domain/usecases/link_skill_to_topic.dart';
+import '../../features/learning/domain/usecases/load_learning_topics.dart';
+import '../../features/learning/domain/usecases/open_learning_link.dart';
+import '../../features/learning/domain/usecases/restore_learning_topic.dart';
+import '../../features/learning/domain/usecases/save_learning_notes.dart';
+import '../../features/learning/domain/usecases/save_new_learning_topic.dart';
+import '../../features/learning/domain/usecases/set_learning_topic_favorite.dart';
+import '../../features/learning/domain/usecases/update_learning_topic.dart';
+import '../../features/learning/domain/usecases/validate_learning_topic.dart';
+import '../../features/learning/domain/usecases/watch_learning_topics.dart';
+import '../../features/learning/presentation/bloc/learning_list_cubit.dart';
+import '../../features/learning/presentation/bloc/learning_topic_deletion_cubit.dart';
+import '../../features/learning/presentation/bloc/learning_topic_detail_cubit.dart';
+import '../../features/learning/presentation/bloc/learning_topic_form_bloc.dart';
 import '../../features/notes/presentation/bloc/note_deletion_cubit.dart';
 import '../../features/notes/presentation/bloc/note_detail_cubit.dart';
 import '../../features/notes/presentation/bloc/note_form_bloc.dart';
@@ -85,6 +107,7 @@ import '../../features/notes/domain/usecases/watch_note_drafts.dart';
 import '../../features/notes/domain/usecases/watch_notes.dart';
 import '../../features/skills/data/datasources/skill_local_datasource.dart';
 import '../../features/skills/data/repositories/skill_count_impl.dart';
+import '../../features/skills/data/repositories/skill_lookup_impl.dart';
 import '../../features/skills/data/repositories/skill_repository_impl.dart';
 import '../../features/skills/domain/repositories/skill_repository.dart';
 import '../../features/skills/domain/usecases/delete_skill.dart';
@@ -117,6 +140,7 @@ import '../../shared/certificate_count/domain/certificate_count.dart';
 import '../../shared/certificate_lookup/domain/repositories/certificate_lookup.dart';
 import '../../shared/goal_overview/domain/repositories/goal_count.dart';
 import '../../shared/goal_overview/domain/repositories/goals_in_progress.dart';
+import '../../shared/learning_count/domain/learning_count.dart';
 import '../../shared/link_opener/data/datasources/link_opener_gateway.dart';
 import '../../shared/link_opener/domain/repositories/link_opener.dart';
 import '../../shared/local_data/data/repositories/local_data_repository_impl.dart';
@@ -148,6 +172,8 @@ import '../../shared/security/domain/usecases/should_lock_after_background.dart'
 import '../../shared/security/domain/usecases/unlock_with_biometrics.dart';
 import '../../shared/security/domain/usecases/verify_pin.dart';
 import '../../shared/skill_count/domain/skill_count.dart';
+import '../../shared/skill_lookup/domain/entities/skill_prefill.dart';
+import '../../shared/skill_lookup/domain/repositories/skill_lookup.dart';
 
 /// Wires the app together: handlers, repositories, use cases, state holders.
 ///
@@ -172,6 +198,9 @@ void registerDependencies(
   CertificateLookup? certificateLookup,
   SkillRepository? skills,
   SkillCount? skillCount,
+  SkillLookup? skillLookup,
+  LearningTopicRepository? learningTopics,
+  LearningCount? learningCount,
 }) {
   locator
     ..registerSingleton<Clock>(clock ?? DateTime.now)
@@ -213,16 +242,28 @@ void registerDependencies(
     count: noteCount,
   );
   _registerGoalData(locator, goals: goals);
-  _registerSkillData(locator, skills: skills, count: skillCount);
+  _registerSkillData(
+    locator,
+    skills: skills,
+    count: skillCount,
+    lookup: skillLookup,
+  );
+  _registerLearningData(
+    locator,
+    learningTopics: learningTopics,
+    count: learningCount,
+  );
   _registerUseCases(locator);
   _registerCertificateUseCases(locator);
   _registerNoteUseCases(locator);
   _registerGoalUseCases(locator);
   _registerSkillUseCases(locator);
+  _registerLearningUseCases(locator);
   _registerStateHolders(locator);
   _registerCertificateStateHolders(locator);
   _registerGoalStateHolders(locator);
   _registerSkillStateHolders(locator);
+  _registerLearningStateHolders(locator);
 }
 
 void _registerLocalData(GetIt locator, LocalData? localData) {
@@ -560,6 +601,7 @@ void _registerSkillData(
   GetIt locator, {
   SkillRepository? skills,
   SkillCount? count,
+  SkillLookup? lookup,
 }) {
   locator
     ..registerLazySingleton(() => SkillLocalDatasource(locator()))
@@ -570,6 +612,9 @@ void _registerSkillData(
     )
     ..registerLazySingleton<SkillCount>(
       () => count ?? SkillCountImpl(locator()),
+    )
+    ..registerLazySingleton<SkillLookup>(
+      () => lookup ?? SkillLookupImpl(locator()),
     );
 }
 
@@ -606,14 +651,15 @@ void _registerSkillStateHolders(GetIt locator) {
         setFavorite: locator(),
       ),
     )
-    ..registerFactoryParam<SkillFormBloc, int?, void>(
-      (id, _) => SkillFormBloc(
+    ..registerFactoryParam<SkillFormBloc, int?, SkillPrefill?>(
+      (id, prefill) => SkillFormBloc(
         getSkill: locator(),
         saveNewSkill: locator(),
         updateSkill: locator(),
         validate: locator(),
         findDuplicate: locator(),
         skillId: id,
+        prefill: prefill,
       ),
     )
     ..registerFactory(
@@ -623,6 +669,87 @@ void _registerSkillStateHolders(GetIt locator) {
       () => SkillDeletionCubit(
         deleteSkill: locator(),
         restoreSkill: locator(),
+        clock: locator(),
+      ),
+    );
+}
+
+void _registerLearningData(
+  GetIt locator, {
+  LearningTopicRepository? learningTopics,
+  LearningCount? count,
+}) {
+  locator
+    ..registerLazySingleton(() => LearningTopicLocalDatasource(locator()))
+    ..registerLazySingleton<LearningTopicRepository>(
+      () =>
+          learningTopics ??
+          LearningTopicRepositoryImpl(
+            locator(),
+            locator(),
+            locator(),
+            locator(),
+          ),
+    )
+    ..registerLazySingleton<LearningCount>(
+      () => count ?? LearningCountImpl(locator()),
+    );
+}
+
+void _registerLearningUseCases(GetIt locator) {
+  locator
+    ..registerFactory(() => LoadLearningTopics(locator()))
+    ..registerFactory(() => WatchLearningTopics(locator()))
+    ..registerFactory(() => GetLearningTopic(locator()))
+    ..registerFactory(() => const ValidateLearningTopic())
+    ..registerFactory(() => SaveNewLearningTopic(locator()))
+    ..registerFactory(() => UpdateLearningTopic(locator()))
+    ..registerFactory(() => ChangeLearningStage(locator()))
+    ..registerFactory(() => SaveLearningNotes(locator()))
+    ..registerFactory(() => LinkSkillToTopic(locator()))
+    ..registerFactory(() => SetLearningTopicFavorite(locator()))
+    ..registerFactory(() => DeleteLearningTopic(locator()))
+    ..registerFactory(() => RestoreLearningTopic(locator()))
+    ..registerFactory(() => OpenLearningLink(locator()));
+}
+
+void _registerLearningStateHolders(GetIt locator) {
+  locator
+    ..registerFactory(() => HomeLearningCubit(locator()))
+    ..registerFactory(
+      () => LearningListCubit(
+        loadTopics: locator(),
+        watchTopics: locator(),
+        setFavorite: locator(),
+      ),
+    )
+    ..registerFactoryParam<LearningTopicDetailCubit, int, void>(
+      (id, _) => LearningTopicDetailCubit(
+        id,
+        getTopic: locator(),
+        watchTopics: locator(),
+        setFavorite: locator(),
+        changeStage: locator(),
+        saveNotes: locator(),
+        linkSkill: locator(),
+        openLink: locator(),
+        clock: locator(),
+      ),
+    )
+    ..registerFactoryParam<LearningTopicFormBloc, int?, void>(
+      (id, _) => LearningTopicFormBloc(
+        topicId: id,
+        getTopic: locator(),
+        saveNewTopic: locator(),
+        updateTopic: locator(),
+        validate: locator(),
+        clock: locator(),
+      ),
+    )
+    ..registerFactory(
+      () => LearningTopicDeletionCubit(
+        deleteTopic: locator(),
+        restoreTopic: locator(),
         clock: locator(),
       ),
     );

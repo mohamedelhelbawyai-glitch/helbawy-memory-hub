@@ -17,13 +17,21 @@ import '../widgets/skill_duplicate_dialog.dart';
 import '../widgets/skill_form_view.dart';
 import '../widgets/skills_skeleton.dart';
 
+/// How [SkillFormPage] leaves after a skill is saved.
+enum SkillFormCompletion { navigate, returnId }
+
 /// A new or edited skill. Leaving with changes asks first; during a save there
 /// is no leaving, since the save would still happen. A name already used asks
 /// whether to save anyway or open the existing skill.
 class SkillFormPage extends StatelessWidget {
-  const SkillFormPage({super.key, required this.clock});
+  const SkillFormPage({
+    super.key,
+    required this.clock,
+    this.onSaved = SkillFormCompletion.navigate,
+  });
 
   final Clock clock;
+  final SkillFormCompletion onSaved;
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +100,7 @@ class SkillFormPage extends StatelessWidget {
       case SkillDuplicateChoice.saveAnyway:
         bloc.add(const SkillFormSaveConfirmedEvent());
       case SkillDuplicateChoice.openExisting when existingId != null:
-        await _openExisting(context, existingId);
+        await _openExisting(context, existingId, isDirty: state.isDirty);
       case _:
         break;
     }
@@ -100,9 +108,15 @@ class SkillFormPage extends StatelessWidget {
 
   /// Closes the form to where it was opened, then opens the existing skill on
   /// top, so Back returns there.
-  Future<void> _openExisting(BuildContext context, int existingId) async {
-    final isDiscarding = await showDiscardChangesDialog(context);
-    if (!isDiscarding || !context.mounted) return;
+  Future<void> _openExisting(
+    BuildContext context,
+    int existingId, {
+    required bool isDirty,
+  }) async {
+    if (isDirty) {
+      final isDiscarding = await showDiscardChangesDialog(context);
+      if (!isDiscarding || !context.mounted) return;
+    }
     final router = GoRouter.of(context);
     context.pop();
     router.push(AppRoutes.skill(existingId));
@@ -141,7 +155,14 @@ class SkillFormPage extends StatelessWidget {
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
       ..showSnackBar(savedSnackBar(context));
-    context.go(saved.isNew ? AppRoutes.skills : AppRoutes.skill(saved.skillId));
+    switch (onSaved) {
+      case SkillFormCompletion.navigate:
+        context.go(
+          saved.isNew ? AppRoutes.skills : AppRoutes.skill(saved.skillId),
+        );
+      case SkillFormCompletion.returnId:
+        context.pop(saved.skillId);
+    }
   }
 
   /// The form stays on screen while leaving.

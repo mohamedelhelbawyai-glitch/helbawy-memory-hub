@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/result.dart';
 import '../../../../shared/certificate_lookup/domain/entities/certificate_reference.dart';
+import '../../../../shared/skill_lookup/domain/entities/skill_prefill.dart';
 import '../../domain/entities/skill_draft.dart';
 import '../../domain/entities/skill_duplicate.dart';
 import '../../domain/entities/skill_level.dart';
@@ -26,9 +27,14 @@ class SkillFormBloc extends Bloc<SkillFormEvent, SkillFormState> {
     required this._validate,
     required this._findDuplicate,
     this.skillId,
-  }) : super(
+    SkillPrefill? prefill,
+  }) : _opening = _initialDraft(skillId, prefill),
+       super(
          skillId == null
-             ? const SkillFormEditingState(draft: SkillDraft(), isNew: true)
+             ? SkillFormEditingState(
+                 draft: _initialDraft(skillId, prefill),
+                 isNew: true,
+               )
              : const SkillFormLoadingState(),
        ) {
     on<SkillFormStartedEvent>(_onStarted);
@@ -71,8 +77,16 @@ class SkillFormBloc extends Bloc<SkillFormEvent, SkillFormState> {
   final FindDuplicateSkill _findDuplicate;
 
   /// What the form opened with; a difference is a change worth keeping.
-  SkillDraft _opening = const SkillDraft();
+  SkillDraft _opening;
   bool _hasAttemptedSave = false;
+
+  static SkillDraft _initialDraft(int? skillId, SkillPrefill? prefill) {
+    if (skillId != null || prefill == null) return const SkillDraft();
+    return SkillDraft(
+      name: SkillDraft.limitName(prefill.name),
+      notes: prefill.notes,
+    );
+  }
 
   bool get _isNew => skillId == null;
 

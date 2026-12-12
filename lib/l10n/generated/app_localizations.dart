@@ -1951,6 +1951,270 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove from favorites'**
   String get skillFavoriteRemove;
+
+  /// Knowledge to learn section title
+  ///
+  /// In en, this message translates to:
+  /// **'To learn'**
+  String get learningTitle;
+
+  /// Knowledge to learn section tagline
+  ///
+  /// In en, this message translates to:
+  /// **'Knowledge you want to learn, one topic at a time.'**
+  String get learningTagline;
+
+  /// Button to add a new learning topic
+  ///
+  /// In en, this message translates to:
+  /// **'Add topic'**
+  String get learningAdd;
+
+  /// Title for the new learning topic form
+  ///
+  /// In en, this message translates to:
+  /// **'New topic'**
+  String get learningNewTitle;
+
+  /// Title for the edit learning topic form
+  ///
+  /// In en, this message translates to:
+  /// **'Edit topic'**
+  String get learningEditTitle;
+
+  /// Title shown when no learning topics exist
+  ///
+  /// In en, this message translates to:
+  /// **'No topics yet'**
+  String get learningEmptyTitle;
+
+  /// Body text shown when no learning topics exist or a stage tab is empty
+  ///
+  /// In en, this message translates to:
+  /// **'Add the first thing you want to learn.'**
+  String get learningEmptyBody;
+
+  /// Summary text for an empty learning stage tab
+  ///
+  /// In en, this message translates to:
+  /// **'{stage} · {count}'**
+  String learningTabSummary(String stage, int count);
+
+  /// Example title placeholder in the learning topic form
+  ///
+  /// In en, this message translates to:
+  /// **'Dart isolates'**
+  String get learningHintTitle;
+
+  /// Example source placeholder in the learning topic form
+  ///
+  /// In en, this message translates to:
+  /// **'Official docs'**
+  String get learningHintSource;
+
+  /// Placeholder text for the What to cover field
+  ///
+  /// In en, this message translates to:
+  /// **'What to cover'**
+  String get learningHintWhatToCover;
+
+  /// Placeholder text for a resource link URL input
+  ///
+  /// In en, this message translates to:
+  /// **'https://'**
+  String get learningHintLink;
+
+  /// Placeholder text for the Learning notes input on topic detail
+  ///
+  /// In en, this message translates to:
+  /// **'Write what you learned'**
+  String get learningHintNotes;
+
+  /// Label for the Source field on a learning topic
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get fieldSource;
+
+  /// Label for the What to cover field on a learning topic
+  ///
+  /// In en, this message translates to:
+  /// **'What to cover'**
+  String get fieldWhatToCover;
+
+  /// Label for the Resource links section on a learning topic
+  ///
+  /// In en, this message translates to:
+  /// **'Resource links'**
+  String get fieldResourceLinks;
+
+  /// Label for the Priority field on a learning topic
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get fieldPriority;
+
+  /// Label for the Review on date field on a learning topic
+  ///
+  /// In en, this message translates to:
+  /// **'Review on'**
+  String get fieldReviewOn;
+
+  /// Label for the Stage field on a learning topic
+  ///
+  /// In en, this message translates to:
+  /// **'Stage'**
+  String get fieldStage;
+
+  /// Label for the Learning notes section on a learning topic
+  ///
+  /// In en, this message translates to:
+  /// **'Learning notes'**
+  String get fieldLearningNotes;
+
+  /// Low priority label for a learning topic
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get learningPriorityLow;
+
+  /// Medium priority label for a learning topic
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get learningPriorityMedium;
+
+  /// High priority label for a learning topic
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get learningPriorityHigh;
+
+  /// Stage label for topics not yet started
+  ///
+  /// In en, this message translates to:
+  /// **'To learn'**
+  String get learningStageToLearn;
+
+  /// Stage label for topics currently being studied
+  ///
+  /// In en, this message translates to:
+  /// **'Learning'**
+  String get learningStageLearning;
+
+  /// Stage label for completed learning topics
+  ///
+  /// In en, this message translates to:
+  /// **'Learned'**
+  String get learningStageLearned;
+
+  /// Caption showing when a learning topic's stage last changed
+  ///
+  /// In en, this message translates to:
+  /// **'Stage updated {date}'**
+  String learningStageUpdated(String date);
+
+  /// Button to save learning notes on topic detail
+  ///
+  /// In en, this message translates to:
+  /// **'Save notes'**
+  String get learningSaveNotes;
+
+  /// Button to append another resource link input row
+  ///
+  /// In en, this message translates to:
+  /// **'Add another link'**
+  String get learningAddLink;
+
+  /// Tooltip for removing or clearing a resource link row
+  ///
+  /// In en, this message translates to:
+  /// **'Remove link'**
+  String get learningRemoveLink;
+
+  /// Number of resource links on a learning topic row
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =0{0 links} one{1 link} other{{n} links}}'**
+  String learningLinkCount(int n);
+
+  /// Metadata text when a learning topic has no review date
+  ///
+  /// In en, this message translates to:
+  /// **'No review date'**
+  String get learningNoReviewDate;
+
+  /// Metadata line on a learning topic row combining link count and review date
+  ///
+  /// In en, this message translates to:
+  /// **'{links} · {review}'**
+  String learningRowMeta(String links, String review);
+
+  /// Placeholder dash shown when an optional learning topic field is empty
+  ///
+  /// In en, this message translates to:
+  /// **'—'**
+  String get learningNoValue;
+
+  /// Default sort option for the learning backlog
+  ///
+  /// In en, this message translates to:
+  /// **'Priority, then review date'**
+  String get learningSortDefault;
+
+  /// Sort option ordering learning topics by earliest review date
+  ///
+  /// In en, this message translates to:
+  /// **'Review date'**
+  String get learningSortReviewDate;
+
+  /// Message shown when active filters match no learning topics in the current tab
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in this list matches those filters. Try fewer filters.'**
+  String get learningNoMatchesBody;
+
+  /// Tooltip to star a learning topic
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favorites'**
+  String get learningFavoriteAdd;
+
+  /// Tooltip to unstar a learning topic
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favorites'**
+  String get learningFavoriteRemove;
+
+  /// Title of the dialog offering to convert a learned topic into a skill
+  ///
+  /// In en, this message translates to:
+  /// **'Add as a skill?'**
+  String get learningAddAsSkillTitle;
+
+  /// Body of the dialog offering to convert a learned topic into a skill
+  ///
+  /// In en, this message translates to:
+  /// **'Turn “{title}” into a skill in your Skills list. You can edit the details before saving.'**
+  String learningAddAsSkillBody(String title);
+
+  /// Action button to convert a learned topic into a skill
+  ///
+  /// In en, this message translates to:
+  /// **'Add as skill'**
+  String get learningAddAsSkillAction;
+
+  /// Dismiss button for the Add as a skill dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get learningNotNow;
+
+  /// Section label for the skill linked to a learning topic
+  ///
+  /// In en, this message translates to:
+  /// **'Linked skill'**
+  String get learningLinkedSkill;
 }
 
 class _AppLocalizationsDelegate

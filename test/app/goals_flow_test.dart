@@ -170,7 +170,7 @@ void main() {
 
   testWidgets('Home counts a new goal', (tester) async {
     final app = await unlocked(tester);
-    expect(find.text(l10n.itemCount(0)), findsNWidgets(4));
+    expect(find.text(l10n.itemCount(0)), findsNWidgets(5));
     await openForm(app);
     await type(tester, titleField(), 'Count me');
     await app.tapText(l10n.save);

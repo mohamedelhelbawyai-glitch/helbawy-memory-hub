@@ -2,14 +2,15 @@
 
 | Field | Value |
 |---|---|
-| Last created work item id | `WI-0006` |
-| Items count | `6` |
-| Updated at | `2026-12-11` |
+| Last created work item id | `WI-0007` |
+| Items count | `7` |
+| Updated at | `2026-12-12 16:45` |
 
 ## Work Items Catalog
 
 | ID | Task name | Workflow | Status | Current step | Created | Updated | File |
 |---|---|---|---|---|---|---|---|
+| `WI-0007` | Knowledge to learn | build_new_feature_workflow | Completed | — | 2026-12-12 | 2026-12-12 | `work_items/WI-0007-knowledge-to-learn.md` |
 | `WI-0006` | Skills | build_new_feature_workflow | Completed | — | 2026-12-11 | 2026-12-11 | `work_items/WI-0006-skills.md` |
 | `WI-0005` | Goals | build_new_feature_workflow | Completed | — | 2026-12-09 | 2026-12-10 | `work_items/WI-0005-goals.md` |
 | `WI-0004` | Notes | build_new_feature_workflow | Completed | — | 2026-12-09 | 2026-12-09 | `work_items/WI-0004-notes.md` |

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../core/clock.dart';
 import '../features/certificates/presentation/bloc/certificate_deletion_cubit.dart';
 import '../features/goals/presentation/bloc/goal_deletion_cubit.dart';
+import '../features/learning/presentation/bloc/learning_topic_deletion_cubit.dart';
 import '../features/notes/presentation/bloc/note_deletion_cubit.dart';
 import '../features/skills/presentation/bloc/skill_deletion_cubit.dart';
 import '../l10n/generated/app_localizations.dart';
@@ -14,8 +15,8 @@ import 'widgets/undo_message.dart';
 
 /// Shows the offer to undo a delete wherever the owner is, only while the app is
 /// unlocked. One offer shows at a time: a new delete in one area withdraws the
-/// others'. A certificate, skill or goal that is back is opened when the owner
-/// was browsing; notes that are back stay where the owner is.
+/// others'. A certificate, skill, goal or learning topic that is back is opened
+/// when the owner was browsing; notes that are back stay where the owner is.
 class AppUndoListener extends StatefulWidget {
   const AppUndoListener({
     super.key,
@@ -71,6 +72,8 @@ class _AppUndoListenerState extends State<AppUndoListener> {
   NoteDeletionCubit get _notes => context.read<NoteDeletionCubit>();
   GoalDeletionCubit get _goals => context.read<GoalDeletionCubit>();
   SkillDeletionCubit get _skills => context.read<SkillDeletionCubit>();
+  LearningTopicDeletionCubit get _learning =>
+      context.read<LearningTopicDeletionCubit>();
 
   /// The offer on show, if any. Only one cubit holds an offer at a time.
   _Offer? get _offer {
@@ -80,26 +83,33 @@ class _AppUndoListenerState extends State<AppUndoListener> {
       _notes.state,
       _goals.state,
       _skills.state,
+      _learning.state,
     )) {
-      (final CertificateDeletionPendingState offer, _, _, _) => _Offer(
+      (final CertificateDeletionPendingState offer, _, _, _, _) => _Offer(
         key: offer.offer,
         deadline: offer.deadline,
         hasUndoFailed: offer.undoFailureCount > 0,
         message: l10n.deletedMessage,
       ),
-      (_, final NoteDeletionPendingState offer, _, _) => _Offer(
+      (_, final NoteDeletionPendingState offer, _, _, _) => _Offer(
         key: offer.offer,
         deadline: offer.deadline,
         hasUndoFailed: offer.undoFailureCount > 0,
         message: l10n.notesDeletedManyMessage(offer.noteIds.length),
       ),
-      (_, _, final GoalDeletionPendingState offer, _) => _Offer(
+      (_, _, final GoalDeletionPendingState offer, _, _) => _Offer(
         key: offer.offer,
         deadline: offer.deadline,
         hasUndoFailed: offer.undoFailureCount > 0,
         message: l10n.deletedMessage,
       ),
-      (_, _, _, final SkillDeletionPendingState offer) => _Offer(
+      (_, _, _, final SkillDeletionPendingState offer, _) => _Offer(
+        key: offer.offer,
+        deadline: offer.deadline,
+        hasUndoFailed: offer.undoFailureCount > 0,
+        message: l10n.deletedMessage,
+      ),
+      (_, _, _, _, final LearningTopicDeletionPendingState offer) => _Offer(
         key: offer.offer,
         deadline: offer.deadline,
         hasUndoFailed: offer.undoFailureCount > 0,
@@ -116,8 +126,10 @@ class _AppUndoListenerState extends State<AppUndoListener> {
       _notes.undo();
     } else if (_goals.state is GoalDeletionPendingState) {
       _goals.undo();
-    } else {
+    } else if (_skills.state is SkillDeletionPendingState) {
       _skills.undo();
+    } else {
+      _learning.undo();
     }
   }
 
@@ -126,6 +138,7 @@ class _AppUndoListenerState extends State<AppUndoListener> {
     _notes.expire();
     _goals.expire();
     _skills.expire();
+    _learning.expire();
   }
 
   ScaffoldMessengerState? get _messenger => widget.messengerKey.currentState;
@@ -243,6 +256,7 @@ class _AppUndoListenerState extends State<AppUndoListener> {
       _notes.clear();
       _goals.clear();
       _skills.clear();
+      _learning.clear();
     }
     if (state case CertificateDeletionRestoredState(:final certificateId)) {
       if (_isUnlocked &&
@@ -262,6 +276,7 @@ class _AppUndoListenerState extends State<AppUndoListener> {
       _certificates.clear();
       _goals.clear();
       _skills.clear();
+      _learning.clear();
     }
     _scheduleSync();
   }
@@ -271,6 +286,7 @@ class _AppUndoListenerState extends State<AppUndoListener> {
       _certificates.clear();
       _notes.clear();
       _skills.clear();
+      _learning.clear();
     }
     if (state case GoalDeletionRestoredState(:final goalId)) {
       if (_isUnlocked &&
@@ -290,6 +306,7 @@ class _AppUndoListenerState extends State<AppUndoListener> {
       _certificates.clear();
       _notes.clear();
       _goals.clear();
+      _learning.clear();
     }
     if (state case SkillDeletionRestoredState(:final skillId)) {
       if (_isUnlocked &&
@@ -299,6 +316,29 @@ class _AppUndoListenerState extends State<AppUndoListener> {
             detail: AppRoutes.skill,
           )) {
         widget.router.go(AppRoutes.skill(skillId));
+      }
+    }
+    _scheduleSync();
+  }
+
+  void _onLearningChanged(
+    BuildContext context,
+    LearningTopicDeletionState state,
+  ) {
+    if (state is LearningTopicDeletionPendingState) {
+      _certificates.clear();
+      _notes.clear();
+      _goals.clear();
+      _skills.clear();
+    }
+    if (state case LearningTopicDeletionRestoredState(:final topicId)) {
+      if (_isUnlocked &&
+          _isBrowsingFor(
+            _location,
+            list: AppRoutes.learning,
+            detail: AppRoutes.learningTopic,
+          )) {
+        widget.router.go(AppRoutes.learningTopic(topicId));
       }
     }
     _scheduleSync();
@@ -361,6 +401,14 @@ class _AppUndoListenerState extends State<AppUndoListener> {
         ),
         BlocListener<SkillDeletionCubit, SkillDeletionState>(
           listener: _onSkillsChanged,
+        ),
+        BlocListener<LearningTopicDeletionCubit, LearningTopicDeletionState>(
+          listenWhen: (before, after) =>
+              after.deleteFailureCount > before.deleteFailureCount,
+          listener: _reportFailedDelete,
+        ),
+        BlocListener<LearningTopicDeletionCubit, LearningTopicDeletionState>(
+          listener: _onLearningChanged,
         ),
         BlocListener<AppLockBloc, AppLockState>(
           listener: (context, state) => _scheduleSync(),

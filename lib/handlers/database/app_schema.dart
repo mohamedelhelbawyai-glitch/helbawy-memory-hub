@@ -9,6 +9,7 @@ const List<Migration> appMigrations = [
   _createNotes,
   _createGoals,
   _createSkills,
+  _createLearningTopics,
 ];
 
 Future<void> _createCertificates(DatabaseExecutor db) async {
@@ -180,6 +181,52 @@ CREATE TABLE skill_certificates (
     '''
 CREATE INDEX skill_certificates_by_certificate
 ON skill_certificates (certificate_id)''',
+  ];
+  for (final statement in statements) {
+    await db.execute(statement);
+  }
+}
+
+Future<void> _createLearningTopics(DatabaseExecutor db) async {
+  const statements = [
+    // review_on is a 'yyyy-MM-dd' calendar date, like goals.target_date.
+    '''
+CREATE TABLE learning_topics (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
+  source TEXT,
+  what_to_cover TEXT,
+  priority TEXT NOT NULL CHECK (priority IN ('low', 'medium', 'high')),
+  review_on TEXT,
+  stage TEXT NOT NULL CHECK (stage IN ('to_learn', 'learning', 'learned')),
+  stage_changed_at INTEGER,
+  learning_notes TEXT,
+  linked_skill_id INTEGER REFERENCES skills(id) ON DELETE SET NULL,
+  is_favorite INTEGER NOT NULL DEFAULT 0 CHECK (is_favorite IN (0, 1)),
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  deleted_at INTEGER
+)''',
+    '''
+CREATE INDEX learning_topics_listing
+ON learning_topics (deleted_at, stage, updated_at, id)''',
+    '''
+CREATE INDEX learning_topics_by_skill
+ON learning_topics (linked_skill_id) WHERE linked_skill_id IS NOT NULL''',
+    '''
+CREATE TABLE learning_topic_links (
+  topic_id INTEGER NOT NULL REFERENCES learning_topics(id) ON DELETE CASCADE,
+  position INTEGER NOT NULL,
+  url TEXT NOT NULL CHECK (length(trim(url)) > 0),
+  PRIMARY KEY (topic_id, position)
+)''',
+    '''
+CREATE TABLE learning_topic_tags (
+  topic_id INTEGER NOT NULL REFERENCES learning_topics(id) ON DELETE CASCADE,
+  position INTEGER NOT NULL,
+  label TEXT NOT NULL,
+  PRIMARY KEY (topic_id, position)
+)''',
   ];
   for (final statement in statements) {
     await db.execute(statement);

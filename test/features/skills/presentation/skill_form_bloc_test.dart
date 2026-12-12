@@ -9,6 +9,7 @@ import 'package:my_hub/features/skills/domain/usecases/save_new_skill.dart';
 import 'package:my_hub/features/skills/domain/usecases/update_skill.dart';
 import 'package:my_hub/features/skills/domain/usecases/validate_skill.dart';
 import 'package:my_hub/features/skills/presentation/bloc/skill_form_bloc.dart';
+import 'package:my_hub/shared/skill_lookup/domain/entities/skill_prefill.dart';
 
 import '../../../support/skill_fakes.dart';
 
@@ -180,5 +181,42 @@ void main() {
     skills.holdReads!.complete();
     await pumpEventQueue();
     expect(bloc.state, isA<SkillFormSavedState>());
+  });
+
+  group('prefill', () {
+    test('pre-fills name (clamped to 80 runes), notes, and Beginner level with isDirty false until edited', () async {
+      final prefilled = SkillFormBloc(
+        getSkill: GetSkill(skills),
+        saveNewSkill: SaveNewSkill(skills),
+        updateSkill: UpdateSkill(skills),
+        validate: const ValidateSkill(),
+        findDuplicate: FindDuplicateSkill(skills),
+        prefill: SkillPrefill(name: 'a' * 95, notes: 'From learning notes'),
+      );
+      addTearDown(prefilled.close);
+
+      final initial = prefilled.state as SkillFormEditingState;
+      expect(initial.isNew, isTrue);
+      expect(initial.isDirty, isFalse);
+      expect(initial.draft.name, 'a' * 80);
+      expect(initial.draft.notes, 'From learning notes');
+      expect(initial.draft.level, SkillLevel.beginner);
+
+      prefilled.add(
+        const SkillFormTextChangedEvent(SkillTextField.notes, 'Edited notes'),
+      );
+      await pumpEventQueue();
+      expect((prefilled.state as SkillFormEditingState).isDirty, isTrue);
+
+      // Reverting back to the pre-filled value restores isDirty == false.
+      prefilled.add(
+        const SkillFormTextChangedEvent(
+          SkillTextField.notes,
+          'From learning notes',
+        ),
+      );
+      await pumpEventQueue();
+      expect((prefilled.state as SkillFormEditingState).isDirty, isFalse);
+    });
   });
 }

@@ -8,6 +8,7 @@ import 'package:my_hub/handlers/preferences_handler.dart';
 import 'certificate_fakes.dart';
 import 'fakes.dart';
 import 'goal_fakes.dart';
+import 'learning_fakes.dart';
 import 'note_fakes.dart';
 import 'skill_fakes.dart';
 
@@ -35,12 +36,15 @@ class AppHarness {
       },
       changes: certificates.changes,
     );
+  late final learningTopics = FakeLearningTopicRepository()
+    ..followSkills(skills);
   late final localData = FakeLocalData(
     certificates,
     notes,
     noteDrafts,
     goals,
     skills,
+    learningTopics,
   );
 
   /// Replaces the preference store, for example with one that cannot write.
@@ -85,6 +89,7 @@ class AppHarness {
       noteDrafts: noteDrafts,
       goals: goals,
       skills: skills,
+      learningTopics: learningTopics,
     );
     final preferences = this.preferences;
     if (preferences != null) {

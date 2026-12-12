@@ -15,6 +15,7 @@ import 'package:my_hub/shared/link_opener/domain/repositories/link_opener.dart';
 import 'package:my_hub/shared/local_data/domain/repositories/local_data.dart';
 
 import 'goal_fakes.dart';
+import 'learning_fakes.dart';
 import 'note_fakes.dart';
 import 'skill_fakes.dart';
 
@@ -272,6 +273,7 @@ class FakeLocalData implements LocalData {
     this.noteDrafts,
     this.goals,
     this.skills,
+    this.learningTopics,
   ]);
 
   /// Emptied by an erasure, when given.
@@ -280,6 +282,7 @@ class FakeLocalData implements LocalData {
   final FakeNoteDraftRepository? noteDrafts;
   final FakeGoalRepository? goals;
   final FakeSkillRepository? skills;
+  final FakeLearningTopicRepository? learningTopics;
   int erasures = 0;
   bool fails = false;
 
@@ -297,6 +300,9 @@ class FakeLocalData implements LocalData {
     skills?.items.clear();
     skills?.deleted.clear();
     skills?.links.clear();
+    learningTopics?.items.clear();
+    learningTopics?.deleted.clear();
+    learningTopics?.linkedSkills.clear();
     return const Success(null);
   }
 }

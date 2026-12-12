@@ -8,8 +8,15 @@ import 'package:my_hub/features/goals/presentation/bloc/goal_form_bloc.dart';
 import 'package:my_hub/features/goals/presentation/widgets/goal_milestone_row.dart';
 import 'package:my_hub/features/home/presentation/widgets/home_certificates_row.dart';
 import 'package:my_hub/features/home/presentation/widgets/home_goals_row.dart';
+import 'package:my_hub/features/home/presentation/widgets/home_learning_row.dart';
 import 'package:my_hub/features/home/presentation/widgets/home_notes_row.dart';
 import 'package:my_hub/features/home/presentation/widgets/home_skills_row.dart';
+import 'package:my_hub/features/learning/domain/entities/learning_priority.dart';
+import 'package:my_hub/features/learning/domain/entities/learning_stage.dart';
+import 'package:my_hub/features/learning/presentation/bloc/learning_topic_form_bloc.dart';
+import 'package:my_hub/features/learning/presentation/widgets/learning_resource_link_row.dart';
+import 'package:my_hub/features/learning/presentation/widgets/learning_stage_picker.dart';
+import 'package:my_hub/features/learning/presentation/widgets/learning_stage_section.dart';
 import 'package:my_hub/features/notes/domain/entities/note_draft.dart';
 import 'package:my_hub/features/notes/presentation/widgets/note_row.dart';
 import 'package:my_hub/features/skills/domain/entities/skill_level.dart';
@@ -23,6 +30,7 @@ import '../support/certificate_fakes.dart';
 import '../support/certificate_form.dart';
 import '../support/fakes.dart';
 import '../support/goal_fakes.dart';
+import '../support/learning_fakes.dart';
 import '../support/note_fakes.dart';
 import '../support/skill_fakes.dart';
 
@@ -554,6 +562,202 @@ void main() {
           await app.tapText(l10n.cancel);
           await app.close();
         });
+
+        testWidgets(
+          'learning list, filter, detail, dialogs and undo fit: $name',
+          (tester) async {
+            useDevice(tester);
+            seedFinishedOwner();
+            final app = AppHarness(tester);
+            app.skills.items.add(
+              aSkill(
+                id: 7,
+                name: 'Dart concurrency and isolates skill name',
+                level: SkillLevel.intermediate,
+              ),
+            );
+            app.learningTopics.items.addAll([
+              aLearningTopic(
+                id: 1,
+                title: 'A very long learning topic title that keeps going ' * 2,
+                source: 'Official Dart documentation guide ' * 2,
+                whatToCover: 'SendPort, ReceivePort, and worker isolates. ' * 3,
+                resourceLinks: const [
+                  'https://dart.dev/language/concurrency/a/very/long/path/indeed',
+                  'https://api.dart.dev/dart-isolate',
+                ],
+                priority: LearningPriority.high,
+                reviewOn: DateTime(2026, 11, 14),
+                stage: LearningStage.toLearn,
+                stageChangedAt: DateTime(2026, 11, 2),
+                learningNotes: 'Useful notes about background isolates. ' * 3,
+                isFavorite: true,
+                tags: const ['a rather long tag name here', 'dart', 'async'],
+              ),
+              aLearningTopic(
+                id: 2,
+                title: 'Linked learned topic',
+                priority: LearningPriority.low,
+                stage: LearningStage.learned,
+                stageChangedAt: DateTime(2026, 11, 5),
+                linkedSkillId: 7,
+              ),
+            ]);
+            await app.launch();
+            expect(find.byType(HomeLearningRow), findsOneWidget);
+            await app.tap(find.byType(HomeLearningRow));
+
+            // Filter sheet -> active chips -> no matches -> Clear all.
+            expect(
+              find.textContaining(
+                language == 'ar' ? 'نوفمبر 2026' : 'Nov 2026',
+              ),
+              findsWidgets,
+            );
+            expect(find.textContaining(RegExp('[٠-٩]')), findsNothing);
+            await app.tap(find.textContaining(l10n.listFilterSort));
+            expect(find.text('#dart'), findsOneWidget);
+            await app.tapText(l10n.learningPriorityLow);
+            await app.tapText(l10n.listSortTitle);
+            await app.tapText(l10n.listShowCount(0));
+            expect(find.text(l10n.listNoMatchesTitle), findsOneWidget);
+            expect(find.byType(InputChip), findsNWidgets(2));
+            await app.tap(
+              find.widgetWithText(OutlinedButton, l10n.listClearAll),
+            );
+
+            // Open Linked learned topic first to verify // Linked skill tile.
+            await app.tap(
+              find.descendant(
+                of: find.byType(TabBar),
+                matching: find.text(l10n.learningStageLearned),
+              ),
+            );
+            await app.tapText('Linked learned topic');
+            expect(
+              find.text('Dart concurrency and isolates skill name'),
+              findsOneWidget,
+            );
+            await app.tap(find.byType(BackButton));
+
+            // Open unlinked topic: check LTR URL, stage change -> KL-05 dialog -> Delete -> Undo.
+            await app.tap(
+              find.descendant(
+                of: find.byType(TabBar),
+                matching: find.text(l10n.learningStageToLearn),
+              ),
+            );
+            await app.tap(find.textContaining('A very long learning topic'));
+            final urlText = tester.widget<Text>(
+              find.descendant(
+                of: find.byType(LearningResourceLinkRow).first,
+                matching: find.byType(Text),
+              ),
+            );
+            expect(urlText.textDirection, TextDirection.ltr);
+            expect(
+              find.textContaining(
+                language == 'ar' ? 'نوفمبر 2026' : 'Nov 2026',
+              ),
+              findsWidgets,
+            );
+            expect(find.textContaining(RegExp('[٠-٩]')), findsNothing);
+
+            await app.tap(
+              find.descendant(
+                of: find.byType(LearningStageSection),
+                matching: find.text(l10n.learningStageLearned),
+              ),
+            );
+            expect(find.text(l10n.learningAddAsSkillTitle), findsOneWidget);
+            await app.tapText(l10n.learningNotNow);
+            expect(find.text(l10n.learningAddAsSkillAction), findsOneWidget);
+
+            await app.tap(find.byTooltip(l10n.deleteAction));
+            expect(find.text(l10n.deleteBody), findsOneWidget);
+            await tester.ensureVisible(find.text(l10n.deleteConfirm));
+            await app.pumpFrames();
+            await tester.tap(find.text(l10n.deleteConfirm));
+            await app.pumpFrames();
+            expect(find.text(l10n.undo), findsOneWidget);
+            await app.close();
+          },
+        );
+
+        testWidgets(
+          'learning empty state, forms, mixed text and home fit: $name',
+          (tester) async {
+            useDevice(tester);
+            seedFinishedOwner();
+            final app = AppHarness(tester);
+            await app.launch();
+
+            // Home shows all five area rows cleanly.
+            for (final row in [
+              HomeCertificatesRow,
+              HomeNotesRow,
+              HomeSkillsRow,
+              HomeGoalsRow,
+              HomeLearningRow,
+            ]) {
+              expect(find.byType(row), findsOneWidget);
+            }
+
+            // Empty learning list.
+            await app.tap(find.byType(HomeLearningRow));
+            expect(find.text(r'$ ls learning/ → 0'), findsOneWidget);
+
+            // New form: multiple links, 8 tags, storage-full banner.
+            await app.tapText(l10n.learningAdd);
+            expect(find.text(l10n.learningNewTitle), findsOneWidget);
+            await tester.enterText(
+              find.descendant(
+                of: find.byKey(const ValueKey(LearningTextField.title)),
+                matching: find.byType(TextField),
+              ),
+              'تعلم لغة Dart with English words',
+            );
+            await tester.pumpAndSettle();
+            await app.tapText(l10n.learningAddLink);
+            for (final tag in [
+              'one',
+              'two',
+              'three',
+              'four',
+              'five',
+              'six',
+              'seven',
+              'eight',
+            ]) {
+              await tester.ensureVisible(find.byType(TagEditor));
+              await tester.pumpAndSettle();
+              await tester.enterText(
+                find.descendant(
+                  of: find.byType(TagEditor),
+                  matching: find.byType(TextField),
+                ),
+                tag,
+              );
+              await tester.pumpAndSettle();
+              await app.tapText(l10n.tagAdd);
+            }
+            app.learningTopics.createFailure = FailureKind.storageFull;
+            await app.tapText(l10n.save);
+            expect(find.text(l10n.storageFullBody), findsOneWidget);
+            app.learningTopics.createFailure = null;
+            await app.tapText(l10n.save);
+            await app.dismissSnackBar();
+
+            // Open created mixed-language topic and its Edit form.
+            await app.tap(find.textContaining('تعلم لغة Dart'));
+            await app.tap(find.byTooltip(l10n.editAction));
+            expect(find.text(l10n.learningEditTitle), findsOneWidget);
+            expect(find.byType(LearningStagePicker), findsOneWidget);
+            expect(find.text(l10n.fieldStage), findsOneWidget);
+            await app.tapText(l10n.cancel);
+            await app.close();
+          },
+        );
       }
     }
   }
@@ -565,6 +769,28 @@ void main() {
         for (final n in [0, 1, 2, 3, 11]) l10n.skillYears(n),
       ],
       ['0 سنة', 'سنة واحدة', 'سنتان', '3 سنوات', '11 سنة'],
+    );
+  });
+
+  test('Arabic link-count CLDR forms use Western digits and agree', () {
+    final l10n = lookupAppLocalizations(const Locale('ar'));
+    expect(
+      [
+        for (final n in [0, 1, 2, 3, 10, 11, 99, 100, 103, 111])
+          l10n.learningLinkCount(n),
+      ],
+      [
+        '0 روابط',
+        'رابط واحد',
+        'رابطان',
+        '3 روابط',
+        '10 روابط',
+        '11 رابطًا',
+        '99 رابطًا',
+        '100 رابط',
+        '103 روابط',
+        '111 رابطًا',
+      ],
     );
   });
 }
