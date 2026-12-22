@@ -1,0 +1,12 @@
+ROLE: Dart test writer for a Flutter app.
+GOAL: Write test/features/skills/presentation/skills_list_cubit_test.dart, the Skills copy of the attached goals_list_cubit_test.dart.
+CONTEXT: Package my_hub; flutter_test; hand-written fakes only.
+Imports: dart:async; package:flutter_test/flutter_test.dart; package:my_hub/core/result.dart; package:my_hub/features/skills/domain/entities/skill_list_query.dart; package:my_hub/features/skills/domain/usecases/load_skills.dart; .../set_skill_favorite.dart; .../watch_skills.dart; package:my_hub/features/skills/presentation/bloc/skills_list_cubit.dart; '../../../support/skill_fakes.dart'.
+API: `SkillsListCubit({required LoadSkills loadSkills, required WatchSkills watchSkills, required SetSkillFavorite setFavorite})` with `Future<void> load()`, `Future<void> toggleFavorite(int id)`, and (for one test only) `void applyQuery(SkillListQuery query)`. States: SkillsListInitialState, SkillsListLoadingState, SkillsListLoadedState (fields `skills` List<Skill>, `query` SkillListQuery, `actionFailureCount` int, getter `isEmpty`), SkillsListErrorState.
+Fakes: `FakeSkillRepository` with `items` (List<Skill>), `isUnreadable`, `favoriteFailure` (FailureKind?), `holdReads`, `holdFavorite` (Completer<void>?), `listeners`, `notifyChanged()`. Builder `aSkill({int id, DateTime? updatedAt, bool isFavorite})`.
+INPUT: goals_list_cubit_test.dart = pattern.
+STEPS: Copy the pattern, renaming goal(s) to skill(s) and GoalsList to SkillsList. Keep these tests: 'goes from initial through loading to loaded'; 'shows a read failure, never emptiness, and retries'; 'a background reload keeps the query and the failure count' (load one skill, fail a favorite toggle, then `cubit.applyQuery(const SkillListQuery(favoritesOnly: true))`, add aSkill(id: 2) and notifyChanged, pumpEventQueue; expect query.favoritesOnly isTrue, actionFailureCount 1, skills length 2); 'only the latest read is shown'; 'toggleFavorite stars at once without reordering' (expect `loaded().skills.map((s) => s.id)` equals [2, 1] and the last isFavorite); 'toggleFavorite reverts and counts a failure'; 'toggleFavorite ignores a second tap while saving'; 'stops listening when closed'. Drop every tab, status, counts, search and `shown` test.
+MUST: use `loaded().skills` wherever the pattern uses `loaded().goals` or `loaded().shown`.
+MUST NOT: use GoalStatus, selectStatus, search, counts, shown; invent APIs.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

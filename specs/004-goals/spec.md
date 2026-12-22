@@ -199,6 +199,7 @@ As the owner, I want to reach Goals and see how many goals I have from Home.
 **Acceptance Scenarios**:
 
 - **HOME-GO.1** Given I am on Home, then a "Goals" row shows directly below "Notes" with its count ("No items yet", "1 item", "N items"); tapping it opens Goals on the In progress tab with no search or filter. [U8, Design, D12]
+  - *Amendment* 2026-12-11 (WI-0006, U13): Home order is now Certificates, Notes, Skills, Goals; Goals sits below Skills.
 - **HOME-GO.2** Given at least one certificate, note or goal exists (not deleted), then Home's "Nothing here yet" state is hidden; it shows only when all three are 0. [D14]
 - **HOME-GO.3** Given a goal is deleted, then Home's Goals count drops at once; after Undo it rises again. [D15]
 - **HOME-GO.4** Given Home counts are still loading, then loading placeholders show; given stored data cannot be read, then Home shows the read error of GO-03.E6. [`003` precedent]

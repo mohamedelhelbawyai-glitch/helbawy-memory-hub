@@ -334,6 +334,55 @@ void main() {
       await tester.pump();
       expect(changes, [null]);
     });
+
+    Future<DatePickerDialog> openPicker(
+      WidgetTester tester, {
+      DateTime? value,
+      DateTime? latest,
+    }) async {
+      await tester.pumpWidget(
+        app(
+          AppDateInput(
+            label: 'Date',
+            value: value,
+            today: DateTime(2026, 12, 5),
+            latest: latest,
+            onChanged: (_) {},
+          ),
+        ),
+      );
+      await tester.tap(find.byType(InputDecorator));
+      await tester.pumpAndSettle();
+      return tester.widget<DatePickerDialog>(find.byType(DatePickerDialog));
+    }
+
+    testWidgets('without latest the picker ends on 31 Dec 2200', (
+      tester,
+    ) async {
+      final picker = await openPicker(tester);
+
+      expect(picker.lastDate, DateTime(2200, 12, 31));
+    });
+
+    testWidgets('latest is the picker\'s last date', (tester) async {
+      final picker = await openPicker(tester, latest: DateTime(2026, 12, 5));
+
+      expect(picker.lastDate, DateTime(2026, 12, 5));
+      expect(picker.initialDate, DateTime(2026, 12, 5));
+    });
+
+    testWidgets('a stored date after latest opens the picker on latest', (
+      tester,
+    ) async {
+      final picker = await openPicker(
+        tester,
+        value: DateTime(2027, 3, 1),
+        latest: DateTime(2026, 12, 5),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(picker.initialDate, DateTime(2026, 12, 5));
+    });
   });
 
   group('showConfirm', () {

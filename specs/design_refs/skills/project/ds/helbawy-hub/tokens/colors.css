@@ -1,0 +1,73 @@
+/* Helbawy Hub — color tokens. Light on :root, dark on .dark. Monochrome; color = semantic state only. */
+:root{
+--gray-0:#FFFFFF;--gray-50:#FAFAFA;--gray-100:#F2F2F2;--gray-150:#EDEDED;--gray-200:#EAEAEA;--gray-300:#D4D4D4;--gray-400:#A1A1A1;--gray-500:#8F8F8F;--gray-600:#6B6B6B;--gray-700:#666666;--gray-800:#2E2E2E;--gray-850:#1F1F1F;--gray-900:#111111;--gray-950:#0A0A0A;--gray-1000:#000000;
+--green-light:#1F7A43;--green-dark:#4FB873;--amber-light:#8A6116;--amber-dark:#D1A35A;--red-light:#B42C2C;--red-dark:#E06666;
+}
+:root,.light{
+--background:var(--gray-0);
+--foreground:var(--gray-900);
+--card:var(--gray-50);
+--card-hover:var(--gray-100);
+--popover:var(--gray-0);
+--muted:var(--gray-50);
+--muted-foreground:var(--gray-700);
+--secondary:var(--gray-50);
+--accent:var(--gray-100);
+--border:var(--gray-200);
+--border-strong:var(--gray-300);
+--input:var(--gray-500);
+--primary:var(--gray-900);
+--primary-foreground:var(--gray-0);
+--primary-hover:#2B2B2B;
+--primary-active:#3D3D3D;
+--ring:var(--gray-900);
+--success:var(--green-light);
+--success-foreground:var(--gray-0);
+--warning:var(--amber-light);
+--warning-foreground:var(--gray-0);
+--destructive:var(--red-light);
+--destructive-foreground:var(--gray-0);
+--destructive-hover:#9C2424;
+color-scheme:light;
+}
+.dark{
+--background:var(--gray-1000);
+--foreground:var(--gray-150);
+--card:var(--gray-950);
+--card-hover:var(--gray-900);
+--popover:var(--gray-950);
+--muted:var(--gray-950);
+--muted-foreground:var(--gray-400);
+--secondary:var(--gray-950);
+--accent:var(--gray-900);
+--border:var(--gray-850);
+--border-strong:var(--gray-800);
+--input:var(--gray-600);
+--primary:var(--gray-0);
+--primary-foreground:var(--gray-1000);
+--primary-hover:#D9D9D9;
+--primary-active:#BFBFBF;
+--ring:var(--gray-0);
+--success:var(--green-dark);
+--success-foreground:var(--gray-1000);
+--warning:var(--amber-dark);
+--warning-foreground:var(--gray-1000);
+--destructive:var(--red-dark);
+--destructive-foreground:var(--gray-1000);
+--destructive-hover:#EB8585;
+color-scheme:dark;
+}
+/* Aliases re-resolve inside every theme scope (so nested .light/.dark previews are correct). */
+:root,.light,.dark{
+--card-foreground:var(--foreground);
+--popover-foreground:var(--foreground);
+--secondary-foreground:var(--foreground);
+--accent-foreground:var(--foreground);
+--selection:var(--foreground);
+--selection-foreground:var(--background);
+--overlay:color-mix(in srgb,var(--background) 80%,transparent);
+--success-border:color-mix(in srgb,var(--success) 45%,transparent);
+--warning-border:color-mix(in srgb,var(--warning) 45%,transparent);
+--destructive-border:color-mix(in srgb,var(--destructive) 45%,transparent);
+}
+.light,.dark{background-color:var(--background);color:var(--foreground)}

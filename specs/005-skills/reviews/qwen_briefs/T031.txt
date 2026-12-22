@@ -1,0 +1,19 @@
+ROLE: Dart file writer for a Flutter app.
+GOAL: Write lib/features/skills/data/models/skill_row_model.dart: `abstract final class SkillRowModel` translating between `skills` rows and Skill, copying the attached goal_row_model.dart.
+CONTEXT: Imports (relative, like the pattern): '../../domain/entities/skill.dart', '../../domain/entities/skill_draft.dart', '../../domain/entities/skill_level.dart'.
+Table columns: id, name, category (TEXT null), level (TEXT), years_of_experience (INTEGER), last_used (TEXT 'yyyy-MM-dd' or null), notes (TEXT null), is_favorite (0/1), created_at, updated_at (epoch ms), deleted_at.
+SkillDraft fields: name (String), category (String), level (SkillLevel), yearsOfExperience (int), lastUsed (DateTime?), notes (String).
+Skill constructor named required: id, name, category (String?), level, yearsOfExperience, lastUsed (DateTime?), notes (String?), isFavorite, tags (List<String>), createdAt, updatedAt.
+INPUT: goal_row_model.dart = pattern to copy (doc comments, _optional, _encodeDate, _decodeDate, _decodeTime).
+STEPS:
+1. Doc comment `/// Translates between `skills` rows and skills.`
+2. `static const levelNames = {SkillLevel.beginner: 'beginner', SkillLevel.intermediate: 'intermediate', SkillLevel.advanced: 'advanced'};`
+3. `/// A new skill: not a favorite, created now.` `static Map<String, Object?> newRowOf(SkillDraft draft, int now) => {...rowOf(draft, now), 'is_favorite': 0, 'created_at': now};`
+4. `/// The values of a save, keeping `created_at` and `is_favorite`.` `static Map<String, Object?> rowOf(SkillDraft draft, int now) => {'name': draft.name, 'category': _optional(draft.category), 'level': levelNames[draft.level], 'years_of_experience': draft.yearsOfExperience, 'last_used': switch (draft.lastUsed) { final date? => _encodeDate(date), null => null }, 'notes': _optional(draft.notes), 'updated_at': now};`
+5. `static Skill skillOf(Map<String, Object?> row, {required List<String> tags})` mapping every column like goalOf; level via `levelOf(row['level']! as String)`; is_favorite == 1.
+6. `static SkillLevel levelOf(String name)` like statusOf.
+7. `_optional`, `_encodeDate`, `_decodeDate`, `_decodeTime` exactly as in the pattern.
+MUST: every member above.
+MUST NOT: add goal fields (status, progress, milestones, completed_at); invent APIs.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

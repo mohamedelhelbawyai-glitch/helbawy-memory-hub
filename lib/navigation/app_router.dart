@@ -29,8 +29,16 @@ import '../features/home/presentation/bloc/home_certificates_cubit.dart';
 import '../features/home/presentation/bloc/home_favorites_cubit.dart';
 import '../features/home/presentation/bloc/home_goals_cubit.dart';
 import '../features/home/presentation/bloc/home_goals_in_progress_cubit.dart';
+import '../features/home/presentation/bloc/home_learning_cubit.dart';
+import '../features/home/presentation/bloc/home_skills_cubit.dart';
 import '../features/home/presentation/bloc/home_notes_cubit.dart';
 import '../features/home/presentation/pages/home_page.dart';
+import '../features/learning/presentation/bloc/learning_list_cubit.dart';
+import '../features/learning/presentation/bloc/learning_topic_detail_cubit.dart';
+import '../features/learning/presentation/bloc/learning_topic_form_bloc.dart';
+import '../features/learning/presentation/pages/learning_list_page.dart';
+import '../features/learning/presentation/pages/learning_topic_detail_page.dart';
+import '../features/learning/presentation/pages/learning_topic_form_page.dart';
 import '../features/notes/presentation/bloc/note_detail_cubit.dart';
 import '../features/notes/presentation/bloc/note_form_bloc.dart';
 import '../features/notes/presentation/bloc/notes_list_cubit.dart';
@@ -49,10 +57,18 @@ import '../features/settings/presentation/pages/backup_page.dart';
 import '../features/settings/presentation/pages/export_backup_page.dart';
 import '../features/settings/presentation/pages/recently_deleted_page.dart';
 import '../features/settings/presentation/pages/restore_backup_page.dart';
+import '../features/skills/presentation/bloc/linkable_certificates_cubit.dart';
+import '../features/skills/presentation/bloc/skill_detail_cubit.dart';
+import '../features/skills/presentation/bloc/skill_form_bloc.dart';
+import '../features/skills/presentation/bloc/skills_list_cubit.dart';
+import '../features/skills/presentation/pages/skill_detail_page.dart';
+import '../features/skills/presentation/pages/skill_form_page.dart';
+import '../features/skills/presentation/pages/skills_list_page.dart';
 import '../features/welcome/presentation/bloc/welcome_cubit.dart';
 import '../features/welcome/presentation/pages/welcome_page.dart';
 import '../shared/blocs/app_lock/app_lock_bloc.dart';
 import '../shared/blocs/settings/settings_cubit.dart';
+import '../shared/skill_lookup/domain/entities/skill_prefill.dart';
 import 'app_redirect.dart';
 import 'app_routes.dart';
 import 'pages/not_found_page.dart';
@@ -185,6 +201,114 @@ GoRouter buildAppRouter({
       child: const TagResultsPage(),
     ),
   );
+  final skills = GoRoute(
+    path: _under(AppRoutes.home, AppRoutes.skills),
+    builder: (context, state) => BlocProvider(
+      create: (_) => locator<SkillsListCubit>()..load(),
+      child: const SkillsListPage(),
+    ),
+    routes: [
+      // Before `:id`, which would otherwise take "new" for an id.
+      GoRoute(
+        path: _under(AppRoutes.skills, AppRoutes.skillNew),
+        parentNavigatorKey: rootNavigator,
+        builder: (context, state) {
+          final prefill = state.extra is SkillPrefill
+              ? state.extra! as SkillPrefill
+              : null;
+          return MultiBlocProvider(
+            providers: [
+              BlocProvider(
+                create: (_) =>
+                    locator<SkillFormBloc>(param1: null, param2: prefill),
+              ),
+              BlocProvider(create: (_) => locator<LinkableCertificatesCubit>()),
+            ],
+            child: SkillFormPage(
+              clock: clock,
+              onSaved: prefill != null
+                  ? SkillFormCompletion.returnId
+                  : SkillFormCompletion.navigate,
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: ':id',
+        builder: (context, state) => BlocProvider(
+          key: ValueKey(idOf(state)),
+          create: (_) => locator<SkillDetailCubit>(param1: idOf(state))..load(),
+          child: const SkillDetailPage(),
+        ),
+        routes: [
+          GoRoute(
+            path: 'edit',
+            parentNavigatorKey: rootNavigator,
+            builder: (context, state) => MultiBlocProvider(
+              key: ValueKey(idOf(state)),
+              providers: [
+                BlocProvider(
+                  create: (_) =>
+                      locator<SkillFormBloc>(param1: idOf(state))
+                        ..add(const SkillFormStartedEvent()),
+                ),
+                BlocProvider(
+                  create: (_) => locator<LinkableCertificatesCubit>(),
+                ),
+              ],
+              child: SkillFormPage(clock: clock),
+            ),
+          ),
+        ],
+      ),
+    ],
+  );
+  final learning = GoRoute(
+    path: _under(AppRoutes.home, AppRoutes.learning),
+    builder: (context, state) => BlocProvider(
+      create: (_) => locator<LearningListCubit>()..load(),
+      child: LearningListPage(
+        createdTopicId: AppRoutes.learningCreatedOf(state.uri.queryParameters),
+      ),
+    ),
+    routes: [
+      // Before `:id`, which would otherwise take "new" for an id.
+      GoRoute(
+        path: _under(AppRoutes.learning, AppRoutes.learningNew),
+        parentNavigatorKey: rootNavigator,
+        builder: (context, state) => BlocProvider(
+          create: (_) => locator<LearningTopicFormBloc>(param1: null),
+          child: LearningTopicFormPage(clock: clock),
+        ),
+      ),
+      GoRoute(
+        path: ':id',
+        builder: (context, state) => BlocProvider(
+          key: ValueKey(idOf(state)),
+          create: (_) =>
+              locator<LearningTopicDetailCubit>(param1: idOf(state))..load(),
+          child: LearningTopicDetailPage(
+            offerSkillToken: AppRoutes.learningOfferSkillOf(
+              state.uri.queryParameters,
+            ),
+          ),
+        ),
+        routes: [
+          GoRoute(
+            path: 'edit',
+            parentNavigatorKey: rootNavigator,
+            builder: (context, state) => BlocProvider(
+              key: ValueKey(idOf(state)),
+              create: (_) =>
+                  locator<LearningTopicFormBloc>(param1: idOf(state))
+                    ..add(const LearningTopicFormStartedEvent()),
+              child: LearningTopicFormPage(clock: clock),
+            ),
+          ),
+        ],
+      ),
+    ],
+  );
   final certificates = GoRoute(
     path: _under(AppRoutes.home, AppRoutes.certificates),
     builder: (context, state) => BlocProvider(
@@ -262,7 +386,13 @@ GoRouter buildAppRouter({
                       create: (_) => locator<HomeNotesCubit>()..load(),
                     ),
                     BlocProvider(
+                      create: (_) => locator<HomeSkillsCubit>()..load(),
+                    ),
+                    BlocProvider(
                       create: (_) => locator<HomeGoalsCubit>()..load(),
+                    ),
+                    BlocProvider(
+                      create: (_) => locator<HomeLearningCubit>()..load(),
                     ),
                     BlocProvider(
                       create: (_) =>
@@ -274,7 +404,15 @@ GoRouter buildAppRouter({
                   ],
                   child: HomePage(clock: clock),
                 ),
-                routes: [certificates, notes, goals, search, tagResults],
+                routes: [
+                  certificates,
+                  notes,
+                  skills,
+                  goals,
+                  learning,
+                  search,
+                  tagResults,
+                ],
               ),
             ],
           ),

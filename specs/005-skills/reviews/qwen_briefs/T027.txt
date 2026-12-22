@@ -1,0 +1,25 @@
+ROLE: Dart test-support writer for a Flutter app.
+GOAL: Write test/support/skill_fakes.dart: test builders and hand-written fakes for the Skills feature, copying the attached goal_fakes.dart.
+CONTEXT: Package my_hub. No mocking library. Imports (package:my_hub/...):
+  core/result.dart (Result, Success, Failed, Failure, FailureKind)
+  features/skills/domain/entities/skill.dart (Skill: named required id, name, category String?, level SkillLevel, yearsOfExperience int, lastUsed DateTime?, notes String?, isFavorite bool, tags List<String>, createdAt, updatedAt; copyWith({bool? isFavorite}))
+  features/skills/domain/entities/skill_detail.dart (const SkillDetail(Skill skill, List<CertificateReference> linkedCertificates) positional)
+  features/skills/domain/entities/skill_draft.dart (SkillDraft fields: name, category, level, yearsOfExperience, lastUsed, notes, tags, linkedCertificates; getter linkedCertificateIds Set<int>)
+  features/skills/domain/entities/skill_level.dart (enum SkillLevel { beginner, intermediate, advanced })
+  features/skills/domain/repositories/skill_repository.dart (interface below)
+  shared/certificate_lookup/domain/entities/certificate_reference.dart (const CertificateReference({required int id, required String title, required String issuer}))
+  shared/certificate_lookup/domain/repositories/certificate_lookup.dart (interface: Stream<void> get changes; Future<Result<List<CertificateReference>>> listVisible();)
+  shared/skill_count/domain/skill_count.dart (interface: Stream<Result<int>> watch();)
+SkillRepository methods: Stream<void> get changes; Future<Result<List<Skill>>> list(); Future<Result<int>> count(); Future<Result<SkillDetail>> find(int id); Future<Result<int>> create(SkillDraft draft); Future<Result<void>> update(int id, SkillDraft draft, {required Set<int> unlinked}); Future<Result<void>> setFavorite(int id, {required bool isFavorite}); Future<Result<void>> delete(int id); Future<Result<void>> restore(int id);
+INPUT: goal_fakes.dart = pattern to copy (structure, naming, failure injection, hold completers, change stream with listener counting, _read helper).
+STEPS:
+1. `Skill aSkill({int id = 1, String name = 'Dart', String? category = 'Programming', SkillLevel level = SkillLevel.intermediate, int yearsOfExperience = 3, DateTime? lastUsed, String? notes, bool isFavorite = false, List<String> tags = const [], DateTime? createdAt, DateTime? updatedAt})` with createdAt default DateTime(2026, 12, 1) and updatedAt default DateTime(2026, 12, 5).
+2. `CertificateReference aCertificate({int id = 7, String title = 'Flutter Certified', String issuer = 'Academy'})`.
+3. `SkillDetail aSkillDetail({Skill? skill, List<CertificateReference> linkedCertificates = const []}) => SkillDetail(skill ?? aSkill(), linkedCertificates);`
+4. `class FakeSkillRepository implements SkillRepository` with: `final items = <Skill>[]; final deleted = <int, Skill>{}; final links = <int, List<CertificateReference>>{}; final created = <SkillDraft>[]; final updated = <(int, SkillDraft, Set<int>)>[];` the `_changes` broadcast controller; failure fields `bool isUnreadable = false; FailureKind? createFailure, updateFailure, favoriteFailure, deleteFailure, restoreFailure;` completers `holdReads, holdSave, holdFavorite, holdDelete`; `int listeners = 0; int _nextId = 100; DateTime now = DateTime(2026, 12, 5, 12);` `notifyChanged()`; `changes` getter identical to the pattern; `_sorted()` by updatedAt desc then id desc; list, count, find (find returns `SkillDetail(skill, links[id] ?? const [])`, notFound when absent); create (records draft, awaits holdSave, applies createFailure, adds a Skill with category/notes null when empty after trim, tags unmodifiable, isFavorite false, createdAt/updatedAt = advanced now, stores `links[id] = List.unmodifiable(draft.linkedCertificates)`, notifies); update (records (id, draft, unlinked), awaits holdSave, updateFailure, notFound when absent, keeps isFavorite and createdAt, sets updatedAt, sets links to the previous links minus `unlinked` plus the draft links not already there by id, notifies); setFavorite, delete, restore like the pattern; `_read` and `_optional` like the pattern.
+5. `class FakeSkillCount implements SkillCount` copying FakeGoalCount.
+6. `class FakeCertificateLookup implements CertificateLookup` with `final certificates = <CertificateReference>[]; bool isUnreadable = false; Completer<void>? holdReads; int reads = 0;` a broadcast `_changes` controller with `void notifyChanged() => _changes.add(null);`, `changes => _changes.stream`, and `listVisible()` that increments reads, awaits holdReads, returns `Failed(Failure(FailureKind.storageUnreadable))` when unreadable else `Success(List.of(certificates))`.
+MUST: every class and member listed above; `import 'dart:async';` first.
+MUST NOT: include anything goal-specific (milestones, tracking, markDone, listInProgress, GoalsInProgress); invent APIs; abbreviate with "...".
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

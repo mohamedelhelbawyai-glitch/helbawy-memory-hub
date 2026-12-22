@@ -5,14 +5,16 @@ Helbawy Hub, a Flutter app with English and Arabic localization.
 ## What it does
 
 - First launch: choose language and theme, optionally set up an app lock. No account.
-- Home with the Certificates, Notes and Goals rows and up to three goals in progress, and Settings tabs.
+- Home with the Certificates, Notes, Skills, Goals and To learn rows and up to three goals in progress, and Settings tabs.
 - Certificates: add with an attached PDF or image, list with expiry status, details, full screen viewer, share and verification link; edit; delete by button or swipe, with a 5 second Undo.
 - Notes: write with a formatting toolbar (heading, bold, italic, lists, link) and Write/Preview, type and tags; list with favorites and an unsaved-draft banner; reading view; edit; delete by button, swipe or multi-select with one 5 second Undo; drafts survive backgrounding, the app lock and restart.
 - Goals: title, why it matters, area, target date, milestones (reorder, tick), tags and a star; list by status (In progress, Planned, Done, Abandoned) with search, filters and sort; detail with a progress slider, milestone ticks and the Done question; edit with status chips; delete with the shared 5 second Undo.
+- Skills: name, category, level (Beginner, Intermediate, Advanced), years of experience, last used, notes, tags, a star and links to certificates; list grouped by category with filters (level, tags, favorites) and sort (name, last used); duplicate-name warning; detail with linked certificates; edit; delete with the shared 5 second Undo.
+- To learn (Knowledge to learn): title, source, what to cover, resource links, priority (Low, Medium, High), review date, stage (To learn, Learning, Learned), learning notes, tags, a star and an optional link to a skill; list by stage with filters (priority, tags, favorites) and sort (priority then review date, review date, title, recently updated); detail with immediate stage switching, separate learning notes, browser link handoff and turning a learned topic into a skill; edit; delete with the shared 5 second Undo.
 - App lock: 4-digit PIN, optional biometric unlock, "Lock after" delay, growing waits after wrong PINs. A forgotten PIN can only be solved by resetting the app, which erases its data.
 - With the lock on, the app switcher preview is hidden; on Android this also blocks screenshots.
 
-Data stays on the device: certificates, notes and goals in a SQLite database and certificate files in app private storage. The phone's backup includes both; app preferences (Android) and unsaved attachments are excluded. A deleted certificate, note or goal waits 30 days in Settings > Recently Deleted (restore or erase it for good) and is erased when the app starts after that; a reset erases everything, including those. Settings > Backup exports one password-encrypted file with all entries and attachments and restores it (Replace all data or Merge, all or nothing). Feature notes: `lib/features/*/*.md`.
+Data stays on the device: certificates, notes, skills (with their certificate links), goals and learning topics (with their resource links, tags and skill links) in a SQLite database and certificate files in app private storage. The phone's backup includes both; app preferences (Android) and unsaved attachments are excluded. A deleted certificate, note or goal waits 30 days in Settings > Recently Deleted (restore or erase it for good) and is erased when the app starts after that. Skills and learning topics are soft-deleted with a 5-second Undo and stay stored until a reset. A reset erases everything, including those. Settings > Backup exports one password-encrypted file with all entries and attachments and restores it (Replace all data or Merge, all or nothing). Feature notes: `lib/features/*/*.md`.
 
 ## Requirements
 
@@ -53,8 +55,8 @@ Set each environment's values, such as the API base URL, in `lib/configurations/
 | Path | Contents |
 |---|---|
 | `lib/app/` | App root, dependency setup, lock gate and startup screens |
-| `lib/features/` | Features; `certificates`, `notes` and `goals` each have their own `domain`, `data` and `presentation`; `search` (Search and tag results) and `settings` (Recently Deleted, Backup) are screens over the shared modules |
-| `lib/shared/` | Preferences, security, local data erasure, the certificate and note counts and the goal overview (`goal_overview/`: count, goals in progress, shared goal row), the link opener, app-wide blocs, widgets; cross-type modules `entry_catalog/` (search, tags, favorites), `list_query/` (filter and sort, saved sort), `recycle_bin/` (Recently Deleted) and `backup/` (encrypted export and restore) |
+| `lib/features/` | Features; `certificates`, `notes`, `skills`, `goals` and `learning` each have their own `domain`, `data` and `presentation`; `search` (Search and tag results) and `settings` (Recently Deleted, Backup) are screens over the shared modules |
+| `lib/shared/` | Preferences, security, local data erasure, the certificate, note, skill (`skill_count/`) and learning (`learning_count/`) counts, the certificate lookup used by Skills (`certificate_lookup/`), the skill lookup used by Learning (`skill_lookup/`), the goal overview (`goal_overview/`: count, goals in progress, shared goal row), the link opener, app-wide blocs, widgets; cross-type modules `entry_catalog/` (search, tags, favorites), `list_query/` (filter and sort, saved sort), `recycle_bin/` (Recently Deleted) and `backup/` (encrypted export and restore) |
 | `lib/core/`, `lib/handlers/` | Result type and clock; the database and its migrations, the file store, wrappers around storage and device APIs |
 | `lib/navigation/` | `go_router` routes and pages |
 | `lib/network/` | `dio` client and logging interceptor |

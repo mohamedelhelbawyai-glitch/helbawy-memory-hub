@@ -1,0 +1,27 @@
+ROLE: Dart test writer for a Flutter app.
+GOAL: Write test/features/skills/presentation/skill_form_bloc_edit_test.dart for EDITING the skill with id 1.
+CONTEXT: Package my_hub; flutter_test; hand-written fakes only; no mocking library.
+Imports: dart:async; package:flutter_test/flutter_test.dart; package:my_hub/core/result.dart; package:my_hub/features/skills/domain/entities/skill_level.dart; package:my_hub/features/skills/domain/usecases/{get_skill,save_new_skill,update_skill,validate_skill,find_duplicate_skill}.dart; package:my_hub/features/skills/presentation/bloc/skill_form_bloc.dart; '../../../support/skill_fakes.dart'.
+API: `SkillFormBloc({required GetSkill getSkill, required SaveNewSkill saveNewSkill, required UpdateSkill updateSkill, required ValidateSkill validate, required FindDuplicateSkill findDuplicate, int? skillId})`. Use cases are built `GetSkill(skills)`, `SaveNewSkill(skills)`, `UpdateSkill(skills)`, `const ValidateSkill()`, `FindDuplicateSkill(skills)`.
+Events (const constructors): SkillFormStartedEvent(); SkillFormTextChangedEvent(SkillTextField field, String value) with enum SkillTextField {name, category, notes}; SkillFormLevelChangedEvent(SkillLevel level); SkillFormYearsIncreasedEvent(); SkillFormYearsDecreasedEvent(); SkillFormLastUsedChangedEvent(DateTime? date); SkillFormTagAddedEvent(String tag); SkillFormTagRemovedEvent(String tag); SkillFormCertificatesLinkedEvent(List<CertificateReference> certificates); SkillFormCertificateUnlinkedEvent(int certificateId); SkillFormSaveRequestedEvent(); SkillFormSaveConfirmedEvent().
+States: SkillFormLoadingState; SkillFormNotFoundState; SkillFormLoadErrorState; SkillFormEditingState {draft (SkillDraft: name, category, level, yearsOfExperience, lastUsed, notes, tags, linkedCertificates, linkedCertificateIds), isNew, errors (Set<SkillError>, SkillError.nameRequired from validate_skill.dart), isDirty, isSaving, saveFailure (FailureKind?), saveFailureCount, rejectedSaveCount, duplicateQuestionCount, duplicateSkillId (int?)}; SkillFormSavedState {skillId, isNew}; SkillFormClosedState {skillId}.
+Fakes (skill_fakes.dart): FakeSkillRepository with `items` (List<Skill>), `links` (Map<int, List<CertificateReference>>), `created` (List<SkillDraft>), `updated` (List<(int, SkillDraft, Set<int>)> = id, draft, unlinked ids), `isUnreadable` bool, `createFailure`/`updateFailure` FailureKind?, `holdSave` and `holdReads` Completer<void>?. Builders: `aSkill({int id = 1, String name = "Dart", String? category, SkillLevel level, int yearsOfExperience = 3, DateTime? lastUsed, String? notes, List<String> tags})`, `aCertificateReference({int id = 7, String title, String issuer})`. FailureKind values: saveFailed, storageFull, notFound.
+Helpers inside main: `late FakeSkillRepository skills; late SkillFormBloc bloc;` a `build({int? skillId})` that creates the bloc and addTearDown(bloc.close); `SkillFormEditingState editing() => bloc.state as SkillFormEditingState;` `Future<void> send(SkillFormEvent e) async { bloc.add(e); await pumpEventQueue(); }`; `Future<void> type(SkillTextField f, String v) => send(SkillFormTextChangedEvent(f, v));`.
+INPUT: the attached goal test = style pattern only.
+MUST NOT: use goal types, status, milestones, progress, pastDate, markDone, clock; invent APIs or fake fields not listed.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".
+SETUP: setUp: skills = FakeSkillRepository()..items.add(aSkill(id: 1, name: 'Dart', category: 'Programming', level: SkillLevel.intermediate, tags: ['mobile']))..links[1] = [aCertificateReference(id: 7)]; helper `Future<void> start() => send(const SkillFormStartedEvent());` after build(skillId: 1).
+STEPS (one test each):
+1. 'starts loading and fills every field and link': build; expect state SkillFormLoadingState; start; editing isNew false, name 'Dart', category 'Programming', level intermediate, tags ['mobile'], linkedCertificateIds {7}, not dirty.
+2. 'an unknown skill is not found': build(skillId: 9); start -> SkillFormNotFoundState.
+3. 'a read error can be retried': isUnreadable true; start -> SkillFormLoadErrorState; isUnreadable false; start -> SkillFormEditingState.
+4. 'saving with no change closes without writing': start; save -> SkillFormClosedState with skillId 1; skills.updated empty.
+5. 'a links-only change is saved': start; link [aCertificateReference(id: 7), aCertificateReference(id: 8)]; isDirty true; save -> SkillFormSavedState(isNew false, skillId 1); updated.single.$2.linkedCertificateIds {7, 8}.
+6. 'an unchanged name skips the duplicate check': skills.items.add(aSkill(id: 2, name: 'Go')); start; level advanced; skills.isUnreadable = true; save -> SkillFormSavedState (a read would have failed).
+7. 'a rename to another skill asks': items.add(aSkill(id: 2, name: 'Go')); start; type name 'go'; save -> duplicateQuestionCount 1, duplicateSkillId 2.
+8. 'a case-only rename of its own name is not a duplicate': start; type name 'DART'; save -> SkillFormSavedState.
+9. 'a cleared name is refused': start; type ''; save -> errors {nameRequired}; updated empty.
+10. 'only links removed in the form are unlinked': start; unlink 7; save; updated.single.$3 == {7}.
+11. 'a skill deleted meanwhile is gone on save': start; level advanced; skills.updateFailure = FailureKind.notFound; save -> SkillFormNotFoundState.
+12. 'a save failure keeps the entries': start; type name 'Go'; updateFailure saveFailed; save -> saveFailure saveFailed, saveFailureCount 1, draft.name 'Go'.

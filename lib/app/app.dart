@@ -10,7 +10,9 @@ import 'package:go_router/go_router.dart';
 import '../core/clock.dart';
 import '../features/certificates/presentation/bloc/certificate_deletion_cubit.dart';
 import '../features/goals/presentation/bloc/goal_deletion_cubit.dart';
+import '../features/learning/presentation/bloc/learning_topic_deletion_cubit.dart';
 import '../features/notes/presentation/bloc/note_deletion_cubit.dart';
+import '../features/skills/presentation/bloc/skill_deletion_cubit.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../navigation/app_router.dart';
 import '../navigation/refresh_listenable.dart';
@@ -41,6 +43,10 @@ class _MyHubAppState extends State<MyHubApp> {
       .locator<NoteDeletionCubit>();
   late final GoalDeletionCubit _goalDeletion = widget
       .locator<GoalDeletionCubit>();
+  late final SkillDeletionCubit _skillDeletion = widget
+      .locator<SkillDeletionCubit>();
+  late final LearningTopicDeletionCubit _learningDeletion = widget
+      .locator<LearningTopicDeletionCubit>();
   late final RefreshListenable _refresh = RefreshListenable([
     _settings.stream,
     _lock.stream,
@@ -70,6 +76,8 @@ class _MyHubAppState extends State<MyHubApp> {
     _deletion.close();
     _noteDeletion.close();
     _goalDeletion.close();
+    _skillDeletion.close();
+    _learningDeletion.close();
     super.dispose();
   }
 
@@ -83,6 +91,8 @@ class _MyHubAppState extends State<MyHubApp> {
         BlocProvider.value(value: _noteDeletion),
         BlocProvider.value(value: _goalDeletion),
         BlocProvider(create: (_) => widget.locator<AllTagsCubit>()..load()),
+        BlocProvider.value(value: _skillDeletion),
+        BlocProvider.value(value: _learningDeletion),
       ],
       child: BlocBuilder<SettingsCubit, SettingsState>(
         builder: (context, state) {

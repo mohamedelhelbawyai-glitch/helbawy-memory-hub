@@ -1,0 +1,14 @@
+ROLE: Dart file writer for a Flutter app.
+GOAL: Write the file lib/shared/certificate_lookup/domain/entities/certificate_reference.dart containing the value class CertificateReference.
+CONTEXT: Pure Dart domain entity (no imports needed). Style follows the attached goal_summary.dart: `final class`, const constructor with required named parameters, final fields, `operator ==` and `hashCode` using Object.hash.
+INPUT: goal_summary.dart = pattern to copy (style only).
+STEPS:
+1. Doc comment line: `/// What another area needs to show or pick a certificate: never its file,` then `/// dates or tags.`
+2. `final class CertificateReference {` with `const CertificateReference({required this.id, required this.title, required this.issuer});`
+3. Fields: `final int id;`, `final String title;`, `final String issuer;`
+4. `operator ==`: `other is CertificateReference && other.id == id && other.title == title && other.issuer == issuer`.
+5. `hashCode => Object.hash(id, title, issuer);`
+MUST: exactly the class name, fields and members above.
+MUST NOT: add copyWith, toString, imports, or other members.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

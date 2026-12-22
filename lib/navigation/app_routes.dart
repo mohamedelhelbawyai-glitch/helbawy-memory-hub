@@ -41,6 +41,35 @@ abstract final class AppRoutes {
 
   static String goalEdit(int id) => '${goal(id)}/edit';
 
+  static const skills = '/skills';
+  static const skillNew = '$skills/new';
+
+  static String skill(int id) => '$skills/$id';
+
+  static String skillEdit(int id) => '${skill(id)}/edit';
+
+  static const learning = '/learning';
+  static const learningNew = '$learning/new';
+
+  static String learningTopic(int id, {int? offerSkillToken}) =>
+      offerSkillToken == null
+      ? '$learning/$id'
+      : '$learning/$id?$_offerSkill=$offerSkillToken';
+
+  static String learningTopicEdit(int id) => '${learningTopic(id)}/edit';
+
+  static const _created = 'created';
+  static const _offerSkill = 'offerSkill';
+
+  /// The list after a new topic is saved, selecting the `To learn` tab.
+  static String learningCreated(int topicId) => '$learning?$_created=$topicId';
+
+  static int? learningCreatedOf(Map<String, String> query) =>
+      int.tryParse(query[_created] ?? '');
+
+  static int? learningOfferSkillOf(Map<String, String> query) =>
+      int.tryParse(query[_offerSkill] ?? '');
+
   static const _status = 'status';
   static const _goal = 'goal';
 

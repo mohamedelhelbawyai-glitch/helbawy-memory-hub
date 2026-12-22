@@ -1270,4 +1270,300 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get restoreDone => 'تم';
+
+  @override
+  String get listSortUpdated => 'الأحدث تحديثًا';
+
+  @override
+  String get listSortTitle => 'العنوان من أ إلى ي';
+
+  @override
+  String get skillsTitle => 'المهارات';
+
+  @override
+  String get skillsTagline => 'ما تجيده، وإلى أي مدى وصلت.';
+
+  @override
+  String get skillsAdd => 'إضافة مهارة';
+
+  @override
+  String get skillsNewTitle => 'مهارة جديدة';
+
+  @override
+  String get skillsEditTitle => 'تعديل المهارة';
+
+  @override
+  String get skillsEmptyTitle => 'لا توجد مهارات بعد';
+
+  @override
+  String get skillsEmptyBody => 'أضف مهارة لتتابع تقدّمك فيها.';
+
+  @override
+  String get skillsHintName => 'مثال: التحدث أمام الجمهور';
+
+  @override
+  String get skillsHintCategory => 'مثال: مهارات شخصية';
+
+  @override
+  String get skillsHintNotes => 'كيف تتدرب وما التالي';
+
+  @override
+  String get fieldName => 'الاسم';
+
+  @override
+  String get fieldCategory => 'التصنيف';
+
+  @override
+  String get fieldLevel => 'المستوى';
+
+  @override
+  String get fieldYearsOfExperience => 'سنوات الخبرة';
+
+  @override
+  String get fieldLastUsed => 'آخر استخدام';
+
+  @override
+  String get fieldNotes => 'ملاحظات';
+
+  @override
+  String get nameRequired => 'أضف اسمًا لتتمكن من الحفظ.';
+
+  @override
+  String get skillLevelBeginner => 'مبتدئ';
+
+  @override
+  String get skillLevelIntermediate => 'متوسط';
+
+  @override
+  String get skillLevelAdvanced => 'متقدم';
+
+  @override
+  String skillLevelSemantics(String level) {
+    return 'المستوى: $level';
+  }
+
+  @override
+  String skillYears(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n سنة',
+      many: '$n سنة',
+      few: '$n سنوات',
+      two: 'سنتان',
+      one: 'سنة واحدة',
+      zero: '0 سنة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get skillYearsLess => 'أقل';
+
+  @override
+  String get skillYearsMore => 'أكثر';
+
+  @override
+  String get skillNoCategory => 'بلا تصنيف';
+
+  @override
+  String get skillNoValue => '—';
+
+  @override
+  String get skillDuplicateTitle => 'لديك هذه المهارة بالفعل';
+
+  @override
+  String skillDuplicateBody(String name) {
+    return 'توجد مهارة باسم “$name” بالفعل. هل تريد فتحها، أم حفظ هذه على أي حال؟';
+  }
+
+  @override
+  String get skillOpenExisting => 'فتح المهارة الموجودة';
+
+  @override
+  String get skillSaveAnyway => 'حفظ على أي حال';
+
+  @override
+  String get skillLinkCertificate => 'ربط شهادة';
+
+  @override
+  String get skillLinkSheetTitle => 'ربط الشهادات';
+
+  @override
+  String get skillLinkDone => 'تم';
+
+  @override
+  String get skillLinkEmptyBody => 'أضف شهادة أولًا، ثم اربطها هنا.';
+
+  @override
+  String get skillLinkedCertificates => 'الشهادات المرتبطة';
+
+  @override
+  String get skillRemoveLink => 'إزالة الرابط';
+
+  @override
+  String get skillsSortName => 'الاسم من أ إلى ي';
+
+  @override
+  String get skillsNoMatchesBody =>
+      'لا شيء في هذه القائمة يطابق عوامل التصفية. جرّب عوامل أقل.';
+
+  @override
+  String get skillFavoriteAdd => 'إضافة إلى المفضلة';
+
+  @override
+  String get skillFavoriteRemove => 'إزالة من المفضلة';
+
+  @override
+  String get learningTitle => 'للتعلّم';
+
+  @override
+  String get learningTagline => 'معرفة تريد تعلّمها، موضوعًا بعد موضوع.';
+
+  @override
+  String get learningAdd => 'إضافة موضوع';
+
+  @override
+  String get learningNewTitle => 'موضوع جديد';
+
+  @override
+  String get learningEditTitle => 'تعديل الموضوع';
+
+  @override
+  String get learningEmptyTitle => 'لا توجد مواضيع بعد';
+
+  @override
+  String get learningEmptyBody => 'أضف أول موضوع تريد تعلّمه.';
+
+  @override
+  String learningTabSummary(String stage, int count) {
+    return '$stage · $count';
+  }
+
+  @override
+  String get learningHintTitle => 'مثال: التزامن في دارت';
+
+  @override
+  String get learningHintSource => 'مثال: التوثيق الرسمي';
+
+  @override
+  String get learningHintWhatToCover => 'ما الذي ستغطيه';
+
+  @override
+  String get learningHintLink => 'https://';
+
+  @override
+  String get learningHintNotes => 'اكتب ما تعلّمته';
+
+  @override
+  String get fieldSource => 'المصدر';
+
+  @override
+  String get fieldWhatToCover => 'ما الذي سأغطيه';
+
+  @override
+  String get fieldResourceLinks => 'روابط المصادر';
+
+  @override
+  String get fieldPriority => 'الأولوية';
+
+  @override
+  String get fieldReviewOn => 'موعد المراجعة';
+
+  @override
+  String get fieldStage => 'المرحلة';
+
+  @override
+  String get fieldLearningNotes => 'ملاحظات التعلّم';
+
+  @override
+  String get learningPriorityLow => 'منخفضة';
+
+  @override
+  String get learningPriorityMedium => 'متوسطة';
+
+  @override
+  String get learningPriorityHigh => 'عالية';
+
+  @override
+  String get learningStageToLearn => 'للتعلّم';
+
+  @override
+  String get learningStageLearning => 'قيد التعلّم';
+
+  @override
+  String get learningStageLearned => 'تم تعلّمه';
+
+  @override
+  String learningStageUpdated(String date) {
+    return 'تحديث المرحلة $date';
+  }
+
+  @override
+  String get learningSaveNotes => 'حفظ الملاحظات';
+
+  @override
+  String get learningAddLink => 'أضف رابطًا آخر';
+
+  @override
+  String get learningRemoveLink => 'إزالة الرابط';
+
+  @override
+  String learningLinkCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n رابط',
+      many: '$n رابطًا',
+      few: '$n روابط',
+      two: 'رابطان',
+      one: 'رابط واحد',
+      zero: '0 روابط',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get learningNoReviewDate => 'بلا موعد مراجعة';
+
+  @override
+  String learningRowMeta(String links, String review) {
+    return '$links · $review';
+  }
+
+  @override
+  String get learningNoValue => '—';
+
+  @override
+  String get learningSortDefault => 'الأولوية ثم موعد المراجعة';
+
+  @override
+  String get learningSortReviewDate => 'موعد المراجعة';
+
+  @override
+  String get learningNoMatchesBody =>
+      'لا شيء في هذه القائمة يطابق عوامل التصفية. جرّب عوامل أقل.';
+
+  @override
+  String get learningFavoriteAdd => 'إضافة إلى المفضلة';
+
+  @override
+  String get learningFavoriteRemove => 'إزالة من المفضلة';
+
+  @override
+  String get learningAddAsSkillTitle => 'إضافة كمهارة؟';
+
+  @override
+  String learningAddAsSkillBody(String title) {
+    return 'حوّل “$title” إلى مهارة في قائمة مهاراتك. يمكنك تعديل التفاصيل قبل الحفظ.';
+  }
+
+  @override
+  String get learningAddAsSkillAction => 'إضافة كمهارة';
+
+  @override
+  String get learningNotNow => 'ليس الآن';
+
+  @override
+  String get learningLinkedSkill => 'المهارة المرتبطة';
 }

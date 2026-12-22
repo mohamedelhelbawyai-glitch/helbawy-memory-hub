@@ -1625,5 +1625,395 @@
   "restoreDone": "Done",
   "@restoreDone": {
     "description": "Button that leaves the restore summary"
+  },
+  "listSortUpdated": "Recently updated",
+  "@listSortUpdated": {
+    "description": "Sort option value: Recently updated"
+  },
+  "listSortTitle": "Title A to Z",
+  "@listSortTitle": {
+    "description": "Sort option value: Title A to Z"
+  },
+  "skillsTitle": "Skills",
+  "@skillsTitle": {
+    "description": "Section title for the user's skills list"
+  },
+  "skillsTagline": "What you can do, and how far along you are.",
+  "@skillsTagline": {
+    "description": "Subtitle explaining the purpose of the skills section"
+  },
+  "skillsAdd": "Add skill",
+  "@skillsAdd": {
+    "description": "Button text to add a new skill entry"
+  },
+  "skillsNewTitle": "New skill",
+  "@skillsNewTitle": {
+    "description": "Header text for the screen when adding a new skill"
+  },
+  "skillsEditTitle": "Edit skill",
+  "@skillsEditTitle": {
+    "description": "Header text for the screen when editing an existing skill"
+  },
+  "skillsEmptyTitle": "No skills yet",
+  "@skillsEmptyTitle": {
+    "description": "Heading displayed when no skills are available"
+  },
+  "skillsEmptyBody": "Add a skill to follow your progress.",
+  "@skillsEmptyBody": {
+    "description": "Instructional text explaining how to add the first skill"
+  },
+  "skillsHintName": "Public speaking",
+  "@skillsHintName": {
+    "description": "Placeholder example text for the name field"
+  },
+  "skillsHintCategory": "Soft skills",
+  "@skillsHintCategory": {
+    "description": "Placeholder example text for the category field"
+  },
+  "skillsHintNotes": "How you practise, what is next",
+  "@skillsHintNotes": {
+    "description": "Placeholder example text for the notes field"
+  },
+  "fieldName": "Name",
+  "@fieldName": {
+    "description": "Label for the input field where the user enters the skill name"
+  },
+  "fieldCategory": "Category",
+  "@fieldCategory": {
+    "description": "Label for the dropdown or input field to select a category"
+  },
+  "fieldLevel": "Level",
+  "@fieldLevel": {
+    "description": "Label for the dropdown or input field to select the proficiency level"
+  },
+  "fieldYearsOfExperience": "Years of experience",
+  "@fieldYearsOfExperience": {
+    "description": "Label for the input field to enter years of experience"
+  },
+  "fieldLastUsed": "Last used",
+  "@fieldLastUsed": {
+    "description": "Label for the date picker or text field showing last usage"
+  },
+  "fieldNotes": "Notes",
+  "@fieldNotes": {
+    "description": "Label for the multi-line text area for additional notes"
+  },
+  "nameRequired": "Add a name to save this.",
+  "@nameRequired": {
+    "description": "Error message stating a name is mandatory to save"
+  },
+  "skillLevelBeginner": "Beginner",
+  "@skillLevelBeginner": {
+    "description": "Option label representing beginner proficiency level"
+  },
+  "skillLevelIntermediate": "Intermediate",
+  "@skillLevelIntermediate": {
+    "description": "Option label representing intermediate proficiency level"
+  },
+  "skillLevelAdvanced": "Advanced",
+  "@skillLevelAdvanced": {
+    "description": "Option label representing advanced proficiency level"
+  },
+  "skillLevelSemantics": "Level: {level}",
+  "@skillLevelSemantics": {
+    "description": "Accessibility string announcing the current level name to screen readers",
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "skillYears": "{n, plural, =0{0 years} one{1 year} other{{n} years}}",
+  "@skillYears": {
+    "description": "Pluralized text displaying the number of years of experience",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "skillYearsLess": "Less",
+  "@skillYearsLess": {
+    "description": "Button or link text indicating less than expected experience"
+  },
+  "skillYearsMore": "More",
+  "@skillYearsMore": {
+    "description": "Button or link text indicating more than expected experience"
+  },
+  "skillNoCategory": "No category",
+  "@skillNoCategory": {
+    "description": "Display text when no category is selected for a skill"
+  },
+  "skillNoValue": "—",
+  "@skillNoValue": {
+    "description": "Placeholder text displayed in an empty value field"
+  },
+  "skillDuplicateTitle": "You already have this skill",
+  "@skillDuplicateTitle": {
+    "description": "Alert title informing the user of a duplicate skill name"
+  },
+  "skillDuplicateBody": "A skill named “{name}” already exists. Open it, or save this one anyway?",
+  "@skillDuplicateBody": {
+    "description": "Alert message asking whether to open existing or save new, using {name}",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "skillOpenExisting": "Open existing skill",
+  "@skillOpenExisting": {
+    "description": "Button text to open the existing skill with the same name"
+  },
+  "skillSaveAnyway": "Save anyway",
+  "@skillSaveAnyway": {
+    "description": "Button text to save the new skill despite the duplicate name"
+  },
+  "skillLinkCertificate": "Link certificate",
+  "@skillLinkCertificate": {
+    "description": "Button text to initiate linking a certificate to a skill"
+  },
+  "skillLinkSheetTitle": "Link certificates",
+  "@skillLinkSheetTitle": {
+    "description": "Header title for the sheet listing available certificates"
+  },
+  "skillLinkDone": "Done",
+  "@skillLinkDone": {
+    "description": "Confirmation message or button indicating certificates are linked"
+  },
+  "skillLinkEmptyBody": "Add a certificate first, then link it here.",
+  "@skillLinkEmptyBody": {
+    "description": "Instruction telling the user to add a certificate before linking"
+  },
+  "skillLinkedCertificates": "Linked certificates",
+  "@skillLinkedCertificates": {
+    "description": "Section header displaying the list of linked certificates"
+  },
+  "skillRemoveLink": "Remove link",
+  "@skillRemoveLink": {
+    "description": "Button text to remove a specific certificate link"
+  },
+  "skillsSortName": "Name A to Z",
+  "@skillsSortName": {
+    "description": "Filter option text for sorting skills alphabetically by name"
+  },
+  "skillsNoMatchesBody": "Nothing in this list matches those filters. Try fewer filters.",
+  "@skillsNoMatchesBody": {
+    "description": "Message displayed when no skills match the current filters"
+  },
+  "skillFavoriteAdd": "Add to favorites",
+  "@skillFavoriteAdd": {
+    "description": "Button text to add a skill to the favorites list"
+  },
+  "skillFavoriteRemove": "Remove from favorites",
+  "@skillFavoriteRemove": {
+    "description": "Button text to remove a skill from the favorites list"
+  },
+  "learningTitle": "To learn",
+  "@learningTitle": {
+    "description": "Knowledge to learn section title"
+  },
+  "learningTagline": "Knowledge you want to learn, one topic at a time.",
+  "@learningTagline": {
+    "description": "Knowledge to learn section tagline"
+  },
+  "learningAdd": "Add topic",
+  "@learningAdd": {
+    "description": "Button to add a new learning topic"
+  },
+  "learningNewTitle": "New topic",
+  "@learningNewTitle": {
+    "description": "Title for the new learning topic form"
+  },
+  "learningEditTitle": "Edit topic",
+  "@learningEditTitle": {
+    "description": "Title for the edit learning topic form"
+  },
+  "learningEmptyTitle": "No topics yet",
+  "@learningEmptyTitle": {
+    "description": "Title shown when no learning topics exist"
+  },
+  "learningEmptyBody": "Add the first thing you want to learn.",
+  "@learningEmptyBody": {
+    "description": "Body text shown when no learning topics exist or a stage tab is empty"
+  },
+  "learningTabSummary": "{stage} · {count}",
+  "@learningTabSummary": {
+    "description": "Summary text for an empty learning stage tab",
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "learningHintTitle": "Dart isolates",
+  "@learningHintTitle": {
+    "description": "Example title placeholder in the learning topic form"
+  },
+  "learningHintSource": "Official docs",
+  "@learningHintSource": {
+    "description": "Example source placeholder in the learning topic form"
+  },
+  "learningHintWhatToCover": "What to cover",
+  "@learningHintWhatToCover": {
+    "description": "Placeholder text for the What to cover field"
+  },
+  "learningHintLink": "https://",
+  "@learningHintLink": {
+    "description": "Placeholder text for a resource link URL input"
+  },
+  "learningHintNotes": "Write what you learned",
+  "@learningHintNotes": {
+    "description": "Placeholder text for the Learning notes input on topic detail"
+  },
+  "fieldSource": "Source",
+  "@fieldSource": {
+    "description": "Label for the Source field on a learning topic"
+  },
+  "fieldWhatToCover": "What to cover",
+  "@fieldWhatToCover": {
+    "description": "Label for the What to cover field on a learning topic"
+  },
+  "fieldResourceLinks": "Resource links",
+  "@fieldResourceLinks": {
+    "description": "Label for the Resource links section on a learning topic"
+  },
+  "fieldPriority": "Priority",
+  "@fieldPriority": {
+    "description": "Label for the Priority field on a learning topic"
+  },
+  "fieldReviewOn": "Review on",
+  "@fieldReviewOn": {
+    "description": "Label for the Review on date field on a learning topic"
+  },
+  "fieldStage": "Stage",
+  "@fieldStage": {
+    "description": "Label for the Stage field on a learning topic"
+  },
+  "fieldLearningNotes": "Learning notes",
+  "@fieldLearningNotes": {
+    "description": "Label for the Learning notes section on a learning topic"
+  },
+  "learningPriorityLow": "Low",
+  "@learningPriorityLow": {
+    "description": "Low priority label for a learning topic"
+  },
+  "learningPriorityMedium": "Medium",
+  "@learningPriorityMedium": {
+    "description": "Medium priority label for a learning topic"
+  },
+  "learningPriorityHigh": "High",
+  "@learningPriorityHigh": {
+    "description": "High priority label for a learning topic"
+  },
+  "learningStageToLearn": "To learn",
+  "@learningStageToLearn": {
+    "description": "Stage label for topics not yet started"
+  },
+  "learningStageLearning": "Learning",
+  "@learningStageLearning": {
+    "description": "Stage label for topics currently being studied"
+  },
+  "learningStageLearned": "Learned",
+  "@learningStageLearned": {
+    "description": "Stage label for completed learning topics"
+  },
+  "learningStageUpdated": "Stage updated {date}",
+  "@learningStageUpdated": {
+    "description": "Caption showing when a learning topic's stage last changed",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "learningSaveNotes": "Save notes",
+  "@learningSaveNotes": {
+    "description": "Button to save learning notes on topic detail"
+  },
+  "learningAddLink": "Add another link",
+  "@learningAddLink": {
+    "description": "Button to append another resource link input row"
+  },
+  "learningRemoveLink": "Remove link",
+  "@learningRemoveLink": {
+    "description": "Tooltip for removing or clearing a resource link row"
+  },
+  "learningLinkCount": "{n, plural, =0{0 links} one{1 link} other{{n} links}}",
+  "@learningLinkCount": {
+    "description": "Number of resource links on a learning topic row",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "learningNoReviewDate": "No review date",
+  "@learningNoReviewDate": {
+    "description": "Metadata text when a learning topic has no review date"
+  },
+  "learningRowMeta": "{links} · {review}",
+  "@learningRowMeta": {
+    "description": "Metadata line on a learning topic row combining link count and review date",
+    "placeholders": {
+      "links": {
+        "type": "String"
+      },
+      "review": {
+        "type": "String"
+      }
+    }
+  },
+  "learningNoValue": "—",
+  "@learningNoValue": {
+    "description": "Placeholder dash shown when an optional learning topic field is empty"
+  },
+  "learningSortDefault": "Priority, then review date",
+  "@learningSortDefault": {
+    "description": "Default sort option for the learning backlog"
+  },
+  "learningSortReviewDate": "Review date",
+  "@learningSortReviewDate": {
+    "description": "Sort option ordering learning topics by earliest review date"
+  },
+  "learningNoMatchesBody": "Nothing in this list matches those filters. Try fewer filters.",
+  "@learningNoMatchesBody": {
+    "description": "Message shown when active filters match no learning topics in the current tab"
+  },
+  "learningFavoriteAdd": "Add to favorites",
+  "@learningFavoriteAdd": {
+    "description": "Tooltip to star a learning topic"
+  },
+  "learningFavoriteRemove": "Remove from favorites",
+  "@learningFavoriteRemove": {
+    "description": "Tooltip to unstar a learning topic"
+  },
+  "learningAddAsSkillTitle": "Add as a skill?",
+  "@learningAddAsSkillTitle": {
+    "description": "Title of the dialog offering to convert a learned topic into a skill"
+  },
+  "learningAddAsSkillBody": "Turn “{title}” into a skill in your Skills list. You can edit the details before saving.",
+  "@learningAddAsSkillBody": {
+    "description": "Body of the dialog offering to convert a learned topic into a skill",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "learningAddAsSkillAction": "Add as skill",
+  "@learningAddAsSkillAction": {
+    "description": "Action button to convert a learned topic into a skill"
+  },
+  "learningNotNow": "Not now",
+  "@learningNotNow": {
+    "description": "Dismiss button for the Add as a skill dialog"
+  },
+  "learningLinkedSkill": "Linked skill",
+  "@learningLinkedSkill": {
+    "description": "Section label for the skill linked to a learning topic"
   }
 }

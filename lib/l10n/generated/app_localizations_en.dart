@@ -1253,4 +1253,296 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get restoreDone => 'Done';
+
+  @override
+  String get listSortUpdated => 'Recently updated';
+
+  @override
+  String get listSortTitle => 'Title A to Z';
+
+  @override
+  String get skillsTitle => 'Skills';
+
+  @override
+  String get skillsTagline => 'What you can do, and how far along you are.';
+
+  @override
+  String get skillsAdd => 'Add skill';
+
+  @override
+  String get skillsNewTitle => 'New skill';
+
+  @override
+  String get skillsEditTitle => 'Edit skill';
+
+  @override
+  String get skillsEmptyTitle => 'No skills yet';
+
+  @override
+  String get skillsEmptyBody => 'Add a skill to follow your progress.';
+
+  @override
+  String get skillsHintName => 'Public speaking';
+
+  @override
+  String get skillsHintCategory => 'Soft skills';
+
+  @override
+  String get skillsHintNotes => 'How you practise, what is next';
+
+  @override
+  String get fieldName => 'Name';
+
+  @override
+  String get fieldCategory => 'Category';
+
+  @override
+  String get fieldLevel => 'Level';
+
+  @override
+  String get fieldYearsOfExperience => 'Years of experience';
+
+  @override
+  String get fieldLastUsed => 'Last used';
+
+  @override
+  String get fieldNotes => 'Notes';
+
+  @override
+  String get nameRequired => 'Add a name to save this.';
+
+  @override
+  String get skillLevelBeginner => 'Beginner';
+
+  @override
+  String get skillLevelIntermediate => 'Intermediate';
+
+  @override
+  String get skillLevelAdvanced => 'Advanced';
+
+  @override
+  String skillLevelSemantics(String level) {
+    return 'Level: $level';
+  }
+
+  @override
+  String skillYears(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n years',
+      one: '1 year',
+      zero: '0 years',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get skillYearsLess => 'Less';
+
+  @override
+  String get skillYearsMore => 'More';
+
+  @override
+  String get skillNoCategory => 'No category';
+
+  @override
+  String get skillNoValue => '—';
+
+  @override
+  String get skillDuplicateTitle => 'You already have this skill';
+
+  @override
+  String skillDuplicateBody(String name) {
+    return 'A skill named “$name” already exists. Open it, or save this one anyway?';
+  }
+
+  @override
+  String get skillOpenExisting => 'Open existing skill';
+
+  @override
+  String get skillSaveAnyway => 'Save anyway';
+
+  @override
+  String get skillLinkCertificate => 'Link certificate';
+
+  @override
+  String get skillLinkSheetTitle => 'Link certificates';
+
+  @override
+  String get skillLinkDone => 'Done';
+
+  @override
+  String get skillLinkEmptyBody =>
+      'Add a certificate first, then link it here.';
+
+  @override
+  String get skillLinkedCertificates => 'Linked certificates';
+
+  @override
+  String get skillRemoveLink => 'Remove link';
+
+  @override
+  String get skillsSortName => 'Name A to Z';
+
+  @override
+  String get skillsNoMatchesBody =>
+      'Nothing in this list matches those filters. Try fewer filters.';
+
+  @override
+  String get skillFavoriteAdd => 'Add to favorites';
+
+  @override
+  String get skillFavoriteRemove => 'Remove from favorites';
+
+  @override
+  String get learningTitle => 'To learn';
+
+  @override
+  String get learningTagline =>
+      'Knowledge you want to learn, one topic at a time.';
+
+  @override
+  String get learningAdd => 'Add topic';
+
+  @override
+  String get learningNewTitle => 'New topic';
+
+  @override
+  String get learningEditTitle => 'Edit topic';
+
+  @override
+  String get learningEmptyTitle => 'No topics yet';
+
+  @override
+  String get learningEmptyBody => 'Add the first thing you want to learn.';
+
+  @override
+  String learningTabSummary(String stage, int count) {
+    return '$stage · $count';
+  }
+
+  @override
+  String get learningHintTitle => 'Dart isolates';
+
+  @override
+  String get learningHintSource => 'Official docs';
+
+  @override
+  String get learningHintWhatToCover => 'What to cover';
+
+  @override
+  String get learningHintLink => 'https://';
+
+  @override
+  String get learningHintNotes => 'Write what you learned';
+
+  @override
+  String get fieldSource => 'Source';
+
+  @override
+  String get fieldWhatToCover => 'What to cover';
+
+  @override
+  String get fieldResourceLinks => 'Resource links';
+
+  @override
+  String get fieldPriority => 'Priority';
+
+  @override
+  String get fieldReviewOn => 'Review on';
+
+  @override
+  String get fieldStage => 'Stage';
+
+  @override
+  String get fieldLearningNotes => 'Learning notes';
+
+  @override
+  String get learningPriorityLow => 'Low';
+
+  @override
+  String get learningPriorityMedium => 'Medium';
+
+  @override
+  String get learningPriorityHigh => 'High';
+
+  @override
+  String get learningStageToLearn => 'To learn';
+
+  @override
+  String get learningStageLearning => 'Learning';
+
+  @override
+  String get learningStageLearned => 'Learned';
+
+  @override
+  String learningStageUpdated(String date) {
+    return 'Stage updated $date';
+  }
+
+  @override
+  String get learningSaveNotes => 'Save notes';
+
+  @override
+  String get learningAddLink => 'Add another link';
+
+  @override
+  String get learningRemoveLink => 'Remove link';
+
+  @override
+  String learningLinkCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n links',
+      one: '1 link',
+      zero: '0 links',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get learningNoReviewDate => 'No review date';
+
+  @override
+  String learningRowMeta(String links, String review) {
+    return '$links · $review';
+  }
+
+  @override
+  String get learningNoValue => '—';
+
+  @override
+  String get learningSortDefault => 'Priority, then review date';
+
+  @override
+  String get learningSortReviewDate => 'Review date';
+
+  @override
+  String get learningNoMatchesBody =>
+      'Nothing in this list matches those filters. Try fewer filters.';
+
+  @override
+  String get learningFavoriteAdd => 'Add to favorites';
+
+  @override
+  String get learningFavoriteRemove => 'Remove from favorites';
+
+  @override
+  String get learningAddAsSkillTitle => 'Add as a skill?';
+
+  @override
+  String learningAddAsSkillBody(String title) {
+    return 'Turn “$title” into a skill in your Skills list. You can edit the details before saving.';
+  }
+
+  @override
+  String get learningAddAsSkillAction => 'Add as skill';
+
+  @override
+  String get learningNotNow => 'Not now';
+
+  @override
+  String get learningLinkedSkill => 'Linked skill';
 }

@@ -1,0 +1,6 @@
+/* 4px base scale, radii and borders. */
+:root{
+--space-0:0px;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-12:48px;--space-16:64px;--space-24:96px;--space-32:128px;
+--radius-sm:4px;--radius-md:6px;--radius-full:9999px;
+--border-width:1px;
+}

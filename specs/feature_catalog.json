@@ -1,6 +1,6 @@
 {
-  "version": "1.0.7",
-  "updatedAt": "2026-12-14",
+  "version": "1.0.11",
+  "updatedAt": "2026-12-22",
   "features": [
     {
       "id": "FEAT-001",
@@ -49,6 +49,30 @@
     },
     {
       "id": "FEAT-005",
+      "name": "Skills",
+      "shortDescription": "Add, list by category with a 3-step level indicator, view, edit, favorite, filter/sort and delete local skills with a 5-second Undo, linked certificates as evidence, and a Home row",
+      "dependencies": [
+        "FEAT-001",
+        "FEAT-002"
+      ],
+      "status": "done",
+      "contextFilePath": "specs/005-skills/feature_context.md",
+      "notes": "WI-0006 completed 2026-12-11 (automated checks pass: format 0 changed/571, analyze 0 issues, 1278 tests passed; verification specs/005-skills/verification.md; pending device QA: 8 items listed there, incl. SC-001 timing, real out-of-storage, OS backup scope FR-009, airplane mode SC-009, app switcher lock FR-007, visual SC-008, iOS build re-check IM-27; not committed). Local SQLite migration 4 (skills, skill_tags, skill_certificates) in my_hub.db, soft delete, favorite keeps updated_at; no API, no new package, permission or native change. Module lib/features/skills; certificate links via new lib/shared/certificate_lookup (Skills does not import Certificates), Home count via new lib/shared/skill_count. Plan exceptions E1-E5 (plan.md Complexity Tracking). U13 changes Home order to Certificates, Notes, Skills, Goals (amends 004 HOME-GO.1)."
+    },
+    {
+      "id": "FEAT-006",
+      "name": "Knowledge to learn",
+      "shortDescription": "Save learning topics with validated http/https resource links, priority, review date and tags; browse across To learn, Learning and Learned stage tabs sorted by priority then review date; track stage changes and separate learning notes; edit, favorite, filter/sort, soft-delete with 5-second Undo, turn learned topics into linked skills, and view count on Home",
+      "dependencies": [
+        "FEAT-001",
+        "FEAT-005"
+      ],
+      "status": "done",
+      "contextFilePath": "specs/006-knowledge-to-learn/feature_context.md",
+      "notes": "WI-0007 completed 2026-12-12 (automated checks pass: format 0 changed/670, analyze 0 issues, 1524 tests passed, Learning coverage 98.1%, overall lib/ 95.3%; verification specs/006-knowledge-to-learn/verification.md; 107 spec IDs: 97 V, 8 P, 2 N; 16/16 UI matrix + Arabic CLDR plurals; pending device QA: 9 items accepted under U14, incl. SC-001 timing, real browser launch KL-03.3, real out-of-storage, OS backup scope FR-009, airplane mode SC-010, app-switcher lock FR-007, visual SC-009, native install/launch, quickstart checks 1-10; not committed per U14). Local SQLite migration 5 (learning_topics, learning_topic_links, learning_topic_tags) in my_hub.db, soft delete, favorite keeps updated_at; no API, no new package, permission or native change. Module lib/features/learning; narrow shared contracts lib/shared/skill_lookup (backed by additive SkillLookupImpl in Skills) and lib/shared/learning_count; additive Skills New Skill pre-fill/return-id hook for KL-05 (Skills detail/delete unchanged, FR-012); 5th Home row below Goals; 5th area in AppUndoListener/AppGate. Plan exceptions E1-E6 (plan.md Complexity Tracking); deviations IM-1, IM-2; M1/L1-L3 and P-M1/P-L1-L3 resolved."
+    },
+    {
+      "id": "FEAT-007",
       "name": "Search, Recently Deleted and Backup",
       "shortDescription": "Search across certificates, notes and goals; shared filter and sort, tag suggestions and tag results, favorites on Home; Recently Deleted with restore and 30-day purge; encrypted backup export and restore",
       "dependencies": [
@@ -59,7 +83,7 @@
       ],
       "status": "in_progress",
       "contextFilePath": "specs/005-search-recently-deleted-backup/feature_context.md",
-      "notes": "WI-0006 solo run. Spec (U6) and plan (U7) approved 2026-12-14; all 5 slices built; 1,483 tests pass, analyze 0 issues, Android and iOS debug builds pass; code review PASS (self). Waiting for the user's approval of verification (specs/005-search-recently-deleted-backup/verification.md); pending device QA: 8 items. Migration 4 (certificates.is_favorite), four shared modules (entry_catalog, list_query, recycle_bin, backup), zero new packages, no API. Backup screens have no design (own decisions)."
+      "notes": "WI-0008 solo run. Spec (U6) and plan (U7) approved 2026-12-14; all 5 slices built; 1,483 tests pass, analyze 0 issues, Android and iOS debug builds pass; code review PASS (self). Waiting for the user's approval of verification (specs/005-search-recently-deleted-backup/verification.md); pending device QA: 8 items. Migration 4 (certificates.is_favorite), four shared modules (entry_catalog, list_query, recycle_bin, backup), zero new packages, no API. Backup screens have no design (own decisions)."
     }
   ]
 }

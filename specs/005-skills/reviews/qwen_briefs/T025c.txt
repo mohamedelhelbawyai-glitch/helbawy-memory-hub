@@ -1,0 +1,9 @@
+ROLE: Dart file writer for a Flutter app.
+GOAL: Write lib/features/skills/domain/usecases/set_skill_favorite.dart, the Skills copy of the attached goals use case set_goal_favorite.dart.
+CONTEXT: Clean architecture use case, one class per file, const constructor taking the repository as a private field, relative imports exactly like the pattern. Skills types: SkillRepository in ../repositories/skill_repository.dart; Skill in ../entities/skill.dart; SkillDetail in ../entities/skill_detail.dart; SkillDraft in ../entities/skill_draft.dart; Result in ../../../../core/result.dart.
+INPUT: set_goal_favorite.dart = pattern to copy, renaming Goal to Skill and goals to skills.
+SPEC: final class SetSkillFavorite { const SetSkillFavorite(this._skills); final SkillRepository _skills; Future<Result<void>> call(int id, {required bool isFavorite}) => _skills.setFavorite(id, isFavorite: isFavorite); }
+MUST: import only what the class uses; field named _skills (or as the SPEC says); same doc comments as the pattern where they exist, renamed.
+MUST NOT: add members, change behaviour, or invent APIs.
+OUTPUT: only the Dart file content, no code fences, no explanation.
+IF UNSURE: reply "BLOCKED: <reason>".

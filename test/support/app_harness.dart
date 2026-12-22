@@ -11,7 +11,9 @@ import 'backup_fakes.dart';
 import 'fake_entry_catalog.dart';
 import 'fake_recycle_bin.dart';
 import 'goal_fakes.dart';
+import 'learning_fakes.dart';
 import 'note_fakes.dart';
+import 'skill_fakes.dart';
 
 class AppHarness {
   AppHarness(this.tester) {
@@ -35,7 +37,23 @@ class AppHarness {
   final backup = FakeBackupRepository();
   final backupSharing = FakeBackupSharing();
   final backupFilePicker = FakeBackupFilePicker();
-  late final localData = FakeLocalData(certificates, notes, noteDrafts, goals);
+  late final skills = FakeSkillRepository()
+    ..followCertificates(
+      visibleIds: () => {
+        for (final certificate in certificates.items) certificate.id,
+      },
+      changes: certificates.changes,
+    );
+  late final learningTopics = FakeLearningTopicRepository()
+    ..followSkills(skills);
+  late final localData = FakeLocalData(
+    certificates,
+    notes,
+    noteDrafts,
+    goals,
+    skills,
+    learningTopics,
+  );
 
   /// Replaces the preference store, for example with one that cannot write.
   PreferencesHandler? preferences;
@@ -83,6 +101,8 @@ class AppHarness {
       backup: backup,
       backupSharing: backupSharing,
       backupFilePicker: backupFilePicker,
+      skills: skills,
+      learningTopics: learningTopics,
     );
     final preferences = this.preferences;
     if (preferences != null) {
