@@ -26,6 +26,7 @@ import '../features/goals/presentation/pages/goal_detail_page.dart';
 import '../features/goals/presentation/pages/goal_form_page.dart';
 import '../features/goals/presentation/pages/goals_list_page.dart';
 import '../features/home/presentation/bloc/home_certificates_cubit.dart';
+import '../features/home/presentation/bloc/home_favorites_cubit.dart';
 import '../features/home/presentation/bloc/home_goals_cubit.dart';
 import '../features/home/presentation/bloc/home_goals_in_progress_cubit.dart';
 import '../features/home/presentation/bloc/home_notes_cubit.dart';
@@ -37,6 +38,17 @@ import '../features/notes/presentation/pages/note_detail_page.dart';
 import '../features/notes/presentation/pages/note_form_page.dart';
 import '../features/notes/presentation/pages/notes_list_page.dart';
 import '../features/settings/presentation/pages/settings_page.dart';
+import '../features/search/presentation/bloc/search_cubit.dart';
+import '../features/search/presentation/bloc/tag_results_cubit.dart';
+import '../features/search/presentation/pages/search_page.dart';
+import '../features/search/presentation/pages/tag_results_page.dart';
+import '../features/settings/presentation/bloc/export_backup_bloc.dart';
+import '../features/settings/presentation/bloc/recently_deleted_cubit.dart';
+import '../features/settings/presentation/bloc/restore_backup_bloc.dart';
+import '../features/settings/presentation/pages/backup_page.dart';
+import '../features/settings/presentation/pages/export_backup_page.dart';
+import '../features/settings/presentation/pages/recently_deleted_page.dart';
+import '../features/settings/presentation/pages/restore_backup_page.dart';
 import '../features/welcome/presentation/bloc/welcome_cubit.dart';
 import '../features/welcome/presentation/pages/welcome_page.dart';
 import '../shared/blocs/app_lock/app_lock_bloc.dart';
@@ -157,6 +169,22 @@ GoRouter buildAppRouter({
       ),
     ],
   );
+  final search = GoRoute(
+    path: _under(AppRoutes.home, AppRoutes.search),
+    builder: (context, state) => BlocProvider(
+      create: (_) => locator<SearchCubit>()..load(),
+      child: const SearchPage(),
+    ),
+  );
+  final tagResults = GoRoute(
+    path: _under(AppRoutes.home, '${AppRoutes.tags}/:label'),
+    builder: (context, state) => BlocProvider(
+      create: (_) =>
+          locator<TagResultsCubit>(param1: state.pathParameters['label'] ?? '')
+            ..load(),
+      child: const TagResultsPage(),
+    ),
+  );
   final certificates = GoRoute(
     path: _under(AppRoutes.home, AppRoutes.certificates),
     builder: (context, state) => BlocProvider(
@@ -240,10 +268,13 @@ GoRouter buildAppRouter({
                       create: (_) =>
                           locator<HomeGoalsInProgressCubit>()..load(),
                     ),
+                    BlocProvider(
+                      create: (_) => locator<HomeFavoritesCubit>()..load(),
+                    ),
                   ],
                   child: HomePage(clock: clock),
                 ),
-                routes: [certificates, notes, goals],
+                routes: [certificates, notes, goals, search, tagResults],
               ),
             ],
           ),
@@ -252,6 +283,38 @@ GoRouter buildAppRouter({
               GoRoute(
                 path: AppRoutes.settings,
                 builder: (context, state) => const SettingsPage(),
+                routes: [
+                  GoRoute(
+                    path: _under(AppRoutes.settings, AppRoutes.recentlyDeleted),
+                    builder: (context, state) => BlocProvider(
+                      create: (_) => locator<RecentlyDeletedCubit>()..load(),
+                      child: const RecentlyDeletedPage(),
+                    ),
+                  ),
+                  GoRoute(
+                    path: _under(AppRoutes.settings, AppRoutes.backup),
+                    builder: (context, state) => const BackupPage(),
+                    routes: [
+                      // Without tabs, so nothing can lead away while it runs.
+                      GoRoute(
+                        path: _under(AppRoutes.backup, AppRoutes.exportBackup),
+                        parentNavigatorKey: rootNavigator,
+                        builder: (context, state) => BlocProvider(
+                          create: (_) => locator<ExportBackupBloc>(),
+                          child: const ExportBackupPage(),
+                        ),
+                      ),
+                      GoRoute(
+                        path: _under(AppRoutes.backup, AppRoutes.restoreBackup),
+                        parentNavigatorKey: rootNavigator,
+                        builder: (context, state) => BlocProvider(
+                          create: (_) => locator<RestoreBackupBloc>(),
+                          child: const RestoreBackupPage(),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ],
           ),

@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../shared/widgets/app_date_input.dart';
 import '../../../../shared/widgets/app_text_input.dart';
-import '../../../../shared/widgets/tag_editor.dart';
+import '../../../../shared/entry_catalog/presentation/widgets/suggesting_tag_editor.dart';
 import '../../../../utils/style/app_dimensions.dart';
 import '../../domain/entities/certificate_draft.dart';
 import '../../domain/usecases/validate_certificate.dart';
@@ -124,7 +124,7 @@ class CertificateFormFields extends StatelessWidget {
           isMultiline: true,
           onChanged: changed(CertificateTextField.description),
         ),
-        TagEditor(
+        SuggestingTagEditor(
           tags: draft.tags,
           onAdded: (tag) => bloc.add(CertificateFormTagAddedEvent(tag)),
           onRemoved: (tag) => bloc.add(CertificateFormTagRemovedEvent(tag)),

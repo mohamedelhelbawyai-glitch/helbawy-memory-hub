@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:my_hub/features/goals/domain/entities/goal_list_query.dart';
 import 'package:my_hub/features/goals/domain/usecases/load_goals.dart';
 import 'package:my_hub/features/goals/domain/usecases/set_goal_favorite.dart';
 import 'package:my_hub/features/goals/domain/usecases/watch_goals.dart';
@@ -15,6 +14,7 @@ import 'package:my_hub/shared/widgets/layout/app_navigation_bar.dart';
 import '../../../support/app_harness.dart';
 import '../../../support/fakes.dart';
 import '../../../support/goal_fakes.dart';
+import '../../../support/goal_query.dart';
 
 void main() {
   group('GoalsListCubit search and filters', () {
@@ -91,89 +91,90 @@ void main() {
       await seed();
       cubit.selectStatus(GoalStatus.planned);
       cubit.search('trip');
-      cubit.applyQuery(
-        const GoalListQuery(favoritesOnly: true, sort: GoalSort.titleAToZ),
+      cubit.applyFilters(
+        goalQuery(favoritesOnly: true, sort: sortTitleAToZ).filters,
       );
       expect(
         loaded().query,
-        const GoalListQuery(
+        goalQuery(
           status: GoalStatus.planned,
           search: 'trip',
           favoritesOnly: true,
-          sort: GoalSort.titleAToZ,
+          sort: sortTitleAToZ,
         ),
       );
     });
 
     test('tags match any of the chosen tags', () async {
       await seed();
-      cubit.applyQuery(const GoalListQuery(tags: {'Learning', 'home'}));
+      cubit.applyFilters(goalQuery(tags: {'Learning', 'home'}).filters);
       expect(titles(), ['Read books', 'Cook weekly']);
     });
 
     test('favorites only shows starred goals', () async {
       await seed();
-      cubit.applyQuery(const GoalListQuery(favoritesOnly: true));
+      cubit.applyFilters(goalQuery(favoritesOnly: true).filters);
       expect(titles(), ['Read books']);
     });
 
     test('target date sort puts goals without a date last', () async {
       await seed();
-      cubit.applyQuery(const GoalListQuery(sort: GoalSort.targetDate));
+      cubit.applyFilters(goalQuery(sort: sortTargetDate).filters);
       expect(titles(), ['Cook weekly', 'Run a marathon', 'Read books']);
     });
 
     test('title sort is alphabetical', () async {
       await seed();
-      cubit.applyQuery(const GoalListQuery(sort: GoalSort.titleAToZ));
+      cubit.applyFilters(goalQuery(sort: sortTitleAToZ).filters);
       expect(titles(), ['Cook weekly', 'Read books', 'Run a marathon']);
     });
 
     test('each remove drops only its own filter', () async {
       await seed();
-      cubit.applyQuery(
-        const GoalListQuery(
+      cubit.applyFilters(
+        goalQuery(
           favoritesOnly: true,
           tags: {'health', 'home'},
-          sort: GoalSort.targetDate,
-        ),
+          sort: sortTargetDate,
+        ).filters,
       );
       expect(loaded().query.activeFilterCount, 4);
-      cubit.removeTag('home');
+      final all = loaded().query.filters;
+      cubit.applyFilters(all.copyWith(tags: {...all.tags}..remove('home')));
       expect(loaded().query.tags, {'health'});
-      cubit.removeFavoritesOnly();
+      cubit.applyFilters(loaded().query.filters.copyWith(favoritesOnly: false));
       expect(loaded().query.favoritesOnly, isFalse);
-      cubit.resetSort();
-      expect(loaded().query.sort, GoalSort.recentlyUpdated);
+      cubit.applyFilters(loaded().query.filters.withSort(null));
+      expect(loaded().query.sort, isNull);
       expect(loaded().query.tags, {'health'});
     });
 
     test('clearFilters keeps the search', () async {
       await seed();
       cubit.search('run');
-      cubit.applyQuery(const GoalListQuery(favoritesOnly: true));
+      cubit.applyFilters(goalQuery(favoritesOnly: true).filters);
       cubit.clearFilters();
-      expect(loaded().query, const GoalListQuery(search: 'run'));
+      expect(loaded().query, goalQuery(search: 'run'));
     });
 
     test('clearAll also empties the search but keeps the tab', () async {
       await seed();
       cubit.selectStatus(GoalStatus.planned);
       cubit.search('zzz');
-      cubit.applyQuery(const GoalListQuery(tags: {'travel'}));
+      cubit.applyFilters(goalQuery(tags: {'travel'}).filters);
       cubit.clearAll();
-      expect(loaded().query, const GoalListQuery(status: GoalStatus.planned));
+      expect(loaded().query, goalQuery(status: GoalStatus.planned));
     });
 
     test('a reload keeps the search and filters', () async {
       await seed();
       cubit.search('run');
-      cubit.applyQuery(const GoalListQuery(sort: GoalSort.titleAToZ));
+      cubit.applyFilters(goalQuery(sort: sortTitleAToZ).filters);
       goals.items.add(aGoal(id: 5, title: 'Run daily'));
       goals.notifyChanged();
       await pumpEventQueue();
       expect(titles(), ['Run a marathon', 'Run daily']);
-      expect(loaded().query.sort, GoalSort.titleAToZ);
+      expect(loaded().query.sort, sortTitleAToZ);
     });
 
     test('a search before the first read still applies', () async {
@@ -269,10 +270,12 @@ void main() {
         await openSheet(app);
         for (final text in [
           '// Sort by',
-          'Recently updated',
-          'Title A to Z',
+          'Title',
+          'Created',
+          'Updated',
           'Target date',
           'Favorites only',
+          '// Area',
           '// Tags',
           '#health',
           '#home',
@@ -288,6 +291,13 @@ void main() {
             matching: find.text('Planned'),
           ),
           findsNothing,
+        );
+        expect(
+          find.descendant(
+            of: find.byType(BottomSheet),
+            matching: find.widgetWithText(FilterChip, 'Personal'),
+          ),
+          findsOneWidget,
         );
         await app.close();
       },
@@ -337,7 +347,7 @@ void main() {
       await app.tapText('Target date');
       await app.tapText('Show 3');
       expect(
-        find.widgetWithText(InputChip, 'Sort by: Target date'),
+        find.widgetWithText(InputChip, 'Sort by: Target date · Ascending'),
         findsOneWidget,
       );
       expect(
@@ -425,33 +435,38 @@ void main() {
       await app.close();
     });
 
-    testWidgets('opening Goals again from Home resets everything', (
-      tester,
-    ) async {
-      final app = await openList(tester, arrange: seedTagged);
-      await search(tester, 'run');
-      await openSheet(app);
-      await app.tapText('Title A to Z');
-      await app.tapText('Show 1');
-      await go(tester, AppRoutes.home);
-      await app.tap(find.byType(HomeGoalsRow));
-      expect(searchText(tester), equals(''));
-      expect(find.byType(InputChip), findsNothing);
-      expect(find.text('Read books'), findsOneWidget);
-      await app.close();
-    });
+    testWidgets(
+      'opening Goals again from Home resets search and filters but keeps the sort',
+      (tester) async {
+        final app = await openList(tester, arrange: seedTagged);
+        await search(tester, 'run');
+        await openSheet(app);
+        await app.tapText('Title');
+        await app.tapText('Show 1');
+        await go(tester, AppRoutes.home);
+        await app.tap(find.byType(HomeGoalsRow));
+        expect(searchText(tester), equals(''));
+        expect(find.byType(InputChip), findsOneWidget);
+        expect(
+          find.widgetWithText(InputChip, 'Sort by: Title · Ascending'),
+          findsOneWidget,
+        );
+        expect(find.text('Read books'), findsOneWidget);
+        await app.close();
+      },
+    );
 
     testWidgets('detail Back keeps the tab, search and sort', (tester) async {
       final app = await openList(tester, arrange: seedTagged);
       await search(tester, 'run');
       await openSheet(app);
-      await app.tapText('Title A to Z');
+      await app.tapText('Title');
       await app.tapText('Show 1');
       await app.tapText('Run a marathon');
       await app.tap(find.byType(BackButton));
       expect(searchText(tester), equals('run'));
       expect(
-        find.widgetWithText(InputChip, 'Sort by: Title A to Z'),
+        find.widgetWithText(InputChip, 'Sort by: Title · Ascending'),
         findsOneWidget,
       );
       await app.close();

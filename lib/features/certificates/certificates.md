@@ -43,3 +43,9 @@ The owner keeps certificates with their details and one attached file. They are 
 
 ## Status
 Slices A and B of WI-0003 built. Pickers, camera denial, share sheet, PDF rendering, swipe, Undo timing across a real suspend and the bundled SQLite at run time are pending device QA.
+
+## Search, filter, sort, tags and favorite (WI-0006)
+- The list has search (title, issuer, tags), the shared "Filter and sort" sheet (Title, Created, Updated, Expiry date with none last; Status: Active, Expiring soon, Expired; Favorites only; Tags), chips and "No matches" (`CertificateListQuery`). The chosen sort is kept on the device.
+- Migration 4 added `certificates.is_favorite`; the detail screen has a star (`SetCertificateFavorite`, never changes Updated at). Favorites show on Home.
+- Tags are suggested from every type and every tag opens the tag results page.
+- Delete moves a certificate to Recently Deleted for 30 days (Settings); its file is erased only when it is erased for good.

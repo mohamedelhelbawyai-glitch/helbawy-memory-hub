@@ -1,69 +1,81 @@
 import '../../../../shared/goal_overview/domain/entities/goal_status.dart';
+import '../../../../shared/list_query/domain/entities/list_filters.dart';
+import '../../../../shared/list_query/domain/entities/list_ordering.dart';
+import '../../../../shared/list_query/domain/entities/list_sort.dart';
 import 'goal.dart';
-
-/// How the Goals list is ordered.
-enum GoalSort { recentlyUpdated, titleAToZ, targetDate }
 
 /// What the Goals list shows: one status tab, narrowed by search and filters.
 final class GoalListQuery {
   const GoalListQuery({
     this.status = GoalStatus.inProgress,
     this.search = '',
-    this.favoritesOnly = false,
-    this.tags = const {},
-    this.sort = GoalSort.recentlyUpdated,
+    this.filters = const ListFilters(),
   });
 
   final GoalStatus status;
   final String search;
-  final bool favoritesOnly;
-  final Set<String> tags;
-  final GoalSort sort;
+
+  /// Favorites, tags, areas (the goal's own field) and the sort.
+  final ListFilters filters;
+
+  bool get favoritesOnly => filters.favoritesOnly;
+  Set<String> get tags => filters.tags;
+  Set<String> get areas => filters.own;
+  ListSort? get sort => filters.sort;
 
   bool matches(Goal goal) {
     if (goal.status != status) return false;
     if (favoritesOnly && !goal.isFavorite) return false;
     if (tags.isNotEmpty && !goal.tags.any(tags.contains)) return false;
+    if (areas.isNotEmpty && !_inAreas(goal)) return false;
     final words = search.trim().toLowerCase();
     return words.isEmpty ||
         goal.title.toLowerCase().contains(words) ||
         goal.tags.any((tag) => tag.toLowerCase().contains(words));
   }
 
+  bool _inAreas(Goal goal) {
+    final area = goal.area?.toLowerCase();
+    return area != null && areas.any((chosen) => chosen.toLowerCase() == area);
+  }
+
   List<Goal> select(List<Goal> goals) =>
       goals.where(matches).toList()..sort(_compare);
 
-  int _compare(Goal a, Goal b) => switch (sort) {
-    GoalSort.recentlyUpdated => _byRecentlyUpdated(a, b),
-    GoalSort.titleAToZ => _byTitle(a, b),
-    GoalSort.targetDate => _byTargetDate(a, b),
-  };
+  int _compare(Goal a, Goal b) {
+    final order = sort ?? ListSort.recentlyUpdated;
+    final primary = switch (order.field) {
+      SortField.title => ListOrdering.byTitle(
+        a.title,
+        b.title,
+        order.direction,
+      ),
+      SortField.created => ListOrdering.byTime(
+        a.createdAt,
+        b.createdAt,
+        order.direction,
+      ),
+      SortField.updated => ListOrdering.byTime(
+        a.updatedAt,
+        b.updatedAt,
+        order.direction,
+      ),
+      SortField.date => ListOrdering.byOptionalDate(
+        a.targetDate,
+        b.targetDate,
+        order.direction,
+      ),
+    };
+    return primary != 0 ? primary : _tieBreak(a, b);
+  }
 
-  static int _byRecentlyUpdated(Goal a, Goal b) {
+  /// Newest updated, then newest created, then highest id, whatever the
+  /// direction (D11).
+  static int _tieBreak(Goal a, Goal b) {
     final updated = b.updatedAt.compareTo(a.updatedAt);
     if (updated != 0) return updated;
     final created = b.createdAt.compareTo(a.createdAt);
     return created != 0 ? created : b.id.compareTo(a.id);
-  }
-
-  static int _byUpdatedThenId(Goal a, Goal b) {
-    final updated = b.updatedAt.compareTo(a.updatedAt);
-    return updated != 0 ? updated : b.id.compareTo(a.id);
-  }
-
-  static int _byTitle(Goal a, Goal b) {
-    final title = a.title.toLowerCase().compareTo(b.title.toLowerCase());
-    return title != 0 ? title : _byUpdatedThenId(a, b);
-  }
-
-  static int _byTargetDate(Goal a, Goal b) {
-    final first = a.targetDate;
-    final second = b.targetDate;
-    if (first == null && second == null) return _byUpdatedThenId(a, b);
-    if (first == null) return 1;
-    if (second == null) return -1;
-    final date = first.compareTo(second);
-    return date != 0 ? date : _byUpdatedThenId(a, b);
   }
 
   /// Goals per status tab; search and filters do not change the counts.
@@ -74,15 +86,21 @@ final class GoalListQuery {
 
   /// Every tag used by the goals, once each, in alphabetical order.
   static List<String> tagsOf(List<Goal> goals) =>
-      {for (final goal in goals) ...goal.tags}.toList()
+      _sortedUnique([for (final goal in goals) ...goal.tags]);
+
+  /// Every area used by the goals, once each, in alphabetical order.
+  static List<String> areasOf(List<Goal> goals) => _sortedUnique([
+    for (final goal in goals)
+      if (goal.area case final area? when area.trim().isNotEmpty) area,
+  ]);
+
+  static List<String> _sortedUnique(Iterable<String> values) =>
+      {...values}.toList()
         ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
 
-  int get activeFilterCount =>
-      (favoritesOnly ? 1 : 0) +
-      tags.length +
-      (sort == GoalSort.recentlyUpdated ? 0 : 1);
+  int get activeFilterCount => filters.activeCount;
 
-  /// Drops favorites, tags and sort; keeps the tab and the search.
+  /// Drops favorites, tags, areas and sort; keeps the tab and the search.
   GoalListQuery withoutFilters() =>
       GoalListQuery(status: status, search: search);
 
@@ -92,38 +110,20 @@ final class GoalListQuery {
   GoalListQuery copyWith({
     GoalStatus? status,
     String? search,
-    bool? favoritesOnly,
-    Set<String>? tags,
-    GoalSort? sort,
-  }) {
-    return GoalListQuery(
-      status: status ?? this.status,
-      search: search ?? this.search,
-      favoritesOnly: favoritesOnly ?? this.favoritesOnly,
-      tags: tags ?? this.tags,
-      sort: sort ?? this.sort,
-    );
-  }
-
-  @override
-  bool operator ==(Object other) {
-    if (other is GoalListQuery) {
-      return status == other.status &&
-          search == other.search &&
-          favoritesOnly == other.favoritesOnly &&
-          sort == other.sort &&
-          other.tags.length == tags.length &&
-          other.tags.containsAll(tags);
-    }
-    return false;
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    status,
-    search,
-    favoritesOnly,
-    sort,
-    Object.hashAllUnordered(tags),
+    ListFilters? filters,
+  }) => GoalListQuery(
+    status: status ?? this.status,
+    search: search ?? this.search,
+    filters: filters ?? this.filters,
   );
+
+  @override
+  bool operator ==(Object other) =>
+      other is GoalListQuery &&
+      status == other.status &&
+      search == other.search &&
+      filters == other.filters;
+
+  @override
+  int get hashCode => Object.hash(status, search, filters);
 }

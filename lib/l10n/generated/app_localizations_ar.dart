@@ -256,7 +256,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get forgotBody =>
-      'لا يوجد حساب ولا استرداد. الطريقة الوحيدة للدخول هي إعادة ضبط التطبيق. سيؤدي ذلك إلى مسح كل شيء على هذا الجهاز.';
+      'لا يوجد حساب ولا استرداد. الطريقة الوحيدة للدخول هي إعادة ضبط التطبيق. سيؤدي ذلك إلى مسح كل شيء على هذا الجهاز، إلا إذا استعدت نسخة احتياطية بعد ذلك.';
 
   @override
   String get couldNotSave => 'تعذّر الحفظ. حاول مرة أخرى.';
@@ -576,7 +576,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deleteConfirm => 'نقل إلى المحذوفات';
 
   @override
-  String get deleteBody => 'يمكنك التراجع خلال 5 ثوانٍ بعد الحذف مباشرة.';
+  String get deleteBody =>
+      'يمكنك استعادته من الإعدادات، ثم المحذوفات الأخيرة، خلال 30 يومًا. بعد ذلك يُحذف نهائيًا.';
 
   @override
   String get deletedMessage => 'نُقل إلى المحذوفات الأخيرة';
@@ -926,12 +927,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get listSortBy => 'ترتيب حسب';
 
   @override
-  String get listSortUpdated => 'الأحدث تحديثًا';
-
-  @override
-  String get listSortTitle => 'العنوان من أ إلى ي';
-
-  @override
   String listSortChip(String sort) {
     return 'ترتيب حسب: $sort';
   }
@@ -956,4 +951,323 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get listNoMatchesBody =>
       'لا شيء في هذه القائمة يطابق عوامل التصفية. جرّب عوامل أقل أو كلمة أقصر.';
+
+  @override
+  String get searchTitle => 'البحث';
+
+  @override
+  String get searchEntryRow => 'ابحث في كل شيء';
+
+  @override
+  String get searchPlaceholder => 'ابحث في العناوين والوسوم والملاحظات';
+
+  @override
+  String get searchHintTitle => 'ابحث في كل الأقسام';
+
+  @override
+  String get searchHintBody =>
+      'اعثر على شهادة أو ملاحظة أو هدف بعنوانه أو وسمه أو نصه.';
+
+  @override
+  String get searchNoMatchesBody => 'جرّب كلمة مختلفة.';
+
+  @override
+  String get searchClear => 'مسح البحث';
+
+  @override
+  String searchGroupHeader(String name, int count) {
+    return '$name · $count';
+  }
+
+  @override
+  String get secData => '// بياناتك';
+
+  @override
+  String get recentlyDeletedTitle => 'المحذوفات الأخيرة';
+
+  @override
+  String get recentlyDeletedRowHelp => 'استعد العناصر خلال 30 يومًا.';
+
+  @override
+  String get recentlyDeletedDescription =>
+      'تبقى العناصر هنا 30 يومًا ثم تُحذف نهائيًا.';
+
+  @override
+  String get recentlyDeletedEmptyTitle => 'لا شيء محذوف';
+
+  @override
+  String get recentlyDeletedEmptyBody =>
+      'العناصر التي تحذفها تنتظر هنا 30 يومًا قبل أن تُحذف نهائيًا.';
+
+  @override
+  String get restoreAction => 'استعادة';
+
+  @override
+  String get purgeAction => 'حذف نهائي';
+
+  @override
+  String get purgeTitle => 'حذف هذا نهائيًا؟';
+
+  @override
+  String get purgeBody => 'سيُمحى هذا العنصر من هذا الجهاز ولا يمكن استعادته.';
+
+  @override
+  String deletedDaysLeft(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'باقي $n يوم',
+      many: 'باقي $n يومًا',
+      few: 'باقي $n أيام',
+      two: 'باقي يومان',
+      one: 'باقي يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoredToastTitle => 'تمت الاستعادة';
+
+  @override
+  String get restoredToastBody => 'عاد العنصر إلى قائمتك.';
+
+  @override
+  String get purgedToastTitle => 'حُذف نهائيًا';
+
+  @override
+  String get purgedToastBody => 'مُحي العنصر من هذا الجهاز.';
+
+  @override
+  String get recentlyDeletedFailed => 'تعذّر إتمام ذلك. حاول مرة أخرى.';
+
+  @override
+  String get entryTypeCertificate => 'شهادة';
+
+  @override
+  String get entryTypeNote => 'ملاحظة';
+
+  @override
+  String get entryTypeGoal => 'هدف';
+
+  @override
+  String get tagSuggestionsLabel => 'وسوم مقترحة';
+
+  @override
+  String tagResultsTitle(String label) {
+    return '#$label';
+  }
+
+  @override
+  String tagOpenLabel(String label) {
+    return 'عرض كل ما وسمه $label';
+  }
+
+  @override
+  String get certFavoriteAdd => 'إضافة إلى المفضلة';
+
+  @override
+  String get certFavoriteRemove => 'إزالة من المفضلة';
+
+  @override
+  String get favoritesTitle => 'المفضلة';
+
+  @override
+  String get favoritesEmpty => 'اضغط على النجمة في أي عنصر ليظهر هنا.';
+
+  @override
+  String get sortFieldTitle => 'العنوان';
+
+  @override
+  String get sortFieldCreated => 'تاريخ الإنشاء';
+
+  @override
+  String get sortFieldUpdated => 'تاريخ التحديث';
+
+  @override
+  String get sortFieldExpiry => 'تاريخ الانتهاء';
+
+  @override
+  String get sortAscending => 'تصاعدي';
+
+  @override
+  String get sortDescending => 'تنازلي';
+
+  @override
+  String get sortDirectionLabel => 'الاتجاه';
+
+  @override
+  String get filterGroupStatus => 'الحالة';
+
+  @override
+  String get filterGroupType => 'النوع';
+
+  @override
+  String get settingsBackupRow => 'النسخ الاحتياطي';
+
+  @override
+  String get settingsBackupHelp => 'صدّر كل شيء أو استعده في ملف واحد.';
+
+  @override
+  String get backupTitle => 'النسخ الاحتياطي';
+
+  @override
+  String get backupIntro =>
+      'يحفظ ملف واحد مشفّر كل بياناتك ومرفقاتها. احتفظ به في مكان آمن.';
+
+  @override
+  String get backupExport => 'تصدير';
+
+  @override
+  String get backupExportHelp => 'أنشئ ملفًا مشفّرًا واحفظه أو شاركه.';
+
+  @override
+  String get backupRestore => 'استعادة';
+
+  @override
+  String get backupRestoreHelp => 'اختر ملف نسخة احتياطية وأعد بياناتك.';
+
+  @override
+  String get exportTitle => 'تصدير نسخة احتياطية';
+
+  @override
+  String get fieldBackupPassword => 'كلمة مرور النسخة';
+
+  @override
+  String get fieldBackupPasswordConfirm => 'أعد كتابة كلمة المرور';
+
+  @override
+  String get passwordNoRecovery => 'لا توجد طريقة لاستعادة كلمة المرور هذه.';
+
+  @override
+  String get passwordTooShort => 'استخدم 8 أحرف على الأقل.';
+
+  @override
+  String get passwordsDiffer => 'كلمتا المرور غير متطابقتين.';
+
+  @override
+  String get exportCreate => 'إنشاء النسخة';
+
+  @override
+  String get exportCreating => 'جارٍ إنشاء النسخة… أبقِ التطبيق مفتوحًا.';
+
+  @override
+  String get exportFailed => 'تعذّر إنشاء النسخة. حاول مرة أخرى.';
+
+  @override
+  String get exportDoneTitle => 'نسختك الاحتياطية جاهزة';
+
+  @override
+  String get exportDoneBody => 'إن لم تحفظ الملف أو ترسله فصدّر مرة أخرى.';
+
+  @override
+  String get restoreTitle => 'استعادة نسخة احتياطية';
+
+  @override
+  String get restoreIntro =>
+      'اختر ملف نسخة احتياطية أنشأه هذا التطبيق. ستحتاج إلى كلمة مروره.';
+
+  @override
+  String get restorePick => 'اختيار ملف النسخة';
+
+  @override
+  String get restorePasswordPrompt => 'أدخل كلمة مرور هذه النسخة.';
+
+  @override
+  String get restoreOpen => 'فتح';
+
+  @override
+  String get restoreOpening => 'جارٍ فتح النسخة…';
+
+  @override
+  String get restoreWrongPassword =>
+      'كلمة المرور هذه لا تفتح النسخة، أو أن الملف تالف.';
+
+  @override
+  String get restoreNotBackup => 'هذا ليس ملف نسخة احتياطية من هذا التطبيق.';
+
+  @override
+  String get restoreNewerVersion =>
+      'أُنشئت هذه النسخة بإصدار أحدث من التطبيق. حدّث التطبيق لاستعادتها.';
+
+  @override
+  String get restoreChoose => 'كيف تريد الاستعادة؟';
+
+  @override
+  String restoreContents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عنصر و',
+      many: '$count عنصرًا و',
+      few: '$count عناصر و',
+      two: 'عنصران و',
+      one: 'عنصر واحد و',
+      zero: 'لا عناصر و',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreReplace => 'استبدال كل البيانات';
+
+  @override
+  String get restoreReplaceHelp => 'يمسح ما على الجهاز ويستخدم النسخة.';
+
+  @override
+  String get restoreMerge => 'دمج';
+
+  @override
+  String get restoreMergeHelp => 'يُبقي ما على الجهاز ويضيف عناصر النسخة.';
+
+  @override
+  String get replaceTitle => 'استبدال كل البيانات؟';
+
+  @override
+  String get replaceBody =>
+      'سيُمحى كل شيء على هذا الجهاز ويُستبدل بالنسخة. لا يمكن التراجع.';
+
+  @override
+  String get replaceConfirm => 'استبدال';
+
+  @override
+  String get restoreWorking => 'جارٍ الاستعادة… أبقِ التطبيق مفتوحًا.';
+
+  @override
+  String get restoreFailed => 'فشلت الاستعادة. بياناتك لم تتغير.';
+
+  @override
+  String get restoreDoneTitle => 'اكتملت الاستعادة';
+
+  @override
+  String restoreSummaryLine(String type, int count) {
+    return 'تمت استعادة $count $type';
+  }
+
+  @override
+  String restoreSkippedLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عنصر موجودة مسبقًا على هذا الجهاز ولم تُضَف',
+      one: 'عنصر واحد موجود مسبقًا على هذا الجهاز ولم يُضَف',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String restoreAttachmentsLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مرفقات',
+      one: 'مرفق واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreClose => 'إغلاق';
+
+  @override
+  String get restoreDone => 'تم';
 }

@@ -60,6 +60,7 @@ abstract final class CertificateRowModel {
     description: row['description'] as String?,
     tags: tags,
     file: file,
+    isFavorite: (row['is_favorite'] as int?) == 1,
     createdAt: _decodeTime(row['created_at']! as int),
     updatedAt: _decodeTime(row['updated_at']! as int),
   );

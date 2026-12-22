@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Undo snackbar</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/helbawy-hub/styles.css">
+<link rel="stylesheet" href="ds/helbawy-hub/tokens/fonts.css">
+<link rel="stylesheet" href="ds/helbawy-hub/tokens/colors.css">
+<link rel="stylesheet" href="ds/helbawy-hub/tokens/typography.css">
+<link rel="stylesheet" href="ds/helbawy-hub/tokens/spacing.css">
+<link rel="stylesheet" href="ds/helbawy-hub/tokens/layout.css">
+<link rel="stylesheet" href="ds/helbawy-hub/tokens/motion.css">
+<link rel="stylesheet" href="ds/helbawy-hub/tokens/base.css">
+<link rel="stylesheet" href="ds/helbawy-hub/components/components.css">
+<script src="ds/helbawy-hub/_ds_bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<dc-import name="Main" theme="light" lang="en" screen="list" section="certificates" without="c3" snack="deleted" hold="true" hint-size="390px,844px"></dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

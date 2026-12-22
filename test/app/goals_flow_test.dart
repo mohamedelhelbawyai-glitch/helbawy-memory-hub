@@ -267,7 +267,7 @@ void main() {
   });
 
   testWidgets(
-    'detail Back keeps the tab, search and sort; opening from Home resets them',
+    'detail Back keeps the tab, search and sort; opening from Home resets search and filters but keeps the sort',
     (tester) async {
       final app = await unlocked(
         tester,
@@ -281,7 +281,7 @@ void main() {
       await type(tester, find.byType(TextField), 'plan');
       await tester.pumpAndSettle();
       await app.tap(find.textContaining(l10n.listFilterSort));
-      await app.tapText(l10n.listSortTitle);
+      await app.tapText(l10n.sortFieldTitle);
       await app.tapText(l10n.listShowCount(2));
       await app.tapText('Plan B');
       await app.tap(find.byType(BackButton));
@@ -291,7 +291,10 @@ void main() {
         'plan',
       );
       expect(
-        find.widgetWithText(InputChip, l10n.listSortChip(l10n.listSortTitle)),
+        find.widgetWithText(
+          InputChip,
+          l10n.listSortChip('${l10n.sortFieldTitle} · ${l10n.sortAscending}'),
+        ),
         findsOneWidget,
       );
       await app.tap(find.byType(BackButton));
@@ -301,7 +304,7 @@ void main() {
         tester.widget<TextField>(find.byType(TextField)).controller!.text,
         '',
       );
-      expect(find.byType(InputChip), findsNothing);
+      expect(find.byType(InputChip), findsOneWidget);
       await app.close();
     },
   );

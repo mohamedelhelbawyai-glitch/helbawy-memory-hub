@@ -4,20 +4,28 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../utils/assets/app_assets_icons.dart';
 import '../../utils/style/app_dimensions.dart';
 import '../../utils/style/theme_context.dart';
+import '../entry_catalog/domain/usecases/resolve_tag.dart';
+import '../entry_catalog/domain/usecases/suggest_tags.dart';
 import '../utils/typed_text_direction.dart';
 import 'app_icon.dart';
 import 'form_field_label.dart';
 
-/// Tags added one at a time, each removable.
+/// Tags added one at a time, each removable. While typing, tags already used
+/// by any entry are suggested; a typed tag that matches one ignoring case takes
+/// its spelling.
 class TagEditor extends StatefulWidget {
   const TagEditor({
     super.key,
     required this.tags,
     required this.onAdded,
     required this.onRemoved,
+    this.allTags = const [],
   });
 
   final List<String> tags;
+
+  /// Every tag in use, the pool of suggestions.
+  final List<String> allTags;
   final ValueChanged<String> onAdded;
   final ValueChanged<String> onRemoved;
 
@@ -34,8 +42,10 @@ class _TagEditorState extends State<TagEditor> {
     super.dispose();
   }
 
-  void _add() {
-    widget.onAdded(_controller.text);
+  void _add([String? chosen]) {
+    widget.onAdded(
+      const ResolveTag()(widget.allTags, chosen ?? _controller.text),
+    );
     _controller.clear();
   }
 
@@ -75,6 +85,17 @@ class _TagEditorState extends State<TagEditor> {
               OutlinedButton(onPressed: _add, child: Text(l10n.tagAdd)),
             ],
           ),
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: _controller,
+            builder: (context, value, _) => _Suggestions(
+              tags: const SuggestTags()(
+                widget.allTags,
+                value.text,
+                widget.tags,
+              ),
+              onChosen: _add,
+            ),
+          ),
           Text(l10n.tagHelp, style: context.typography.caption),
         ],
       ),
@@ -105,6 +126,30 @@ class _RemovableTag extends StatelessWidget {
             onPressed: () => onRemoved(tag),
             icon: const AppIcon(AppAssetsIcons.x),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Suggestions extends StatelessWidget {
+  const _Suggestions({required this.tags, required this.onChosen});
+
+  final List<String> tags;
+  final ValueChanged<String> onChosen;
+
+  @override
+  Widget build(BuildContext context) {
+    if (tags.isEmpty) return const SizedBox.shrink();
+    return Semantics(
+      container: true,
+      label: AppLocalizations.of(context).tagSuggestionsLabel,
+      child: Wrap(
+        spacing: AppSpacing.s8,
+        runSpacing: AppSpacing.s8,
+        children: [
+          for (final tag in tags)
+            ActionChip(label: Text(tag), onPressed: () => onChosen(tag)),
         ],
       ),
     );

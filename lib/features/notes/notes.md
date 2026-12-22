@@ -37,3 +37,7 @@ The owner writes, formats, browses, favorites, reads, edits and deletes local no
 
 ## Status
 Slices A and B of WI-0004 built. Pending device QA: live force-kill mid-edit, physical browser launch, OS backup/restore, real device run.
+
+## Search, filter, sort and tags (WI-0006)
+- The list has "Search in this list" (title, text, tags), the shared "Filter and sort" sheet (`lib/shared/list_query/`: Title, Created, Updated, Ascending / Descending, Favorites only, Type, Tags), chips with "Clear all" and "No matches". `NoteListQuery` holds the query; with no sort chosen the stored order is kept. The chosen sort is kept on the device.
+- Tags in the form are suggested from every type (`SuggestingTagEditor`); every tag is tappable and opens the tag results page. Notes have no date of their own, so there is no date sort.

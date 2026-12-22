@@ -5,6 +5,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/result.dart';
 import '../../../../shared/goal_overview/domain/entities/goal_status.dart';
+import '../../../../shared/list_query/domain/entities/list_filters.dart';
+import '../../../../shared/list_query/domain/entities/list_sort.dart';
+import '../../../../shared/list_query/domain/usecases/load_list_sort.dart';
+import '../../../../shared/list_query/domain/usecases/save_list_sort.dart';
 import '../../domain/entities/goal.dart';
 import '../../domain/entities/goal_list_query.dart';
 import '../../domain/usecases/load_goals.dart';
@@ -20,11 +24,16 @@ class GoalsListCubit extends Cubit<GoalsListState> {
     required this._loadGoals,
     required this._watchGoals,
     required this._setFavorite,
+    this._loadSort,
+    this._saveSort,
   }) : super(const GoalsListInitialState());
 
   final LoadGoals _loadGoals;
   final WatchGoals _watchGoals;
   final SetGoalFavorite _setFavorite;
+  final LoadListSort? _loadSort;
+  final SaveListSort? _saveSort;
+  bool _isSortRestored = false;
 
   final Set<int> _togglingIds = {};
   StreamSubscription<void>? _changes;
@@ -35,6 +44,7 @@ class GoalsListCubit extends Cubit<GoalsListState> {
 
   /// Reads the goals, and again after every change. Also the retry.
   Future<void> load() async {
+    await _restoreSort();
     _changes ??= _watchGoals().listen((_) => _read());
     if (state is! GoalsListLoadedState) emit(const GoalsListLoadingState());
     await _read();
@@ -48,16 +58,10 @@ class GoalsListCubit extends Cubit<GoalsListState> {
   /// Shows the goals of the tab whose title or tags contain [text].
   void search(String text) => _show(_query.copyWith(search: text));
 
-  /// Takes the filters and sort from the sheet; keeps the tab and the search.
-  void applyQuery(GoalListQuery query) =>
-      _show(query.copyWith(status: _query.status, search: _query.search));
-
-  void removeFavoritesOnly() => _show(_query.copyWith(favoritesOnly: false));
-
-  void removeTag(String tag) =>
-      _show(_query.copyWith(tags: {..._query.tags}..remove(tag)));
-
-  void resetSort() => _show(_query.copyWith(sort: GoalSort.recentlyUpdated));
+  /// Takes the filters and sort from the sheet or from a removed chip; keeps
+  /// the tab and the search.
+  void applyFilters(ListFilters filters) =>
+      _show(_query.copyWith(filters: filters));
 
   /// Drops filters and sort; keeps the search.
   void clearFilters() => _show(_query.withoutFilters());
@@ -65,7 +69,20 @@ class GoalsListCubit extends Cubit<GoalsListState> {
   /// Drops filters, sort and the search.
   void clearAll() => _show(_query.cleared());
 
+  /// The sort the owner chose last time, if this list has not been sorted yet.
+  Future<void> _restoreSort() async {
+    if (_isSortRestored) return;
+    _isSortRestored = true;
+    final saved = await _loadSort?.call(ListId.goals);
+    if (saved != null && _query.sort == null) {
+      _query = _query.copyWith(filters: _query.filters.withSort(saved));
+    }
+  }
+
   void _show(GoalListQuery query) {
+    if (query.sort != _query.sort) {
+      unawaited(_saveSort?.call(ListId.goals, query.sort));
+    }
     _query = query;
     final current = state;
     if (current is GoalsListLoadedState) emit(current.copyWith(query: _query));

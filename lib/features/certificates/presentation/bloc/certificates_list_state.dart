@@ -20,12 +20,21 @@ final class CertificatesListEmptyState extends CertificatesListState {
 }
 
 final class CertificatesListLoadedState extends CertificatesListState {
-  const CertificatesListLoadedState(this.certificates);
+  const CertificatesListLoadedState(
+    this.certificates, {
+    this.query = const CertificateListQuery(),
+  });
 
   final List<Certificate> certificates;
+  final CertificateListQuery query;
+
+  List<String> get allTags => CertificateListQuery.tagsOf(certificates);
+
+  CertificatesListLoadedState copyWith({CertificateListQuery? query}) =>
+      CertificatesListLoadedState(certificates, query: query ?? this.query);
 
   @override
-  List<Object?> get props => [certificates];
+  List<Object?> get props => [certificates, query];
 }
 
 final class CertificatesListErrorState extends CertificatesListState {

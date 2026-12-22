@@ -4,7 +4,7 @@ import '../../../../core/clock.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../shared/widgets/labelled_section.dart';
 import '../../../../shared/widgets/section_caption.dart';
-import '../../../../shared/widgets/tag_pill.dart';
+import '../../../../shared/widgets/open_tag_pill.dart';
 import '../../../../shared/widgets/today_builder.dart';
 import '../../../../utils/style/app_dimensions.dart';
 import '../../../../utils/style/theme_context.dart';
@@ -63,7 +63,9 @@ class CertificateDetailView extends StatelessWidget {
                 Wrap(
                   spacing: AppSpacing.s8,
                   runSpacing: AppSpacing.s8,
-                  children: [for (final tag in certificate.tags) TagPill(tag)],
+                  children: [
+                    for (final tag in certificate.tags) OpenTagPill(tag),
+                  ],
                 ),
             ],
           ),

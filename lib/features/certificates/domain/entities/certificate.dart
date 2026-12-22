@@ -15,6 +15,7 @@ final class Certificate {
     this.description,
     this.tags = const [],
     this.file,
+    this.isFavorite = false,
   });
 
   final int id;
@@ -29,4 +30,21 @@ final class Certificate {
   final CertificateFile? file;
   final DateTime createdAt;
   final DateTime updatedAt;
+  final bool isFavorite;
+
+  Certificate copyWith({bool? isFavorite}) => Certificate(
+    id: id,
+    title: title,
+    issuer: issuer,
+    issueDate: issueDate,
+    createdAt: createdAt,
+    updatedAt: updatedAt,
+    expiryDate: expiryDate,
+    credentialId: credentialId,
+    verificationLink: verificationLink,
+    description: description,
+    tags: tags,
+    file: file,
+    isFavorite: isFavorite ?? this.isFavorite,
+  );
 }

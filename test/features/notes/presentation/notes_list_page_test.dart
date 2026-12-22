@@ -188,6 +188,7 @@ void main() {
     await app.launch();
     final hold = app.notes.holdReads = Completer<void>();
 
+    await tester.ensureVisible(find.byType(HomeNotesRow));
     await tester.tap(find.byType(HomeNotesRow));
     await app.pumpFrames();
 

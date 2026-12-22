@@ -1,6 +1,6 @@
 part of 'certificate_detail_cubit.dart';
 
-enum CertificateAction { share, openLink }
+enum CertificateAction { share, openLink, favorite }
 
 sealed class CertificateDetailState extends Equatable {
   const CertificateDetailState();

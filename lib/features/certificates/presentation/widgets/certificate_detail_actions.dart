@@ -6,7 +6,7 @@ import '../../../../shared/widgets/app_icon.dart';
 import '../../../../utils/assets/app_assets_icons.dart';
 import '../bloc/certificate_detail_cubit.dart';
 
-/// Edit and Delete in the app bar, once there is a certificate to act on.
+/// Favorite, Edit and Delete in the app bar, once there is a certificate to act on.
 class CertificateDetailActions extends StatelessWidget {
   const CertificateDetailActions({
     super.key,
@@ -25,9 +25,21 @@ class CertificateDetailActions extends StatelessWidget {
         if (state is! CertificateDetailLoadedState) {
           return const SizedBox.shrink();
         }
-        final id = state.detail.certificate.id;
+        final certificate = state.detail.certificate;
+        final id = certificate.id;
         return Row(
           children: [
+            IconButton(
+              tooltip: certificate.isFavorite
+                  ? l10n.certFavoriteRemove
+                  : l10n.certFavoriteAdd,
+              onPressed: context.read<CertificateDetailCubit>().toggleFavorite,
+              icon: AppIcon(
+                certificate.isFavorite
+                    ? AppAssetsIcons.starFilled
+                    : AppAssetsIcons.star,
+              ),
+            ),
             IconButton(
               tooltip: l10n.editAction,
               onPressed: () => onEdit(id),

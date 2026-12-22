@@ -39,6 +39,7 @@ Certificate aCertificate({
   String? description,
   List<String> tags = const [],
   CertificateFile? file,
+  bool isFavorite = false,
 }) => Certificate(
   id: id,
   title: title,
@@ -50,6 +51,7 @@ Certificate aCertificate({
   description: description,
   tags: tags,
   file: file,
+  isFavorite: isFavorite,
   createdAt: DateTime(2026),
   updatedAt: DateTime(2026),
 );
@@ -69,6 +71,8 @@ class FakeCertificates implements CertificateRepository {
   FailureKind? updateFailure;
   FailureKind? deleteFailure;
   FailureKind? restoreFailure;
+  FailureKind? favoriteFailure;
+  final favoriteCalls = <(int, bool)>[];
 
   /// Set them to keep a read or a save running until completed.
   Completer<void>? holdReads;
@@ -172,6 +176,17 @@ class FakeCertificates implements CertificateRepository {
     final index = items.indexWhere((certificate) => certificate.id == id);
     if (index < 0) return const Failed(Failure(FailureKind.notFound));
     deleted[id] = items.removeAt(index);
+    notifyChanged();
+    return const Success(null);
+  }
+
+  @override
+  Future<Result<void>> setFavorite(int id, {required bool isFavorite}) async {
+    favoriteCalls.add((id, isFavorite));
+    if (favoriteFailure case final kind?) return Failed(Failure(kind));
+    final index = items.indexWhere((certificate) => certificate.id == id);
+    if (index < 0) return const Failed(Failure(FailureKind.notFound));
+    items[index] = items[index].copyWith(isFavorite: isFavorite);
     notifyChanged();
     return const Success(null);
   }

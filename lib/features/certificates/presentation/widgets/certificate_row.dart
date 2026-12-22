@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../shared/utils/date_format.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/tag_pill.dart';
+import '../../../../shared/widgets/open_tag_pill.dart';
 import '../../../../utils/style/app_dimensions.dart';
 import '../../../../utils/style/theme_context.dart';
 import '../../domain/entities/certificate.dart';
@@ -66,7 +67,7 @@ class CertificateRow extends StatelessWidget {
                         today: today,
                       ),
                     ),
-                    for (final tag in tags.take(_shownTags)) TagPill(tag),
+                    for (final tag in tags.take(_shownTags)) OpenTagPill(tag),
                     if (hidden > 0) TagPill('+$hidden'),
                   ],
                 ),

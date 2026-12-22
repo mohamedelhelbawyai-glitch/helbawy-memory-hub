@@ -24,10 +24,10 @@ void main() {
   Future<int> rows(AppDatabase database) async =>
       (await (await database.open()).query('file_cleanup')).length;
 
-  test('creates schema version 3 and marks it with the sidecar', () async {
+  test('creates schema version 4 and marks it with the sidecar', () async {
     final db = await storage.database().open();
 
-    expect(await db.getVersion(), 3);
+    expect(await db.getVersion(), 4);
     final tables = await db.query('sqlite_master', columns: ['name']);
     expect(
       tables.map((row) => row['name']),
@@ -179,35 +179,111 @@ void main() {
     expect(await db.query('note_drafts'), isEmpty);
   });
 
-  test('upgrades from v2 to v3 keeping certificates and notes', () async {
-    final v2 = storage.database(migrations: appMigrations.take(2).toList());
-    final v2Db = await v2.open();
-    expect(await v2Db.getVersion(), 2);
-    await v2Db.insert('certificates', {
+  test(
+    'upgrades from v2 to the latest keeping certificates and notes',
+    () async {
+      final v2 = storage.database(migrations: appMigrations.take(2).toList());
+      final v2Db = await v2.open();
+      expect(await v2Db.getVersion(), 2);
+      await v2Db.insert('certificates', {
+        'title': 'Cloud',
+        'issuer': 'Academy',
+        'issue_date': '2025-03-14',
+        'created_at': 1000,
+        'updated_at': 1000,
+      });
+      await v2Db.insert('notes', {
+        'title': 'Idea',
+        'body': 'B',
+        'note_type': 'idea',
+        'created_at': 1000,
+        'updated_at': 1000,
+      });
+      await v2.close();
+
+      final v3Db = await storage.database().open();
+      expect(await v3Db.getVersion(), 4);
+      final tables = await v3Db.query('sqlite_master', columns: ['name']);
+      expect(
+        tables.map((row) => row['name']),
+        containsAll(['goals', 'goals_listing', 'goal_milestones', 'goal_tags']),
+      );
+      expect((await v3Db.query('certificates')).single['title'], 'Cloud');
+      expect((await v3Db.query('notes')).single['title'], 'Idea');
+    },
+  );
+
+  group('migration 4: certificate favorite', () {
+    Future<Database> openAt(int version) => storage
+        .database(migrations: appMigrations.take(version).toList())
+        .open();
+
+    const certificate = {
       'title': 'Cloud',
       'issuer': 'Academy',
       'issue_date': '2025-03-14',
       'created_at': 1000,
       'updated_at': 1000,
-    });
-    await v2Db.insert('notes', {
-      'title': 'Idea',
-      'body': 'B',
-      'note_type': 'idea',
-      'created_at': 1000,
-      'updated_at': 1000,
-    });
-    await v2.close();
+    };
 
-    final v3Db = await storage.database().open();
-    expect(await v3Db.getVersion(), 3);
-    final tables = await v3Db.query('sqlite_master', columns: ['name']);
-    expect(
-      tables.map((row) => row['name']),
-      containsAll(['goals', 'goals_listing', 'goal_milestones', 'goal_tags']),
-    );
-    expect((await v3Db.query('certificates')).single['title'], 'Cloud');
-    expect((await v3Db.query('notes')).single['title'], 'Idea');
+    test('a v3 database keeps every row and gets favorite 0', () async {
+      final v3 = storage.database(migrations: appMigrations.take(3).toList());
+      final v3Db = await v3.open();
+      await v3Db.insert('certificates', certificate);
+      await v3Db.insert('notes', {
+        'title': 'Idea',
+        'body': 'B',
+        'note_type': 'idea',
+        'created_at': 1000,
+        'updated_at': 1000,
+      });
+      await v3Db.insert('goals', {
+        'title': 'Read',
+        'status': 'planned',
+        'progress': 0,
+        'created_at': 1000,
+        'updated_at': 1000,
+      });
+      await v3.close();
+
+      final v4Db = await storage.database().open();
+
+      expect(await v4Db.getVersion(), 4);
+      expect((await v4Db.query('certificates')).single['is_favorite'], 0);
+      expect((await v4Db.query('notes')).single['title'], 'Idea');
+      expect((await v4Db.query('goals')).single['title'], 'Read');
+    });
+
+    test('is_favorite defaults to 0 and accepts only 0 or 1', () async {
+      final db = await storage.database().open();
+
+      final id = await db.insert('certificates', certificate);
+      await db.update('certificates', {'is_favorite': 1});
+
+      expect(
+        (await db.query(
+          'certificates',
+          where: 'id = ?',
+          whereArgs: [id],
+        )).single['is_favorite'],
+        1,
+      );
+      await expectLater(
+        db.update('certificates', {'is_favorite': 2}),
+        throwsA(isA<DatabaseException>()),
+      );
+    });
+
+    test('version 3 has no favorite column', () async {
+      final db = await openAt(3);
+
+      final columns = await db.rawQuery('PRAGMA table_info(certificates)');
+
+      expect(
+        columns.map((column) => column['name']),
+        isNot(contains('is_favorite')),
+      );
+    });
   });
 
   test('enforces goals CHECK constraints and ON DELETE CASCADE', () async {

@@ -46,3 +46,7 @@ The landing screen: a command header and the "Certificates", "Notes" and "Goals"
 
 ## Status
 Built in WI-0002 (`specs/001-welcome-home-lock/`); Notes row added in WI-0004; Goals row added in WI-0005. On-device biometric checks are pending. "Goals in progress" added in WI-0005 Slice B.
+
+## Search and Favorites (WI-0006)
+- `HomeSearchRow` ("Search everything") sits at the top and pushes `/search` (`lib/features/search/`).
+- `HomeFavoritesSection` (`HomeFavoritesCubit`, `WatchFavorites`) shows up to 4 starred entries of every type, newest updated first, with their type; with none it says how to add one; when the entries cannot be read the section is hidden (the areas show the error).

@@ -6,6 +6,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import '../../../../core/clock.dart';
 import '../../../../core/result.dart';
 import '../../../../shared/local_data/data/repositories/startup_cleanup.dart';
+import '../../../../shared/local_data/domain/data_changes.dart';
 import '../../domain/entities/note.dart';
 import '../../domain/entities/note_draft.dart';
 import '../../domain/repositories/note_repository.dart';
@@ -17,7 +18,8 @@ final class NoteRepositoryImpl implements NoteRepository {
     this._cleanup,
     this._now, {
     this.onDraftsChanged,
-  });
+    DataChanges? changes,
+  }) : _bus = changes ?? DataChanges();
 
   /// `ENOSPC` and `SQLITE_FULL`.
   static const _noSpaceError = 28;
@@ -27,10 +29,10 @@ final class NoteRepositoryImpl implements NoteRepository {
   final StartupCleanup _cleanup;
   final Clock _now;
   final void Function()? onDraftsChanged;
-  final _changes = StreamController<void>.broadcast();
+  final DataChanges _bus;
 
   @override
-  Stream<void> get changes => _changes.stream;
+  Stream<void> get changes => _bus.changes;
 
   @override
   Future<Result<List<Note>>> list() => _read(_records.readVisible);
@@ -81,7 +83,7 @@ final class NoteRepositoryImpl implements NoteRepository {
     try {
       await _cleanup.run();
       final value = await change();
-      _changes.add(null);
+      _bus.notify();
       if (alsoChangesDrafts) onDraftsChanged?.call();
       return Success(value);
     } catch (exception, stackTrace) {

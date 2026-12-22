@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../shared/entry_catalog/presentation/bloc/all_tags_cubit.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -79,6 +82,7 @@ class _MyHubAppState extends State<MyHubApp> {
         BlocProvider.value(value: _deletion),
         BlocProvider.value(value: _noteDeletion),
         BlocProvider.value(value: _goalDeletion),
+        BlocProvider(create: (_) => widget.locator<AllTagsCubit>()..load()),
       ],
       child: BlocBuilder<SettingsCubit, SettingsState>(
         builder: (context, state) {

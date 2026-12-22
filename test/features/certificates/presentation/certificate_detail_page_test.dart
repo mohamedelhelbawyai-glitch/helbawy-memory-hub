@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:my_hub/core/result.dart';
 import 'package:my_hub/features/certificates/domain/entities/certificate_detail.dart';
 import 'package:my_hub/features/certificates/domain/entities/certificate_file.dart';
 import 'package:my_hub/features/certificates/domain/usecases/get_certificate.dart';
 import 'package:my_hub/features/certificates/domain/usecases/open_verification_link.dart';
+import 'package:my_hub/features/certificates/domain/usecases/set_certificate_favorite.dart';
 import 'package:my_hub/features/certificates/domain/usecases/share_certificate_file.dart';
 import 'package:my_hub/features/certificates/domain/usecases/watch_certificates.dart';
 import 'package:my_hub/features/certificates/presentation/bloc/certificate_detail_cubit.dart';
@@ -43,6 +45,7 @@ void main() {
       watchCertificates: WatchCertificates(certificates),
       shareFile: ShareCertificateFile(sharing),
       openLink: OpenVerificationLink(links),
+      setFavorite: SetCertificateFavorite(certificates),
     )..load(),
     child: CertificateDetailPage(clock: TestClock().call, pdfViews: pdfViews),
   );
@@ -89,6 +92,38 @@ void main() {
       tester.widget<Text>(find.text('example.com/verify')).textDirection,
       TextDirection.ltr,
     );
+  });
+
+  testWidgets('the star in the app bar stars and unstars the certificate', (
+    tester,
+  ) async {
+    certificates.items.add(aCertificate());
+    await pumpPage(tester, page());
+
+    await tester.tap(find.byTooltip(l10n.certFavoriteAdd));
+    await tester.pumpAndSettle();
+
+    expect(certificates.favoriteCalls, [(1, true)]);
+    expect(find.byTooltip(l10n.certFavoriteRemove), findsOneWidget);
+    expect(find.byTooltip(l10n.certFavoriteAdd), findsNothing);
+
+    await tester.tap(find.byTooltip(l10n.certFavoriteRemove));
+    await tester.pumpAndSettle();
+
+    expect(certificates.favoriteCalls.last, (1, false));
+    expect(find.byTooltip(l10n.certFavoriteAdd), findsOneWidget);
+  });
+
+  testWidgets('a failed star is put back with a message', (tester) async {
+    certificates.items.add(aCertificate());
+    certificates.favoriteFailure = FailureKind.saveFailed;
+    await pumpPage(tester, page());
+
+    await tester.tap(find.byTooltip(l10n.certFavoriteAdd));
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip(l10n.certFavoriteAdd), findsOneWidget);
+    expect(find.text(l10n.couldNotSave), findsOneWidget);
   });
 
   testWidgets('leaves out what was not filled', (tester) async {

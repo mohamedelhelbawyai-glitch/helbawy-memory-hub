@@ -1,15 +1,25 @@
 import 'dart:io';
 
 import '../../../../handlers/database/app_database.dart';
+import '../../../../core/clock.dart';
 import '../../../../handlers/file_store_handler.dart';
+import '../../../recycle_bin/data/repositories/deleted_entry_store.dart';
+import '../../../recycle_bin/domain/entities/deleted_entry.dart';
 
 /// Removes what an earlier process left behind. Repositories await it before
 /// their first read or write.
 class StartupCleanup {
-  StartupCleanup(this._files, this._database);
+  StartupCleanup(
+    this._files,
+    this._database, {
+    this._deletedEntries,
+    Clock? clock,
+  }) : _now = clock ?? DateTime.now;
 
   final FileStore _files;
   final AppDatabase _database;
+  final DeletedEntryStore? _deletedEntries;
+  final Clock _now;
   Future<void>? _leftovers;
   Future<void>? _run;
 
@@ -35,12 +45,31 @@ class StartupCleanup {
 
   Future<void> _runAll() async {
     await clearLeftovers();
+    await _purgeExpiredEntries();
     await _removeListedFiles();
   }
 
   Future<void> _clearLeftovers() async {
     await _bestEffort(_files.clearStaging);
     await _bestEffort(_files.clearTransient);
+  }
+
+  /// Removes the files the database lists for removal.
+  Future<void> removeListedFiles() => _removeListedFiles();
+
+  /// Entries deleted 30 days ago or more are erased at the first start of the
+  /// process (HB-02.4). A failure is left for the next start: it must not stop
+  /// the owner from reading their data.
+  Future<void> _purgeExpiredEntries() async {
+    final deletedEntries = _deletedEntries;
+    if (deletedEntries == null) return;
+    try {
+      await deletedEntries.purgeOlderThan(
+        _now().subtract(DeletedEntry.retention),
+      );
+    } on Exception {
+      // Tried again next start.
+    }
   }
 
   Future<void> _removeListedFiles() async {

@@ -51,3 +51,17 @@ class TempStorage {
         ..createSync(recursive: true)
         ..writeAsStringSync(content);
 }
+
+/// A [FileStore] that lies about the size of every file, as one that changes
+/// while it is being read would.
+class StubFileStore extends FileStore {
+  StubFileStore(TempStorage storage)
+    : super(
+        supportDirectory: () async => storage.support,
+        transientDirectory: () async => storage.transient,
+      );
+
+  @override
+  Future<int?> sizeOf(String relativePath) async =>
+      ((await super.sizeOf(relativePath)) ?? 0) + 10;
+}

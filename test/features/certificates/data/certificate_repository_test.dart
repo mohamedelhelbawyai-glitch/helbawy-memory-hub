@@ -91,6 +91,65 @@ void main() {
     for (final certificate in value(await repository.list())) certificate.title,
   ];
 
+  group('favorite', () {
+    test('new certificates are not favorites', () async {
+      final id = value(await repository.create(draft('Cloud')));
+
+      expect(value(await repository.find(id)).certificate.isFavorite, isFalse);
+    });
+
+    test('setFavorite stars it without touching updatedAt', () async {
+      final id = value(await repository.create(draft('Cloud')));
+      final before = value(await repository.find(id)).certificate;
+      clock.advance(const Duration(days: 1));
+
+      value(await repository.setFavorite(id, isFavorite: true));
+
+      final after = value(await repository.find(id)).certificate;
+      expect(after.isFavorite, isTrue);
+      expect(after.updatedAt, before.updatedAt);
+      expect(after.title, before.title);
+    });
+
+    test('the star survives a reopen and can be removed', () async {
+      final id = value(await repository.create(draft('Cloud')));
+      value(await repository.setFavorite(id, isFavorite: true));
+      await database.close();
+      repository = build(storage.database());
+      expect(value(await repository.find(id)).certificate.isFavorite, isTrue);
+
+      value(await repository.setFavorite(id, isFavorite: false));
+
+      expect(value(await repository.find(id)).certificate.isFavorite, isFalse);
+    });
+
+    test(
+      'starring a deleted or absent certificate fails with notFound',
+      () async {
+        final id = value(await repository.create(draft('Cloud')));
+        value(await repository.delete(id));
+
+        expect(
+          await repository.setFavorite(id, isFavorite: true),
+          failsWith(FailureKind.notFound),
+        );
+        expect(
+          await repository.setFavorite(999, isFavorite: true),
+          failsWith(FailureKind.notFound),
+        );
+      },
+    );
+
+    test('a favorite keeps its star through delete and restore', () async {
+      final id = value(await repository.create(draft('Cloud')));
+      value(await repository.setFavorite(id, isFavorite: true));
+      value(await repository.delete(id));
+      value(await repository.restore(id));
+
+      expect(value(await repository.find(id)).certificate.isFavorite, isTrue);
+    });
+  });
+
   test('stores every value with its tags and file, across a reopen', () async {
     // The first read runs startup cleanup, which clears staging.
     await repository.count();

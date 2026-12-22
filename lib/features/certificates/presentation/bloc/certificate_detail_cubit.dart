@@ -8,6 +8,7 @@ import '../../domain/entities/certificate_detail.dart';
 import '../../domain/entities/share_origin.dart';
 import '../../domain/usecases/get_certificate.dart';
 import '../../domain/usecases/open_verification_link.dart';
+import '../../domain/usecases/set_certificate_favorite.dart';
 import '../../domain/usecases/share_certificate_file.dart';
 import '../../domain/usecases/watch_certificates.dart';
 
@@ -21,6 +22,7 @@ class CertificateDetailCubit extends Cubit<CertificateDetailState> {
     required this._watchCertificates,
     required this._shareFile,
     required this._openLink,
+    required this._setFavorite,
   }) : super(const CertificateDetailInitialState());
 
   final int _id;
@@ -28,6 +30,8 @@ class CertificateDetailCubit extends Cubit<CertificateDetailState> {
   final WatchCertificates _watchCertificates;
   final ShareCertificateFile _shareFile;
   final OpenVerificationLink _openLink;
+  final SetCertificateFavorite _setFavorite;
+  bool _isTogglingFavorite = false;
   StreamSubscription<void>? _changes;
 
   /// The path of a file that could not be rendered, although it looked whole.
@@ -63,6 +67,37 @@ class CertificateDetailCubit extends Cubit<CertificateDetailState> {
       await _perform(CertificateAction.openLink, _openLink(link));
     }
   }
+
+  /// Flips the star at once and puts it back if saving fails.
+  Future<void> toggleFavorite() async {
+    final current = state;
+    if (current is! CertificateDetailLoadedState || _isTogglingFavorite) return;
+    _isTogglingFavorite = true;
+    final certificate = current.detail.certificate;
+    final isFavorite = !certificate.isFavorite;
+    emit(current.copyWith(detail: _withFavorite(current.detail, isFavorite)));
+    final result = await _setFavorite(certificate.id, isFavorite: isFavorite);
+    _isTogglingFavorite = false;
+    final latest = state;
+    if (result is! Failed ||
+        isClosed ||
+        latest is! CertificateDetailLoadedState) {
+      return;
+    }
+    emit(
+      latest.copyWith(
+        detail: _withFavorite(latest.detail, !isFavorite),
+        failedAction: CertificateAction.favorite,
+        actionFailureCount: latest.actionFailureCount + 1,
+      ),
+    );
+  }
+
+  CertificateDetail _withFavorite(CertificateDetail detail, bool isFavorite) =>
+      CertificateDetail(
+        detail.certificate.copyWith(isFavorite: isFavorite),
+        detail.fileCondition,
+      );
 
   void reportUnreadable() {
     if (state case final CertificateDetailLoadedState loaded) {

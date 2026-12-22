@@ -7,6 +7,10 @@ import '../../../../navigation/app_routes.dart';
 import '../../../../shared/goal_overview/domain/entities/goal_status.dart';
 import '../../../../shared/goal_overview/presentation/widgets/goal_status_label.dart';
 import '../../../../shared/goal_overview/presentation/widgets/goal_summary_row.dart';
+import '../../../../shared/list_query/presentation/widgets/active_filter_chips.dart';
+import '../../../../shared/list_query/presentation/widgets/filter_sort_button.dart';
+import '../../../../shared/list_query/presentation/widgets/list_no_matches.dart';
+import '../../../../shared/list_query/presentation/widgets/list_search_field.dart';
 import '../../../../shared/widgets/app_empty_state.dart';
 import '../../../../shared/widgets/stored_data_error.dart';
 import '../../../../utils/assets/app_assets_icons.dart';
@@ -15,9 +19,7 @@ import '../../domain/entities/goal.dart';
 import '../bloc/goals_list_cubit.dart';
 import 'add_goal_button.dart';
 import 'goal_status_tabs.dart';
-import 'goals_filter_button.dart';
-import 'goals_filter_chips.dart';
-import 'goals_search_field.dart';
+import 'goal_filter_sort_config.dart';
 import 'goals_skeleton.dart';
 
 /// The body of the Goals list for each of its states, with search, filters and
@@ -51,12 +53,7 @@ class GoalsListView extends StatelessWidget {
         spacing: AppSpacing.s16,
         children: [
           const AddGoalButton(),
-          if (!loaded.isEmpty) ...[
-            GoalsSearchField(text: loaded.query.search),
-            GoalsFilterButton(goals: loaded.goals, query: loaded.query),
-            if (loaded.query.activeFilterCount > 0)
-              GoalsFilterChips(query: loaded.query),
-          ],
+          if (!loaded.isEmpty) ..._searchAndFilters(context, loaded),
           GoalStatusTabs(
             selected: loaded.query.status,
             counts: loaded.counts,
@@ -68,11 +65,42 @@ class GoalsListView extends StatelessWidget {
     };
   }
 
+  List<Widget> _searchAndFilters(
+    BuildContext context,
+    GoalsListLoadedState loaded,
+  ) {
+    final cubit = context.read<GoalsListCubit>();
+    final config = goalFilterSortConfig(
+      AppLocalizations.of(context),
+      loaded.goals,
+    );
+    return [
+      ListSearchField(text: loaded.query.search, onChanged: cubit.search),
+      FilterSortButton(
+        config: config,
+        filters: loaded.query.filters,
+        tags: loaded.allTags,
+        countFor: (filters) =>
+            loaded.query.copyWith(filters: filters).select(loaded.goals).length,
+        onApplied: cubit.applyFilters,
+      ),
+      if (loaded.query.activeFilterCount > 0)
+        ActiveFilterChips(
+          config: config,
+          filters: loaded.query.filters,
+          onChanged: cubit.applyFilters,
+          onClearAll: cubit.clearFilters,
+        ),
+    ];
+  }
+
   /// An empty tab wins over No matches, even with a search or filters (D10).
   Widget _body(BuildContext context, GoalsListLoadedState loaded) {
     if (loaded.isEmpty) return const _NoGoals();
     if (loaded.isTabEmpty) return _EmptyTab(status: loaded.query.status);
-    if (loaded.shown.isEmpty) return const _NoMatches();
+    if (loaded.shown.isEmpty) {
+      return ListNoMatches(onClearAll: context.read<GoalsListCubit>().clearAll);
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.s12,
@@ -118,24 +146,6 @@ class _EmptyTab extends StatelessWidget {
       iconPath: AppAssetsIcons.inbox,
       title: l10n.goalsTabSummary(goalStatusLabel(l10n, status), 0),
       description: l10n.goalsEmptyBody,
-    );
-  }
-}
-
-class _NoMatches extends StatelessWidget {
-  const _NoMatches();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return AppEmptyState(
-      iconPath: AppAssetsIcons.searchX,
-      title: l10n.listNoMatchesTitle,
-      description: l10n.listNoMatchesBody,
-      action: OutlinedButton(
-        onPressed: () => context.read<GoalsListCubit>().clearAll(),
-        child: Text(l10n.listClearAll),
-      ),
     );
   }
 }

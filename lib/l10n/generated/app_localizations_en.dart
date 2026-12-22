@@ -257,7 +257,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get forgotBody =>
-      'There is no account and no recovery. The only way back in is to reset the app. This erases everything on this device.';
+      'There is no account and no recovery. The only way back in is to reset the app. This erases everything on this device, unless you restore a backup afterwards.';
 
   @override
   String get couldNotSave => 'Could not save. Try again.';
@@ -566,7 +566,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteBody =>
-      'You can undo this for 5 seconds right after deleting.';
+      'You can restore it from Settings, Recently Deleted, for 30 days. After that it is deleted for good.';
 
   @override
   String get deletedMessage => 'Moved to Recently Deleted';
@@ -904,12 +904,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get listSortBy => 'Sort by';
 
   @override
-  String get listSortUpdated => 'Recently updated';
-
-  @override
-  String get listSortTitle => 'Title A to Z';
-
-  @override
   String listSortChip(String sort) {
     return 'Sort by: $sort';
   }
@@ -934,4 +928,329 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get listNoMatchesBody =>
       'Nothing in this list matches those filters. Try fewer filters or a shorter word.';
+
+  @override
+  String get searchTitle => 'Search';
+
+  @override
+  String get searchEntryRow => 'Search everything';
+
+  @override
+  String get searchPlaceholder => 'Search titles, tags and notes';
+
+  @override
+  String get searchHintTitle => 'Search across everything';
+
+  @override
+  String get searchHintBody =>
+      'Find a certificate, note or goal by its title, tag or text.';
+
+  @override
+  String get searchNoMatchesBody => 'Try a different word.';
+
+  @override
+  String get searchClear => 'Clear search';
+
+  @override
+  String searchGroupHeader(String name, int count) {
+    return '$name · $count';
+  }
+
+  @override
+  String get secData => '// your data';
+
+  @override
+  String get recentlyDeletedTitle => 'Recently Deleted';
+
+  @override
+  String get recentlyDeletedRowHelp => 'Restore items for 30 days.';
+
+  @override
+  String get recentlyDeletedDescription =>
+      'Items stay here for 30 days, then are deleted for good.';
+
+  @override
+  String get recentlyDeletedEmptyTitle => 'Nothing deleted';
+
+  @override
+  String get recentlyDeletedEmptyBody =>
+      'Items you delete wait here for 30 days before they are gone for good.';
+
+  @override
+  String get restoreAction => 'Restore';
+
+  @override
+  String get purgeAction => 'Delete permanently';
+
+  @override
+  String get purgeTitle => 'Delete this for good?';
+
+  @override
+  String get purgeBody =>
+      'This item will be erased from this device. It cannot be restored.';
+
+  @override
+  String deletedDaysLeft(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days left',
+      one: '1 day left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoredToastTitle => 'restored';
+
+  @override
+  String get restoredToastBody => 'The item is back in your list.';
+
+  @override
+  String get purgedToastTitle => 'deleted_for_good';
+
+  @override
+  String get purgedToastBody => 'The item was erased from this device.';
+
+  @override
+  String get recentlyDeletedFailed => 'Could not do that. Try again.';
+
+  @override
+  String get entryTypeCertificate => 'Certificate';
+
+  @override
+  String get entryTypeNote => 'Note';
+
+  @override
+  String get entryTypeGoal => 'Goal';
+
+  @override
+  String get tagSuggestionsLabel => 'Suggested tags';
+
+  @override
+  String tagResultsTitle(String label) {
+    return '#$label';
+  }
+
+  @override
+  String tagOpenLabel(String label) {
+    return 'Show everything tagged $label';
+  }
+
+  @override
+  String get certFavoriteAdd => 'Add to favorites';
+
+  @override
+  String get certFavoriteRemove => 'Remove from favorites';
+
+  @override
+  String get favoritesTitle => 'Favorites';
+
+  @override
+  String get favoritesEmpty => 'Tap the star on any entry to keep it here.';
+
+  @override
+  String get sortFieldTitle => 'Title';
+
+  @override
+  String get sortFieldCreated => 'Created';
+
+  @override
+  String get sortFieldUpdated => 'Updated';
+
+  @override
+  String get sortFieldExpiry => 'Expiry date';
+
+  @override
+  String get sortAscending => 'Ascending';
+
+  @override
+  String get sortDescending => 'Descending';
+
+  @override
+  String get sortDirectionLabel => 'Direction';
+
+  @override
+  String get filterGroupStatus => 'Status';
+
+  @override
+  String get filterGroupType => 'Type';
+
+  @override
+  String get settingsBackupRow => 'Backup';
+
+  @override
+  String get settingsBackupHelp => 'Export or restore everything in one file.';
+
+  @override
+  String get backupTitle => 'Backup';
+
+  @override
+  String get backupIntro =>
+      'One encrypted file keeps all your entries and attachments. Keep it somewhere safe.';
+
+  @override
+  String get backupExport => 'Export';
+
+  @override
+  String get backupExportHelp =>
+      'Create an encrypted file and save or share it.';
+
+  @override
+  String get backupRestore => 'Restore';
+
+  @override
+  String get backupRestoreHelp =>
+      'Pick a backup file and bring your data back.';
+
+  @override
+  String get exportTitle => 'Export a backup';
+
+  @override
+  String get fieldBackupPassword => 'Backup password';
+
+  @override
+  String get fieldBackupPasswordConfirm => 'Repeat the password';
+
+  @override
+  String get passwordNoRecovery => 'There is no way to recover this password.';
+
+  @override
+  String get passwordTooShort => 'Use at least 8 characters.';
+
+  @override
+  String get passwordsDiffer => 'The passwords do not match.';
+
+  @override
+  String get exportCreate => 'Create backup';
+
+  @override
+  String get exportCreating =>
+      'Creating your backup… Please keep the app open.';
+
+  @override
+  String get exportFailed => 'Could not create the backup. Try again.';
+
+  @override
+  String get exportDoneTitle => 'Your backup is ready';
+
+  @override
+  String get exportDoneBody =>
+      'If you did not save or send the file, export again.';
+
+  @override
+  String get restoreTitle => 'Restore a backup';
+
+  @override
+  String get restoreIntro =>
+      'Choose a backup file made by this app. You will need its password.';
+
+  @override
+  String get restorePick => 'Choose a backup file';
+
+  @override
+  String get restorePasswordPrompt => 'Enter the password of this backup.';
+
+  @override
+  String get restoreOpen => 'Open';
+
+  @override
+  String get restoreOpening => 'Opening the backup…';
+
+  @override
+  String get restoreWrongPassword =>
+      'That password does not open this backup, or the file is damaged.';
+
+  @override
+  String get restoreNotBackup => 'This is not a backup file from this app.';
+
+  @override
+  String get restoreNewerVersion =>
+      'This backup was made by a newer version of the app. Update the app to restore it.';
+
+  @override
+  String get restoreChoose => 'How should it be restored?';
+
+  @override
+  String restoreContents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries and',
+      one: '1 entry and',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreReplace => 'Replace all data';
+
+  @override
+  String get restoreReplaceHelp =>
+      'Erases what is on this device and uses the backup.';
+
+  @override
+  String get restoreMerge => 'Merge';
+
+  @override
+  String get restoreMergeHelp =>
+      'Keeps what is on this device and adds the backup\'s entries.';
+
+  @override
+  String get replaceTitle => 'Replace all data?';
+
+  @override
+  String get replaceBody =>
+      'Everything on this device is erased and replaced by the backup. This cannot be undone.';
+
+  @override
+  String get replaceConfirm => 'Replace';
+
+  @override
+  String get restoreWorking => 'Restoring… Please keep the app open.';
+
+  @override
+  String get restoreFailed => 'Restore failed. Your data is unchanged.';
+
+  @override
+  String get restoreDoneTitle => 'Restore complete';
+
+  @override
+  String restoreSummaryLine(String type, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count $type restored',
+      one: '1 $type restored',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String restoreSkippedLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries were already on this device and not added again',
+      one: '1 entry was already on this device and not added again',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String restoreAttachmentsLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count attachments',
+      one: '1 attachment',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreClose => 'Close';
+
+  @override
+  String get restoreDone => 'Done';
 }

@@ -7,6 +7,7 @@ import '../../../utils/date_format.dart';
 import '../../../utils/typed_text_direction.dart';
 import '../../../widgets/app_card.dart';
 import '../../../widgets/tag_pill.dart';
+import '../../../widgets/open_tag_pill.dart';
 import '../../domain/entities/goal_due.dart';
 import '../../domain/entities/goal_summary.dart';
 import 'goal_due_badge.dart';
@@ -97,7 +98,7 @@ class _Summary extends StatelessWidget {
             GoalStatusBadge(summary.status),
             if (due != null) GoalDueBadge(due),
             for (final tag in summary.tags.take(GoalSummaryRow._shownTags))
-              TagPill(tag),
+              OpenTagPill(tag),
             if (hiddenTags > 0) TagPill('+$hiddenTags'),
           ],
         ),

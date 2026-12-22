@@ -55,6 +55,25 @@ class FileStore {
     return relativePath;
   }
 
+  /// A new, unused path for an attachment named [originalName].
+  String newAttachmentPath(String originalName) =>
+      '$_attachments/${_newToken()}/${safeName(originalName)}';
+
+  /// A new, unused path in staging, for something that is not an attachment
+  /// yet.
+  String newStagingPath(String originalName) =>
+      '$_staging/${_newToken()}/${safeName(originalName)}';
+
+  /// A new empty file in the transient directory, which the next start clears.
+  Future<File> newTransientFile(String originalName) async {
+    final directory = await _transientDirectory();
+    final target = File(
+      p.join(directory.path, _newToken(), safeName(originalName)),
+    );
+    await target.parent.create(recursive: true);
+    return target;
+  }
+
   static String attachmentPathOf(String stagedPath) =>
       stagedPath.replaceFirst('$_staging/', '$_attachments/');
 

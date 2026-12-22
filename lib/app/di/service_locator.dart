@@ -18,6 +18,7 @@ import '../../features/certificates/domain/usecases/load_certificates.dart';
 import '../../features/certificates/domain/usecases/open_verification_link.dart';
 import '../../features/certificates/domain/usecases/save_new_certificate.dart';
 import '../../features/certificates/domain/usecases/restore_certificate.dart';
+import '../../features/certificates/domain/usecases/set_certificate_favorite.dart';
 import '../../features/certificates/domain/usecases/share_certificate_file.dart';
 import '../../features/certificates/domain/usecases/update_certificate.dart';
 import '../../features/certificates/domain/usecases/validate_certificate.dart';
@@ -52,6 +53,7 @@ import '../../features/goals/presentation/bloc/goal_detail_cubit.dart';
 import '../../features/goals/presentation/bloc/goal_form_bloc.dart';
 import '../../features/goals/presentation/bloc/goals_list_cubit.dart';
 import '../../features/home/presentation/bloc/home_certificates_cubit.dart';
+import '../../features/home/presentation/bloc/home_favorites_cubit.dart';
 import '../../features/home/presentation/bloc/home_goals_cubit.dart';
 import '../../features/home/presentation/bloc/home_goals_in_progress_cubit.dart';
 import '../../features/home/presentation/bloc/home_notes_cubit.dart';
@@ -81,6 +83,11 @@ import '../../features/notes/domain/usecases/validate_note.dart';
 import '../../features/notes/domain/usecases/validate_note_link.dart';
 import '../../features/notes/domain/usecases/watch_note_drafts.dart';
 import '../../features/notes/domain/usecases/watch_notes.dart';
+import '../../features/search/presentation/bloc/search_cubit.dart';
+import '../../features/search/presentation/bloc/tag_results_cubit.dart';
+import '../../features/settings/presentation/bloc/export_backup_bloc.dart';
+import '../../features/settings/presentation/bloc/recently_deleted_cubit.dart';
+import '../../features/settings/presentation/bloc/restore_backup_bloc.dart';
 import '../../features/welcome/presentation/bloc/welcome_cubit.dart';
 import '../../handlers/biometric_handler.dart';
 import '../../handlers/database/app_database.dart';
@@ -89,14 +96,47 @@ import '../../handlers/file_store_handler.dart';
 import '../../handlers/preferences_handler.dart';
 import '../../handlers/privacy_screen_handler.dart';
 import '../../handlers/secure_storage_handler.dart';
+import '../../shared/backup/data/gateways/device_backup_file_picker.dart';
+import '../../shared/backup/data/gateways/device_backup_sharing.dart';
+import '../../shared/backup/data/repositories/backup_repository_impl.dart';
+import '../../shared/backup/domain/repositories/backup_file_picker.dart';
+import '../../shared/backup/domain/repositories/backup_repository.dart';
+import '../../shared/backup/domain/repositories/backup_sharing.dart';
+import '../../shared/backup/domain/usecases/discard_backup_session.dart';
+import '../../shared/backup/domain/usecases/export_backup.dart';
+import '../../shared/backup/domain/usecases/open_backup.dart';
+import '../../shared/backup/domain/usecases/pick_backup_file.dart';
+import '../../shared/backup/domain/usecases/restore_backup.dart';
+import '../../shared/backup/domain/usecases/share_backup.dart';
+import '../../shared/backup/domain/usecases/validate_backup_password.dart';
 import '../../shared/blocs/app_lock/app_lock_bloc.dart';
 import '../../shared/blocs/settings/settings_cubit.dart';
 import '../../shared/certificate_count/domain/certificate_count.dart';
+import '../../shared/entry_catalog/data/repositories/entry_catalog_impl.dart';
+import '../../shared/entry_catalog/domain/repositories/entry_catalog.dart';
+import '../../shared/entry_catalog/domain/usecases/all_tags.dart';
+import '../../shared/entry_catalog/domain/usecases/find_entries_by_tag.dart';
+import '../../shared/entry_catalog/domain/usecases/search_entries.dart';
+import '../../shared/entry_catalog/domain/usecases/watch_entry_index.dart';
+import '../../shared/entry_catalog/domain/usecases/watch_favorites.dart';
+import '../../shared/entry_catalog/presentation/bloc/all_tags_cubit.dart';
 import '../../shared/goal_overview/domain/repositories/goal_count.dart';
+import '../../shared/list_query/data/repositories/list_sort_repository_impl.dart';
+import '../../shared/list_query/domain/repositories/list_sort_repository.dart';
+import '../../shared/list_query/domain/usecases/load_list_sort.dart';
+import '../../shared/list_query/domain/usecases/save_list_sort.dart';
+import '../../shared/recycle_bin/data/repositories/deleted_entry_store.dart';
+import '../../shared/recycle_bin/data/repositories/recycle_bin_impl.dart';
+import '../../shared/recycle_bin/domain/repositories/recycle_bin.dart';
+import '../../shared/recycle_bin/domain/usecases/delete_entry_permanently.dart';
+import '../../shared/recycle_bin/domain/usecases/load_deleted_entries.dart';
+import '../../shared/recycle_bin/domain/usecases/restore_deleted_entry.dart';
+import '../../shared/recycle_bin/domain/usecases/watch_deleted_entries.dart';
 import '../../shared/goal_overview/domain/repositories/goals_in_progress.dart';
 import '../../shared/link_opener/data/datasources/link_opener_gateway.dart';
 import '../../shared/link_opener/domain/repositories/link_opener.dart';
 import '../../shared/local_data/data/repositories/local_data_repository_impl.dart';
+import '../../shared/local_data/domain/data_changes.dart';
 import '../../shared/local_data/data/repositories/startup_cleanup.dart';
 import '../../shared/local_data/domain/repositories/local_data.dart';
 import '../../shared/note_count/domain/note_count.dart';
@@ -145,6 +185,11 @@ void registerDependencies(
   NoteDraftRepository? noteDrafts,
   NoteCount? noteCount,
   GoalRepository? goals,
+  EntryCatalog? entryCatalog,
+  RecycleBin? recycleBin,
+  BackupRepository? backup,
+  BackupSharing? backupSharing,
+  BackupFilePicker? backupFilePicker,
 }) {
   locator
     ..registerSingleton<Clock>(clock ?? DateTime.now)
@@ -185,20 +230,41 @@ void registerDependencies(
     count: noteCount,
   );
   _registerGoalData(locator, goals: goals);
+  _registerEntryCatalog(locator, entryCatalog: entryCatalog);
+  _registerRecycleBin(locator, recycleBin: recycleBin);
+  _registerListSort(locator);
+  _registerBackup(
+    locator,
+    backup: backup,
+    sharing: backupSharing,
+    picker: backupFilePicker,
+  );
   _registerUseCases(locator);
   _registerCertificateUseCases(locator);
   _registerNoteUseCases(locator);
   _registerGoalUseCases(locator);
   _registerStateHolders(locator);
+  _registerSearchStateHolders(locator);
+  _registerRecycleBinStateHolders(locator);
+  _registerBackupStateHolders(locator);
   _registerCertificateStateHolders(locator);
   _registerGoalStateHolders(locator);
 }
 
 void _registerLocalData(GetIt locator, LocalData? localData) {
   locator
+    ..registerLazySingleton(DataChanges.new)
     ..registerLazySingleton(FileStore.device)
     ..registerLazySingleton(() => AppDatabase(locator()))
-    ..registerLazySingleton(() => StartupCleanup(locator(), locator()))
+    ..registerLazySingleton(() => DeletedEntryStore(locator()))
+    ..registerLazySingleton(
+      () => StartupCleanup(
+        locator(),
+        locator(),
+        deletedEntries: locator(),
+        clock: locator(),
+      ),
+    )
     ..registerLazySingleton<LocalData>(
       () =>
           localData ?? LocalDataRepositoryImpl(locator(), locator(), locator()),
@@ -222,6 +288,7 @@ void _registerCertificateData(
             locator(),
             locator(),
             locator(),
+            changes: locator(),
           ),
     )
     ..registerLazySingleton<AttachmentRepository>(
@@ -269,6 +336,7 @@ void _registerNoteData(
               final drafts = locator<NoteDraftRepository>();
               if (drafts is NoteDraftRepositoryImpl) drafts.notifyChanged();
             },
+            changes: locator(),
           ),
     )
     ..registerLazySingleton<NoteCount>(() => count ?? NoteCountImpl(locator()));
@@ -298,11 +366,129 @@ void _registerGoalData(GetIt locator, {GoalRepository? goals}) {
   locator
     ..registerLazySingleton(() => GoalLocalDatasource(locator()))
     ..registerLazySingleton<GoalRepository>(
-      () => goals ?? GoalRepositoryImpl(locator(), locator(), locator()),
+      () =>
+          goals ??
+          GoalRepositoryImpl(
+            locator(),
+            locator(),
+            locator(),
+            changes: locator(),
+          ),
     )
     ..registerLazySingleton<GoalCount>(() => GoalCountImpl(locator()))
     ..registerLazySingleton<GoalsInProgress>(
       () => GoalsInProgressImpl(locator()),
+    );
+}
+
+void _registerEntryCatalog(GetIt locator, {EntryCatalog? entryCatalog}) {
+  locator
+    ..registerLazySingleton<EntryCatalog>(
+      () => entryCatalog ?? EntryCatalogImpl(locator(), locator(), locator()),
+    )
+    ..registerFactory(() => WatchEntryIndex(locator()))
+    ..registerFactory(() => const SearchEntries())
+    ..registerFactory(() => const AllTags())
+    ..registerFactory(() => const FindEntriesByTag())
+    ..registerFactory(() => WatchFavorites(locator()))
+    ..registerFactory(() => HomeFavoritesCubit(locator()))
+    ..registerFactory(
+      () => AllTagsCubit(watchIndex: locator(), allTags: locator()),
+    );
+}
+
+void _registerBackup(
+  GetIt locator, {
+  BackupRepository? backup,
+  BackupSharing? sharing,
+  BackupFilePicker? picker,
+}) {
+  locator
+    ..registerLazySingleton<BackupRepository>(
+      () =>
+          backup ??
+          BackupRepositoryImpl(
+            locator(),
+            locator(),
+            locator(),
+            locator(),
+            locator(),
+          ),
+    )
+    ..registerLazySingleton<BackupSharing>(
+      () => sharing ?? const DeviceBackupSharing(),
+    )
+    ..registerLazySingleton<BackupFilePicker>(
+      () => picker ?? const DeviceBackupFilePicker(),
+    )
+    ..registerFactory(() => const ValidateBackupPassword())
+    ..registerFactory(() => ExportBackup(locator()))
+    ..registerFactory(() => ShareBackup(locator()))
+    ..registerFactory(() => PickBackupFile(locator()))
+    ..registerFactory(() => OpenBackup(locator()))
+    ..registerFactory(() => RestoreBackup(locator()))
+    ..registerFactory(() => DiscardBackupSession(locator()));
+}
+
+void _registerBackupStateHolders(GetIt locator) {
+  locator
+    ..registerFactory(
+      () => ExportBackupBloc(
+        validatePassword: locator(),
+        exportBackup: locator(),
+        shareBackup: locator(),
+      ),
+    )
+    ..registerFactory(
+      () => RestoreBackupBloc(
+        pickFile: locator(),
+        openBackup: locator(),
+        restoreBackup: locator(),
+        discardSession: locator(),
+      ),
+    );
+}
+
+void _registerListSort(GetIt locator) {
+  locator
+    ..registerLazySingleton<ListSortRepository>(
+      () => ListSortRepositoryImpl(locator()),
+    )
+    ..registerFactory(() => LoadListSort(locator()))
+    ..registerFactory(() => SaveListSort(locator()));
+}
+
+void _registerRecycleBin(GetIt locator, {RecycleBin? recycleBin}) {
+  locator
+    ..registerLazySingleton<RecycleBin>(
+      () => recycleBin ?? RecycleBinImpl(locator(), locator(), locator()),
+    )
+    ..registerFactory(() => LoadDeletedEntries(locator()))
+    ..registerFactory(() => WatchDeletedEntries(locator()))
+    ..registerFactory(() => RestoreDeletedEntry(locator()))
+    ..registerFactory(() => DeleteEntryPermanently(locator()));
+}
+
+void _registerRecycleBinStateHolders(GetIt locator) {
+  locator.registerFactory(
+    () => RecentlyDeletedCubit(
+      loadDeleted: locator(),
+      watchDeleted: locator(),
+      restoreEntry: locator(),
+      deleteEntry: locator(),
+      clock: locator(),
+    ),
+  );
+}
+
+void _registerSearchStateHolders(GetIt locator) {
+  locator
+    ..registerFactory(
+      () => SearchCubit(watchIndex: locator(), searchEntries: locator()),
+    )
+    ..registerFactoryParam<TagResultsCubit, String, void>(
+      (tag, _) =>
+          TagResultsCubit(tag, watchIndex: locator(), findByTag: locator()),
     );
 }
 
@@ -333,6 +519,7 @@ void _registerCertificateUseCases(GetIt locator) {
     ..registerFactory(() => DiscardAttachment(locator()))
     ..registerFactory(() => SaveNewCertificate(locator()))
     ..registerFactory(() => UpdateCertificate(locator()))
+    ..registerFactory(() => SetCertificateFavorite(locator()))
     ..registerFactory(() => DeleteCertificate(locator()))
     ..registerFactory(() => RestoreCertificate(locator()))
     ..registerFactory(() => ShareCertificateFile(locator()))
@@ -352,12 +539,16 @@ void _registerCertificateStateHolders(GetIt locator) {
         getActiveDraft: locator(),
         watchDrafts: locator(),
         discardDraft: locator(),
+        loadSort: locator(),
+        saveSort: locator(),
       ),
     )
     ..registerFactory(
       () => CertificatesListCubit(
         loadCertificates: locator(),
         watchCertificates: locator(),
+        loadSort: locator(),
+        saveSort: locator(),
       ),
     )
     ..registerFactoryParam<CertificateFormBloc, int?, void>(
@@ -414,6 +605,7 @@ void _registerCertificateStateHolders(GetIt locator) {
         watchCertificates: locator(),
         shareFile: locator(),
         openLink: locator(),
+        setFavorite: locator(),
       ),
     )
     ..registerFactoryParam<CertificateViewerCubit, int, void>(
@@ -432,6 +624,8 @@ void _registerGoalStateHolders(GetIt locator) {
         loadGoals: locator(),
         watchGoals: locator(),
         setFavorite: locator(),
+        loadSort: locator(),
+        saveSort: locator(),
       ),
     )
     ..registerFactoryParam<GoalDetailCubit, int, void>(

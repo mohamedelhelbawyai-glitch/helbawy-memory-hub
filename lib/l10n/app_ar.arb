@@ -91,7 +91,7 @@
   "toastLockAfterB": "تم تحديث القفل التلقائي.",
   "homeTitle": "ذاكرتك",
   "pinWrong": "الرمز غير صحيح. حاول مرة أخرى.",
-  "forgotBody": "لا يوجد حساب ولا استرداد. الطريقة الوحيدة للدخول هي إعادة ضبط التطبيق. سيؤدي ذلك إلى مسح كل شيء على هذا الجهاز.",
+  "forgotBody": "لا يوجد حساب ولا استرداد. الطريقة الوحيدة للدخول هي إعادة ضبط التطبيق. سيؤدي ذلك إلى مسح كل شيء على هذا الجهاز، إلا إذا استعدت نسخة احتياطية بعد ذلك.",
   "couldNotSave": "تعذّر الحفظ. حاول مرة أخرى.",
   "triesLeft": "{count, plural, =0{لا محاولات متبقية.} =1{تبقّت محاولة واحدة.} =2{تبقّت محاولتان.} few{تبقّت {count} محاولات.} other{تبقّت {count} محاولة.}}",
   "lockedOut": "محاولات كثيرة. حاول مرة أخرى بعد {time}",
@@ -177,7 +177,7 @@
   "swipeDelete": "حذف",
   "deleteTitle": "نقل إلى المحذوفات الأخيرة؟",
   "deleteConfirm": "نقل إلى المحذوفات",
-  "deleteBody": "يمكنك التراجع خلال 5 ثوانٍ بعد الحذف مباشرة.",
+  "deleteBody": "يمكنك استعادته من الإعدادات، ثم المحذوفات الأخيرة، خلال 30 يومًا. بعد ذلك يُحذف نهائيًا.",
   "deletedMessage": "نُقل إلى المحذوفات الأخيرة",
   "undo": "تراجع",
   "notesTitle": "الملاحظات",
@@ -272,13 +272,409 @@
   "listFilterSort": "تصفية وترتيب",
   "listFilterSortCount": "تصفية وترتيب ({n})",
   "listSortBy": "ترتيب حسب",
-  "listSortUpdated": "الأحدث تحديثًا",
-  "listSortTitle": "العنوان من أ إلى ي",
   "listSortChip": "ترتيب حسب: {sort}",
   "listFavoritesOnly": "المفضلة فقط",
   "listClearAll": "مسح الكل",
   "listShowCount": "عرض {n}",
   "listRemoveFilter": "إزالة عامل التصفية",
   "listNoMatchesTitle": "لا نتائج مطابقة",
-  "listNoMatchesBody": "لا شيء في هذه القائمة يطابق عوامل التصفية. جرّب عوامل أقل أو كلمة أقصر."
+  "listNoMatchesBody": "لا شيء في هذه القائمة يطابق عوامل التصفية. جرّب عوامل أقل أو كلمة أقصر.",
+  "searchTitle": "البحث",
+  "@searchTitle": {
+    "description": "Title of the Search page and its top bar"
+  },
+  "searchEntryRow": "ابحث في كل شيء",
+  "@searchEntryRow": {
+    "description": "Home row that opens Search"
+  },
+  "searchPlaceholder": "ابحث في العناوين والوسوم والملاحظات",
+  "@searchPlaceholder": {
+    "description": "Placeholder of the Search field"
+  },
+  "searchHintTitle": "ابحث في كل الأقسام",
+  "@searchHintTitle": {
+    "description": "Heading of the hint shown before anything is typed in Search"
+  },
+  "searchHintBody": "اعثر على شهادة أو ملاحظة أو هدف بعنوانه أو وسمه أو نصه.",
+  "@searchHintBody": {
+    "description": "Body of the hint shown before anything is typed in Search"
+  },
+  "searchNoMatchesBody": "جرّب كلمة مختلفة.",
+  "@searchNoMatchesBody": {
+    "description": "Second line of the Search no-matches state"
+  },
+  "searchClear": "مسح البحث",
+  "@searchClear": {
+    "description": "Accessibility label of the button that clears the Search field"
+  },
+  "searchGroupHeader": "{name} · {count}",
+  "@searchGroupHeader": {
+    "description": "Header of a group of Search results: the type name and how many results it has",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "secData": "// بياناتك",
+  "@secData": {
+    "description": "Caption of the Settings group that holds Recently Deleted and Backup"
+  },
+  "recentlyDeletedTitle": "المحذوفات الأخيرة",
+  "@recentlyDeletedTitle": {
+    "description": "Settings row and page title for deleted entries"
+  },
+  "recentlyDeletedRowHelp": "استعد العناصر خلال 30 يومًا.",
+  "@recentlyDeletedRowHelp": {
+    "description": "Help line under the Recently Deleted row in Settings"
+  },
+  "recentlyDeletedDescription": "تبقى العناصر هنا 30 يومًا ثم تُحذف نهائيًا.",
+  "@recentlyDeletedDescription": {
+    "description": "Line under the heading of the Recently Deleted page"
+  },
+  "recentlyDeletedEmptyTitle": "لا شيء محذوف",
+  "@recentlyDeletedEmptyTitle": {
+    "description": "Title of the empty Recently Deleted page"
+  },
+  "recentlyDeletedEmptyBody": "العناصر التي تحذفها تنتظر هنا 30 يومًا قبل أن تُحذف نهائيًا.",
+  "@recentlyDeletedEmptyBody": {
+    "description": "Body of the empty Recently Deleted page"
+  },
+  "restoreAction": "استعادة",
+  "@restoreAction": {
+    "description": "Button that brings a deleted entry back"
+  },
+  "purgeAction": "حذف نهائي",
+  "@purgeAction": {
+    "description": "Button that erases a deleted entry for good"
+  },
+  "purgeTitle": "حذف هذا نهائيًا؟",
+  "@purgeTitle": {
+    "description": "Title of the confirmation before erasing a deleted entry"
+  },
+  "purgeBody": "سيُمحى هذا العنصر من هذا الجهاز ولا يمكن استعادته.",
+  "@purgeBody": {
+    "description": "Body of the confirmation before erasing a deleted entry"
+  },
+  "deletedDaysLeft": "{n, plural, one{باقي يوم واحد} two{باقي يومان} few{باقي {n} أيام} many{باقي {n} يومًا} other{باقي {n} يوم}}",
+  "@deletedDaysLeft": {
+    "description": "Days left before a deleted entry is erased for good",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "restoredToastTitle": "تمت الاستعادة",
+  "@restoredToastTitle": {
+    "description": "Title of the confirmation after Restore"
+  },
+  "restoredToastBody": "عاد العنصر إلى قائمتك.",
+  "@restoredToastBody": {
+    "description": "Body of the confirmation after Restore"
+  },
+  "purgedToastTitle": "حُذف نهائيًا",
+  "@purgedToastTitle": {
+    "description": "Title of the confirmation after Delete permanently"
+  },
+  "purgedToastBody": "مُحي العنصر من هذا الجهاز.",
+  "@purgedToastBody": {
+    "description": "Body of the confirmation after Delete permanently"
+  },
+  "recentlyDeletedFailed": "تعذّر إتمام ذلك. حاول مرة أخرى.",
+  "@recentlyDeletedFailed": {
+    "description": "Banner when a Restore or Delete permanently fails"
+  },
+  "entryTypeCertificate": "شهادة",
+  "@entryTypeCertificate": {
+    "description": "Name of one certificate, shown on a Recently Deleted row"
+  },
+  "entryTypeNote": "ملاحظة",
+  "@entryTypeNote": {
+    "description": "Name of one note, shown on a Recently Deleted row"
+  },
+  "entryTypeGoal": "هدف",
+  "@entryTypeGoal": {
+    "description": "Name of one goal, shown on a Recently Deleted row"
+  },
+  "tagSuggestionsLabel": "وسوم مقترحة",
+  "@tagSuggestionsLabel": {
+    "description": "Accessibility label of the suggested tags under the Tags field"
+  },
+  "tagResultsTitle": "#{label}",
+  "@tagResultsTitle": {
+    "description": "Title of the page that lists every entry with one tag",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "tagOpenLabel": "عرض كل ما وسمه {label}",
+  "@tagOpenLabel": {
+    "description": "Accessibility label of a tag that opens the tag results",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "certFavoriteAdd": "إضافة إلى المفضلة",
+  "@certFavoriteAdd": {
+    "description": "Certificates: \"Add to favorites\""
+  },
+  "certFavoriteRemove": "إزالة من المفضلة",
+  "@certFavoriteRemove": {
+    "description": "Certificates: \"Remove from favorites\""
+  },
+  "favoritesTitle": "المفضلة",
+  "@favoritesTitle": {
+    "description": "Title of the Favorites section on Home"
+  },
+  "favoritesEmpty": "اضغط على النجمة في أي عنصر ليظهر هنا.",
+  "@favoritesEmpty": {
+    "description": "Home Favorites section when nothing is starred"
+  },
+  "sortFieldTitle": "العنوان",
+  "@sortFieldTitle": {
+    "description": "Sort field: the entry's title"
+  },
+  "sortFieldCreated": "تاريخ الإنشاء",
+  "@sortFieldCreated": {
+    "description": "Sort field: when the entry was created"
+  },
+  "sortFieldUpdated": "تاريخ التحديث",
+  "@sortFieldUpdated": {
+    "description": "Sort field: when the entry was last changed"
+  },
+  "sortFieldExpiry": "تاريخ الانتهاء",
+  "@sortFieldExpiry": {
+    "description": "Sort field of certificates: the expiry date"
+  },
+  "sortAscending": "تصاعدي",
+  "@sortAscending": {
+    "description": "Sort direction: smallest or oldest first"
+  },
+  "sortDescending": "تنازلي",
+  "@sortDescending": {
+    "description": "Sort direction: largest or newest first"
+  },
+  "sortDirectionLabel": "الاتجاه",
+  "@sortDirectionLabel": {
+    "description": "Label of the sort direction choice in the filter sheet"
+  },
+  "filterGroupStatus": "الحالة",
+  "@filterGroupStatus": {
+    "description": "Filter group of certificates: valid, expiring or expired"
+  },
+  "filterGroupType": "النوع",
+  "@filterGroupType": {
+    "description": "Filter group of notes: idea, work or personal"
+  },
+  "settingsBackupRow": "النسخ الاحتياطي",
+  "@settingsBackupRow": {
+    "description": "Settings row that opens the Backup page"
+  },
+  "settingsBackupHelp": "صدّر كل شيء أو استعده في ملف واحد.",
+  "@settingsBackupHelp": {
+    "description": "Help line under the Backup row in Settings"
+  },
+  "backupTitle": "النسخ الاحتياطي",
+  "@backupTitle": {
+    "description": "Title of the Backup page"
+  },
+  "backupIntro": "يحفظ ملف واحد مشفّر كل بياناتك ومرفقاتها. احتفظ به في مكان آمن.",
+  "@backupIntro": {
+    "description": "Introduction on the Backup page"
+  },
+  "backupExport": "تصدير",
+  "@backupExport": {
+    "description": "Button and card title: create a backup file"
+  },
+  "backupExportHelp": "أنشئ ملفًا مشفّرًا واحفظه أو شاركه.",
+  "@backupExportHelp": {
+    "description": "Help line of the Export card"
+  },
+  "backupRestore": "استعادة",
+  "@backupRestore": {
+    "description": "Card title: restore a backup file"
+  },
+  "backupRestoreHelp": "اختر ملف نسخة احتياطية وأعد بياناتك.",
+  "@backupRestoreHelp": {
+    "description": "Help line of the Restore card"
+  },
+  "exportTitle": "تصدير نسخة احتياطية",
+  "@exportTitle": {
+    "description": "Title of the export page"
+  },
+  "fieldBackupPassword": "كلمة مرور النسخة",
+  "@fieldBackupPassword": {
+    "description": "Label of the backup password field"
+  },
+  "fieldBackupPasswordConfirm": "أعد كتابة كلمة المرور",
+  "@fieldBackupPasswordConfirm": {
+    "description": "Label of the field that confirms the backup password"
+  },
+  "passwordNoRecovery": "لا توجد طريقة لاستعادة كلمة المرور هذه.",
+  "@passwordNoRecovery": {
+    "description": "Warning under the new backup password"
+  },
+  "passwordTooShort": "استخدم 8 أحرف على الأقل.",
+  "@passwordTooShort": {
+    "description": "Error: the backup password is too short"
+  },
+  "passwordsDiffer": "كلمتا المرور غير متطابقتين.",
+  "@passwordsDiffer": {
+    "description": "Error: the two backup passwords differ"
+  },
+  "exportCreate": "إنشاء النسخة",
+  "@exportCreate": {
+    "description": "Button that creates the backup file"
+  },
+  "exportCreating": "جارٍ إنشاء النسخة… أبقِ التطبيق مفتوحًا.",
+  "@exportCreating": {
+    "description": "Shown while the backup file is created"
+  },
+  "exportFailed": "تعذّر إنشاء النسخة. حاول مرة أخرى.",
+  "@exportFailed": {
+    "description": "Export failed"
+  },
+  "exportDoneTitle": "نسختك الاحتياطية جاهزة",
+  "@exportDoneTitle": {
+    "description": "Title after the backup was offered to the share sheet"
+  },
+  "exportDoneBody": "إن لم تحفظ الملف أو ترسله فصدّر مرة أخرى.",
+  "@exportDoneBody": {
+    "description": "Hint after the share sheet closes"
+  },
+  "restoreTitle": "استعادة نسخة احتياطية",
+  "@restoreTitle": {
+    "description": "Title of the restore page"
+  },
+  "restoreIntro": "اختر ملف نسخة احتياطية أنشأه هذا التطبيق. ستحتاج إلى كلمة مروره.",
+  "@restoreIntro": {
+    "description": "Introduction on the restore page"
+  },
+  "restorePick": "اختيار ملف النسخة",
+  "@restorePick": {
+    "description": "Button that opens the file picker"
+  },
+  "restorePasswordPrompt": "أدخل كلمة مرور هذه النسخة.",
+  "@restorePasswordPrompt": {
+    "description": "Prompt above the backup password field when restoring"
+  },
+  "restoreOpen": "فتح",
+  "@restoreOpen": {
+    "description": "Button that opens the chosen backup"
+  },
+  "restoreOpening": "جارٍ فتح النسخة…",
+  "@restoreOpening": {
+    "description": "Shown while the backup is decrypted"
+  },
+  "restoreWrongPassword": "كلمة المرور هذه لا تفتح النسخة، أو أن الملف تالف.",
+  "@restoreWrongPassword": {
+    "description": "Error: wrong password or damaged file"
+  },
+  "restoreNotBackup": "هذا ليس ملف نسخة احتياطية من هذا التطبيق.",
+  "@restoreNotBackup": {
+    "description": "Error: the file is not a backup of this app"
+  },
+  "restoreNewerVersion": "أُنشئت هذه النسخة بإصدار أحدث من التطبيق. حدّث التطبيق لاستعادتها.",
+  "@restoreNewerVersion": {
+    "description": "Error: the backup comes from a newer app version"
+  },
+  "restoreChoose": "كيف تريد الاستعادة؟",
+  "@restoreChoose": {
+    "description": "Question above Replace all data and Merge"
+  },
+  "restoreContents": "{count, plural, zero{لا عناصر و} one{عنصر واحد و} two{عنصران و} few{{count} عناصر و} many{{count} عنصرًا و} other{{count} عنصر و}}",
+  "@restoreContents": {
+    "description": "Start of the line that says what a backup holds; the attachments line follows",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreReplace": "استبدال كل البيانات",
+  "@restoreReplace": {
+    "description": "Restore option: erase the device and use the backup"
+  },
+  "restoreReplaceHelp": "يمسح ما على الجهاز ويستخدم النسخة.",
+  "@restoreReplaceHelp": {
+    "description": "Help of the Replace all data option"
+  },
+  "restoreMerge": "دمج",
+  "@restoreMerge": {
+    "description": "Restore option: keep the device and add the backup"
+  },
+  "restoreMergeHelp": "يُبقي ما على الجهاز ويضيف عناصر النسخة.",
+  "@restoreMergeHelp": {
+    "description": "Help of the Merge option"
+  },
+  "replaceTitle": "استبدال كل البيانات؟",
+  "@replaceTitle": {
+    "description": "Title of the confirmation before Replace all data"
+  },
+  "replaceBody": "سيُمحى كل شيء على هذا الجهاز ويُستبدل بالنسخة. لا يمكن التراجع.",
+  "@replaceBody": {
+    "description": "Body of the confirmation before Replace all data"
+  },
+  "replaceConfirm": "استبدال",
+  "@replaceConfirm": {
+    "description": "Confirm button of Replace all data"
+  },
+  "restoreWorking": "جارٍ الاستعادة… أبقِ التطبيق مفتوحًا.",
+  "@restoreWorking": {
+    "description": "Shown while a backup is restored"
+  },
+  "restoreFailed": "فشلت الاستعادة. بياناتك لم تتغير.",
+  "@restoreFailed": {
+    "description": "Error: the restore failed and nothing changed"
+  },
+  "restoreDoneTitle": "اكتملت الاستعادة",
+  "@restoreDoneTitle": {
+    "description": "Title of the restore summary"
+  },
+  "restoreSummaryLine": "تمت استعادة {count} {type}",
+  "@restoreSummaryLine": {
+    "description": "Summary: how many entries of one type were restored",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreSkippedLine": "{count, plural, one{عنصر واحد موجود مسبقًا على هذا الجهاز ولم يُضَف} other{{count} عنصر موجودة مسبقًا على هذا الجهاز ولم تُضَف}}",
+  "@restoreSkippedLine": {
+    "description": "Summary: entries skipped by Merge",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreAttachmentsLine": "{count, plural, one{مرفق واحد} other{{count} مرفقات}}",
+  "@restoreAttachmentsLine": {
+    "description": "Summary: attachments restored",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreClose": "إغلاق",
+  "@restoreClose": {
+    "description": "Button that leaves the backup page after a failure"
+  },
+  "restoreDone": "تم",
+  "@restoreDone": {
+    "description": "Button that leaves the restore summary"
+  }
 }

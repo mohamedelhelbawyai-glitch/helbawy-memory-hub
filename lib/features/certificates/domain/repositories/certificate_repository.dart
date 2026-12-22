@@ -24,6 +24,9 @@ abstract interface class CertificateRepository {
   /// Hides a certificate, keeping its values and file.
   Future<Result<void>> delete(int id);
 
+  /// Never changes updatedAt.
+  Future<Result<void>> setFavorite(int id, {required bool isFavorite});
+
   /// Shows a deleted certificate again, unchanged.
   Future<Result<void>> restore(int id);
 }

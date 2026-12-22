@@ -144,6 +144,7 @@ void main() {
     await app.launch();
     final hold = app.certificates.holdReads = Completer<void>();
 
+    await tester.ensureVisible(find.byType(HomeCertificatesRow));
     await tester.tap(find.byType(HomeCertificatesRow));
     await app.pumpFrames();
 

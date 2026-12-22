@@ -87,9 +87,11 @@ class CertificateDetailPage extends StatelessWidget {
   void _reportFailure(BuildContext context, CertificateDetailState state) {
     if (state is! CertificateDetailLoadedState) return;
     final l10n = AppLocalizations.of(context);
-    final message = state.failedAction == CertificateAction.share
-        ? l10n.shareFailed
-        : l10n.linkFailed;
+    final message = switch (state.failedAction) {
+      CertificateAction.share => l10n.shareFailed,
+      CertificateAction.favorite => l10n.couldNotSave,
+      _ => l10n.linkFailed,
+    };
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
       ..showSnackBar(SnackBar(content: Text(message)));

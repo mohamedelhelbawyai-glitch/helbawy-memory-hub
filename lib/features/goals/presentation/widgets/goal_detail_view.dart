@@ -7,7 +7,7 @@ import '../../../../shared/utils/typed_text_direction.dart';
 import '../../../../shared/widgets/app_icon.dart';
 import '../../../../shared/widgets/labelled_section.dart';
 import '../../../../shared/widgets/section_caption.dart';
-import '../../../../shared/widgets/tag_pill.dart';
+import '../../../../shared/widgets/open_tag_pill.dart';
 import '../../../../utils/assets/app_assets_icons.dart';
 import '../../../../utils/style/app_dimensions.dart';
 import '../../../../utils/style/theme_context.dart';
@@ -59,7 +59,7 @@ class GoalDetailView extends StatelessWidget {
           Wrap(
             spacing: AppSpacing.s8,
             runSpacing: AppSpacing.s8,
-            children: [for (final tag in goal.tags) TagPill(tag)],
+            children: [for (final tag in goal.tags) OpenTagPill(tag)],
           ),
         GoalFactsCard(goal: goal, today: today),
         GoalProgressSection(goal: goal, onProgressSet: onProgressSet),

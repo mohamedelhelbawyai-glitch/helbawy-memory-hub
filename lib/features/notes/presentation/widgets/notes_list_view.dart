@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../navigation/app_routes.dart';
+import '../../../../shared/list_query/presentation/widgets/active_filter_chips.dart';
+import '../../../../shared/list_query/presentation/widgets/filter_sort_button.dart';
+import '../../../../shared/list_query/presentation/widgets/list_no_matches.dart';
+import '../../../../shared/list_query/presentation/widgets/list_search_field.dart';
 import '../../../../shared/widgets/app_empty_state.dart';
 import '../../../../shared/widgets/stored_data_error.dart';
 import '../../../../utils/assets/app_assets_icons.dart';
@@ -11,6 +16,7 @@ import '../../../../shared/widgets/swipe_to_delete.dart';
 import '../../domain/entities/note.dart';
 import '../../domain/entities/note_draft.dart';
 import '../bloc/notes_list_cubit.dart';
+import 'note_filter_sort_config.dart';
 import 'note_row.dart';
 import 'notes_skeleton.dart';
 import 'unsaved_draft_banner.dart';
@@ -52,24 +58,49 @@ class NotesListView extends StatelessWidget {
           const _Empty(),
         ],
       ),
-      NotesListLoadedState(
-        :final notes,
-        :final activeDraft,
-        :final selectedIds,
-        :final isSelecting,
-      ) =>
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: AppSpacing.s8,
-          children: [
-            AddNoteButton(isEnabled: !isSelecting),
-            ..._banner(activeDraft),
-            for (final note in notes)
-              _row(context, note, selectedIds, isSelecting),
-          ],
-        ),
+      final NotesListLoadedState loaded => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.s8,
+        children: [
+          AddNoteButton(isEnabled: !loaded.isSelecting),
+          ..._banner(loaded.activeDraft),
+          ..._searchAndFilters(context, loaded),
+          if (loaded.shown.isEmpty)
+            ListNoMatches(onClearAll: context.read<NotesListCubit>().clearAll)
+          else
+            for (final note in loaded.shown)
+              _row(context, note, loaded.selectedIds, loaded.isSelecting),
+        ],
+      ),
       NotesListErrorState() => StoredDataError(onRetry: onRetry),
     };
+  }
+
+  List<Widget> _searchAndFilters(
+    BuildContext context,
+    NotesListLoadedState loaded,
+  ) {
+    final cubit = context.read<NotesListCubit>();
+    final config = noteFilterSortConfig(AppLocalizations.of(context));
+    final query = loaded.query;
+    return [
+      ListSearchField(text: query.search, onChanged: cubit.search),
+      FilterSortButton(
+        config: config,
+        filters: query.filters,
+        tags: loaded.allTags,
+        countFor: (filters) =>
+            query.copyWith(filters: filters).select(loaded.notes).length,
+        onApplied: cubit.applyFilters,
+      ),
+      if (query.activeFilterCount > 0)
+        ActiveFilterChips(
+          config: config,
+          filters: query.filters,
+          onChanged: cubit.applyFilters,
+          onClearAll: cubit.clearFilters,
+        ),
+    ];
   }
 
   Widget _row(

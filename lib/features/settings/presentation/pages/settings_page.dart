@@ -6,6 +6,7 @@ import '../../../../shared/blocs/settings/settings_cubit.dart';
 import '../../../../shared/widgets/command_header.dart';
 import '../../../../shared/widgets/layout/app_page.dart';
 import '../widgets/appearance_section.dart';
+import '../widgets/data_section.dart';
 import '../widgets/privacy_section.dart';
 
 class SettingsPage extends StatelessWidget {
@@ -31,6 +32,7 @@ class SettingsPage extends StatelessWidget {
           },
         ),
         const PrivacySection(),
+        const DataSection(),
       ],
     );
   }

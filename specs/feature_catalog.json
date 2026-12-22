@@ -1,6 +1,6 @@
 {
-  "version": "1.0.6",
-  "updatedAt": "2026-12-10",
+  "version": "1.0.7",
+  "updatedAt": "2026-12-14",
   "features": [
     {
       "id": "FEAT-001",
@@ -46,6 +46,20 @@
       "status": "done",
       "contextFilePath": "specs/004-goals/feature_context.md",
       "notes": "WI-0005 completed 2026-12-10 (automated checks pass: format 0 changed/472, analyze 0 issues, 988 tests passed; verification specs/004-goals/verification.md; pending device QA: 11 items listed there, incl. app switcher lock, OS backup scope FR-008, SC-001 timing, airplane mode). Local SQLite migration 3 (goals, goal_milestones, goal_tags) in my_hub.db, soft delete, favorite keeps updated_at; zero new packages, no API, no platform change. Module lib/features/goals; Home uses only lib/shared/goal_overview. Plan exceptions E1-E4 (plan.md Complexity Tracking)."
+    },
+    {
+      "id": "FEAT-005",
+      "name": "Search, Recently Deleted and Backup",
+      "shortDescription": "Search across certificates, notes and goals; shared filter and sort, tag suggestions and tag results, favorites on Home; Recently Deleted with restore and 30-day purge; encrypted backup export and restore",
+      "dependencies": [
+        "FEAT-001",
+        "FEAT-002",
+        "FEAT-003",
+        "FEAT-004"
+      ],
+      "status": "in_progress",
+      "contextFilePath": "specs/005-search-recently-deleted-backup/feature_context.md",
+      "notes": "WI-0006 solo run. Spec (U6) and plan (U7) approved 2026-12-14; all 5 slices built; 1,483 tests pass, analyze 0 issues, Android and iOS debug builds pass; code review PASS (self). Waiting for the user's approval of verification (specs/005-search-recently-deleted-backup/verification.md); pending device QA: 8 items. Migration 4 (certificates.is_favorite), four shared modules (entry_catalog, list_query, recycle_bin, backup), zero new packages, no API. Backup screens have no design (own decisions)."
     }
   ]
 }

@@ -575,7 +575,7 @@ abstract class AppLocalizations {
   /// Design string "forgotBody" of the welcome, lock, home and settings screens
   ///
   /// In en, this message translates to:
-  /// **'There is no account and no recovery. The only way back in is to reset the app. This erases everything on this device.'**
+  /// **'There is no account and no recovery. The only way back in is to reset the app. This erases everything on this device, unless you restore a backup afterwards.'**
   String get forgotBody;
 
   /// Design string "couldNotSave" of the welcome, lock, home and settings screens
@@ -1091,7 +1091,7 @@ abstract class AppLocalizations {
   /// Certificate edit, delete and Undo
   ///
   /// In en, this message translates to:
-  /// **'You can undo this for 5 seconds right after deleting.'**
+  /// **'You can restore it from Settings, Recently Deleted, for 30 days. After that it is deleted for good.'**
   String get deleteBody;
 
   /// Certificate edit, delete and Undo
@@ -1658,18 +1658,6 @@ abstract class AppLocalizations {
   /// **'Sort by'**
   String get listSortBy;
 
-  /// Sort option value: Recently updated
-  ///
-  /// In en, this message translates to:
-  /// **'Recently updated'**
-  String get listSortUpdated;
-
-  /// Sort option value: Title A to Z
-  ///
-  /// In en, this message translates to:
-  /// **'Title A to Z'**
-  String get listSortTitle;
-
   /// Chip text showing the current sort option
   ///
   /// In en, this message translates to:
@@ -1711,6 +1699,534 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing in this list matches those filters. Try fewer filters or a shorter word.'**
   String get listNoMatchesBody;
+
+  /// Title of the Search page and its top bar
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchTitle;
+
+  /// Home row that opens Search
+  ///
+  /// In en, this message translates to:
+  /// **'Search everything'**
+  String get searchEntryRow;
+
+  /// Placeholder of the Search field
+  ///
+  /// In en, this message translates to:
+  /// **'Search titles, tags and notes'**
+  String get searchPlaceholder;
+
+  /// Heading of the hint shown before anything is typed in Search
+  ///
+  /// In en, this message translates to:
+  /// **'Search across everything'**
+  String get searchHintTitle;
+
+  /// Body of the hint shown before anything is typed in Search
+  ///
+  /// In en, this message translates to:
+  /// **'Find a certificate, note or goal by its title, tag or text.'**
+  String get searchHintBody;
+
+  /// Second line of the Search no-matches state
+  ///
+  /// In en, this message translates to:
+  /// **'Try a different word.'**
+  String get searchNoMatchesBody;
+
+  /// Accessibility label of the button that clears the Search field
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get searchClear;
+
+  /// Header of a group of Search results: the type name and how many results it has
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {count}'**
+  String searchGroupHeader(String name, int count);
+
+  /// Caption of the Settings group that holds Recently Deleted and Backup
+  ///
+  /// In en, this message translates to:
+  /// **'// your data'**
+  String get secData;
+
+  /// Settings row and page title for deleted entries
+  ///
+  /// In en, this message translates to:
+  /// **'Recently Deleted'**
+  String get recentlyDeletedTitle;
+
+  /// Help line under the Recently Deleted row in Settings
+  ///
+  /// In en, this message translates to:
+  /// **'Restore items for 30 days.'**
+  String get recentlyDeletedRowHelp;
+
+  /// Line under the heading of the Recently Deleted page
+  ///
+  /// In en, this message translates to:
+  /// **'Items stay here for 30 days, then are deleted for good.'**
+  String get recentlyDeletedDescription;
+
+  /// Title of the empty Recently Deleted page
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing deleted'**
+  String get recentlyDeletedEmptyTitle;
+
+  /// Body of the empty Recently Deleted page
+  ///
+  /// In en, this message translates to:
+  /// **'Items you delete wait here for 30 days before they are gone for good.'**
+  String get recentlyDeletedEmptyBody;
+
+  /// Button that brings a deleted entry back
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get restoreAction;
+
+  /// Button that erases a deleted entry for good
+  ///
+  /// In en, this message translates to:
+  /// **'Delete permanently'**
+  String get purgeAction;
+
+  /// Title of the confirmation before erasing a deleted entry
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this for good?'**
+  String get purgeTitle;
+
+  /// Body of the confirmation before erasing a deleted entry
+  ///
+  /// In en, this message translates to:
+  /// **'This item will be erased from this device. It cannot be restored.'**
+  String get purgeBody;
+
+  /// Days left before a deleted entry is erased for good
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{1 day left} other{{n} days left}}'**
+  String deletedDaysLeft(int n);
+
+  /// Title of the confirmation after Restore
+  ///
+  /// In en, this message translates to:
+  /// **'restored'**
+  String get restoredToastTitle;
+
+  /// Body of the confirmation after Restore
+  ///
+  /// In en, this message translates to:
+  /// **'The item is back in your list.'**
+  String get restoredToastBody;
+
+  /// Title of the confirmation after Delete permanently
+  ///
+  /// In en, this message translates to:
+  /// **'deleted_for_good'**
+  String get purgedToastTitle;
+
+  /// Body of the confirmation after Delete permanently
+  ///
+  /// In en, this message translates to:
+  /// **'The item was erased from this device.'**
+  String get purgedToastBody;
+
+  /// Banner when a Restore or Delete permanently fails
+  ///
+  /// In en, this message translates to:
+  /// **'Could not do that. Try again.'**
+  String get recentlyDeletedFailed;
+
+  /// Name of one certificate, shown on a Recently Deleted row
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate'**
+  String get entryTypeCertificate;
+
+  /// Name of one note, shown on a Recently Deleted row
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get entryTypeNote;
+
+  /// Name of one goal, shown on a Recently Deleted row
+  ///
+  /// In en, this message translates to:
+  /// **'Goal'**
+  String get entryTypeGoal;
+
+  /// Accessibility label of the suggested tags under the Tags field
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested tags'**
+  String get tagSuggestionsLabel;
+
+  /// Title of the page that lists every entry with one tag
+  ///
+  /// In en, this message translates to:
+  /// **'#{label}'**
+  String tagResultsTitle(String label);
+
+  /// Accessibility label of a tag that opens the tag results
+  ///
+  /// In en, this message translates to:
+  /// **'Show everything tagged {label}'**
+  String tagOpenLabel(String label);
+
+  /// Certificates: "Add to favorites"
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favorites'**
+  String get certFavoriteAdd;
+
+  /// Certificates: "Remove from favorites"
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favorites'**
+  String get certFavoriteRemove;
+
+  /// Title of the Favorites section on Home
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get favoritesTitle;
+
+  /// Home Favorites section when nothing is starred
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the star on any entry to keep it here.'**
+  String get favoritesEmpty;
+
+  /// Sort field: the entry's title
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get sortFieldTitle;
+
+  /// Sort field: when the entry was created
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get sortFieldCreated;
+
+  /// Sort field: when the entry was last changed
+  ///
+  /// In en, this message translates to:
+  /// **'Updated'**
+  String get sortFieldUpdated;
+
+  /// Sort field of certificates: the expiry date
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry date'**
+  String get sortFieldExpiry;
+
+  /// Sort direction: smallest or oldest first
+  ///
+  /// In en, this message translates to:
+  /// **'Ascending'**
+  String get sortAscending;
+
+  /// Sort direction: largest or newest first
+  ///
+  /// In en, this message translates to:
+  /// **'Descending'**
+  String get sortDescending;
+
+  /// Label of the sort direction choice in the filter sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Direction'**
+  String get sortDirectionLabel;
+
+  /// Filter group of certificates: valid, expiring or expired
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get filterGroupStatus;
+
+  /// Filter group of notes: idea, work or personal
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get filterGroupType;
+
+  /// Settings row that opens the Backup page
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get settingsBackupRow;
+
+  /// Help line under the Backup row in Settings
+  ///
+  /// In en, this message translates to:
+  /// **'Export or restore everything in one file.'**
+  String get settingsBackupHelp;
+
+  /// Title of the Backup page
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get backupTitle;
+
+  /// Introduction on the Backup page
+  ///
+  /// In en, this message translates to:
+  /// **'One encrypted file keeps all your entries and attachments. Keep it somewhere safe.'**
+  String get backupIntro;
+
+  /// Button and card title: create a backup file
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get backupExport;
+
+  /// Help line of the Export card
+  ///
+  /// In en, this message translates to:
+  /// **'Create an encrypted file and save or share it.'**
+  String get backupExportHelp;
+
+  /// Card title: restore a backup file
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get backupRestore;
+
+  /// Help line of the Restore card
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a backup file and bring your data back.'**
+  String get backupRestoreHelp;
+
+  /// Title of the export page
+  ///
+  /// In en, this message translates to:
+  /// **'Export a backup'**
+  String get exportTitle;
+
+  /// Label of the backup password field
+  ///
+  /// In en, this message translates to:
+  /// **'Backup password'**
+  String get fieldBackupPassword;
+
+  /// Label of the field that confirms the backup password
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat the password'**
+  String get fieldBackupPasswordConfirm;
+
+  /// Warning under the new backup password
+  ///
+  /// In en, this message translates to:
+  /// **'There is no way to recover this password.'**
+  String get passwordNoRecovery;
+
+  /// Error: the backup password is too short
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 8 characters.'**
+  String get passwordTooShort;
+
+  /// Error: the two backup passwords differ
+  ///
+  /// In en, this message translates to:
+  /// **'The passwords do not match.'**
+  String get passwordsDiffer;
+
+  /// Button that creates the backup file
+  ///
+  /// In en, this message translates to:
+  /// **'Create backup'**
+  String get exportCreate;
+
+  /// Shown while the backup file is created
+  ///
+  /// In en, this message translates to:
+  /// **'Creating your backup… Please keep the app open.'**
+  String get exportCreating;
+
+  /// Export failed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create the backup. Try again.'**
+  String get exportFailed;
+
+  /// Title after the backup was offered to the share sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Your backup is ready'**
+  String get exportDoneTitle;
+
+  /// Hint after the share sheet closes
+  ///
+  /// In en, this message translates to:
+  /// **'If you did not save or send the file, export again.'**
+  String get exportDoneBody;
+
+  /// Title of the restore page
+  ///
+  /// In en, this message translates to:
+  /// **'Restore a backup'**
+  String get restoreTitle;
+
+  /// Introduction on the restore page
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a backup file made by this app. You will need its password.'**
+  String get restoreIntro;
+
+  /// Button that opens the file picker
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a backup file'**
+  String get restorePick;
+
+  /// Prompt above the backup password field when restoring
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the password of this backup.'**
+  String get restorePasswordPrompt;
+
+  /// Button that opens the chosen backup
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get restoreOpen;
+
+  /// Shown while the backup is decrypted
+  ///
+  /// In en, this message translates to:
+  /// **'Opening the backup…'**
+  String get restoreOpening;
+
+  /// Error: wrong password or damaged file
+  ///
+  /// In en, this message translates to:
+  /// **'That password does not open this backup, or the file is damaged.'**
+  String get restoreWrongPassword;
+
+  /// Error: the file is not a backup of this app
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a backup file from this app.'**
+  String get restoreNotBackup;
+
+  /// Error: the backup comes from a newer app version
+  ///
+  /// In en, this message translates to:
+  /// **'This backup was made by a newer version of the app. Update the app to restore it.'**
+  String get restoreNewerVersion;
+
+  /// Question above Replace all data and Merge
+  ///
+  /// In en, this message translates to:
+  /// **'How should it be restored?'**
+  String get restoreChoose;
+
+  /// Start of the line that says what a backup holds; the attachments line follows
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 entry and} other{{count} entries and}}'**
+  String restoreContents(int count);
+
+  /// Restore option: erase the device and use the backup
+  ///
+  /// In en, this message translates to:
+  /// **'Replace all data'**
+  String get restoreReplace;
+
+  /// Help of the Replace all data option
+  ///
+  /// In en, this message translates to:
+  /// **'Erases what is on this device and uses the backup.'**
+  String get restoreReplaceHelp;
+
+  /// Restore option: keep the device and add the backup
+  ///
+  /// In en, this message translates to:
+  /// **'Merge'**
+  String get restoreMerge;
+
+  /// Help of the Merge option
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps what is on this device and adds the backup\'s entries.'**
+  String get restoreMergeHelp;
+
+  /// Title of the confirmation before Replace all data
+  ///
+  /// In en, this message translates to:
+  /// **'Replace all data?'**
+  String get replaceTitle;
+
+  /// Body of the confirmation before Replace all data
+  ///
+  /// In en, this message translates to:
+  /// **'Everything on this device is erased and replaced by the backup. This cannot be undone.'**
+  String get replaceBody;
+
+  /// Confirm button of Replace all data
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get replaceConfirm;
+
+  /// Shown while a backup is restored
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring… Please keep the app open.'**
+  String get restoreWorking;
+
+  /// Error: the restore failed and nothing changed
+  ///
+  /// In en, this message translates to:
+  /// **'Restore failed. Your data is unchanged.'**
+  String get restoreFailed;
+
+  /// Title of the restore summary
+  ///
+  /// In en, this message translates to:
+  /// **'Restore complete'**
+  String get restoreDoneTitle;
+
+  /// Summary: how many entries of one type were restored
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 {type} restored} other{{count} {type} restored}}'**
+  String restoreSummaryLine(String type, int count);
+
+  /// Summary: entries skipped by Merge
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 entry was already on this device and not added again} other{{count} entries were already on this device and not added again}}'**
+  String restoreSkippedLine(int count);
+
+  /// Summary: attachments restored
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 attachment} other{{count} attachments}}'**
+  String restoreAttachmentsLine(int count);
+
+  /// Button that leaves the backup page after a failure
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get restoreClose;
+
+  /// Button that leaves the restore summary
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get restoreDone;
 }
 
 class _AppLocalizationsDelegate

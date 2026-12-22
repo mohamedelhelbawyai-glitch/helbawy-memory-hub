@@ -8,6 +8,7 @@ const List<Migration> appMigrations = [
   _createCertificates,
   _createNotes,
   _createGoals,
+  _addCertificateFavorite,
 ];
 
 Future<void> _createCertificates(DatabaseExecutor db) async {
@@ -140,3 +141,8 @@ CREATE TABLE goal_tags (
     await db.execute(statement);
   }
 }
+
+Future<void> _addCertificateFavorite(DatabaseExecutor db) => db.execute(
+  'ALTER TABLE certificates ADD COLUMN is_favorite '
+  'INTEGER NOT NULL DEFAULT 0 CHECK (is_favorite IN (0, 1))',
+);

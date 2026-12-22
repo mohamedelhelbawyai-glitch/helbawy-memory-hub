@@ -19,6 +19,7 @@ class AppTextInput extends StatefulWidget {
     this.maxLength,
     this.autofocus = false,
     this.keyboardType,
+    this.isObscured = false,
   });
 
   final String label;
@@ -38,6 +39,9 @@ class AppTextInput extends StatefulWidget {
   final int? maxLength;
   final bool autofocus;
   final TextInputType? keyboardType;
+
+  /// Hides what is typed, for passwords; the keyboard learns nothing from it.
+  final bool isObscured;
 
   @override
   State<AppTextInput> createState() => _AppTextInputState();
@@ -70,6 +74,9 @@ class _AppTextInputState extends State<AppTextInput> {
               ? TextDirection.ltr
               : typedTextDirection(value.text),
           keyboardType: widget.keyboardType,
+          obscureText: widget.isObscured,
+          enableSuggestions: !widget.isObscured,
+          autocorrect: !widget.isObscured,
           minLines: widget.isMultiline ? _lines : 1,
           maxLines: widget.isMultiline ? null : 1,
           textInputAction: widget.isMultiline ? null : TextInputAction.next,

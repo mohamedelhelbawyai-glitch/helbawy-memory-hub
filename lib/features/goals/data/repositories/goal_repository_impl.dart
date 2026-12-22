@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -6,13 +5,19 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import '../../../../core/clock.dart';
 import '../../../../core/result.dart';
 import '../../../../shared/local_data/data/repositories/startup_cleanup.dart';
+import '../../../../shared/local_data/domain/data_changes.dart';
 import '../../domain/entities/goal.dart';
 import '../../domain/entities/goal_draft.dart';
 import '../../domain/repositories/goal_repository.dart';
 import '../datasources/goal_local_datasource.dart';
 
 final class GoalRepositoryImpl implements GoalRepository {
-  GoalRepositoryImpl(this._records, this._cleanup, this._now);
+  GoalRepositoryImpl(
+    this._records,
+    this._cleanup,
+    this._now, {
+    DataChanges? changes,
+  }) : _bus = changes ?? DataChanges();
 
   /// `ENOSPC` and `SQLITE_FULL`.
   static const _noSpaceError = 28;
@@ -21,10 +26,10 @@ final class GoalRepositoryImpl implements GoalRepository {
   final GoalLocalDatasource _records;
   final StartupCleanup _cleanup;
   final Clock _now;
-  final _changes = StreamController<void>.broadcast();
+  final DataChanges _bus;
 
   @override
-  Stream<void> get changes => _changes.stream;
+  Stream<void> get changes => _bus.changes;
 
   @override
   Future<Result<List<Goal>>> list() => _read(_records.readVisible);
@@ -78,7 +83,7 @@ final class GoalRepositoryImpl implements GoalRepository {
     try {
       await _cleanup.run();
       final value = await change();
-      _changes.add(null);
+      _bus.notify();
       return Success(value);
     } catch (exception, stackTrace) {
       return Failed(

@@ -5,6 +5,7 @@ import '../../../../shared/utils/date_format.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_icon.dart';
 import '../../../../shared/widgets/tag_pill.dart';
+import '../../../../shared/widgets/open_tag_pill.dart';
 import '../../../../utils/assets/app_assets_icons.dart';
 import '../../../../utils/style/app_dimensions.dart';
 import '../../../../utils/style/theme_context.dart';
@@ -89,7 +90,8 @@ class _Summary extends StatelessWidget {
           runSpacing: AppSpacing.s4,
           children: [
             NoteTypeBadge(note.type),
-            for (final tag in note.tags.take(NoteRow._shownTags)) TagPill(tag),
+            for (final tag in note.tags.take(NoteRow._shownTags))
+              OpenTagPill(tag),
             if (hiddenTags > 0) TagPill('+$hiddenTags'),
           ],
         ),

@@ -7,7 +7,7 @@ import '../../../../shared/widgets/app_date_input.dart';
 import '../../../../shared/widgets/app_text_input.dart';
 import '../../../../shared/widgets/layout/app_page.dart';
 import '../../../../shared/widgets/storage_full_banner.dart';
-import '../../../../shared/widgets/tag_editor.dart';
+import '../../../../shared/entry_catalog/presentation/widgets/suggesting_tag_editor.dart';
 import '../../../../utils/style/app_dimensions.dart';
 import '../../domain/entities/goal_draft.dart';
 import '../../domain/usecases/validate_goal.dart';
@@ -85,7 +85,7 @@ class GoalFormView extends StatelessWidget {
             GoalMilestonesEditor(draft: draft),
             if (!state.isNew && !draft.hasMilestones)
               GoalFormProgressSlider(progress: draft.progress),
-            TagEditor(
+            SuggestingTagEditor(
               tags: draft.tags,
               onAdded: (tag) => bloc.add(GoalFormTagAddedEvent(tag)),
               onRemoved: (tag) => bloc.add(GoalFormTagRemovedEvent(tag)),

@@ -7,6 +7,7 @@ import '../../../../core/clock.dart';
 import '../../../../core/result.dart';
 import '../../../../handlers/file_store_handler.dart';
 import '../../../../shared/local_data/data/repositories/startup_cleanup.dart';
+import '../../../../shared/local_data/domain/data_changes.dart';
 import '../../domain/entities/certificate.dart';
 import '../../domain/entities/certificate_detail.dart';
 import '../../domain/entities/certificate_draft.dart';
@@ -19,8 +20,9 @@ final class CertificateRepositoryImpl implements CertificateRepository {
     this._records,
     this._files,
     this._cleanup,
-    this._now,
-  );
+    this._now, {
+    DataChanges? changes,
+  }) : _bus = changes ?? DataChanges();
 
   /// `ENOSPC` and `SQLITE_FULL`.
   static const _noSpaceError = 28;
@@ -30,10 +32,10 @@ final class CertificateRepositoryImpl implements CertificateRepository {
   final FileStore _files;
   final StartupCleanup _cleanup;
   final Clock _now;
-  final _changes = StreamController<void>.broadcast();
+  final DataChanges _bus;
 
   @override
-  Stream<void> get changes => _changes.stream;
+  Stream<void> get changes => _bus.changes;
 
   @override
   Future<Result<List<Certificate>>> list() => _read(_records.readVisible);
@@ -90,6 +92,10 @@ final class CertificateRepositoryImpl implements CertificateRepository {
       _write(() => _records.markDeleted(id, now: _now()));
 
   @override
+  Future<Result<void>> setFavorite(int id, {required bool isFavorite}) =>
+      _write(() => _records.setFavorite(id, isFavorite: isFavorite));
+
+  @override
   Future<Result<void>> restore(int id) =>
       _write(() => _records.unmarkDeleted(id));
 
@@ -102,7 +108,7 @@ final class CertificateRepositoryImpl implements CertificateRepository {
     try {
       await _cleanup.run();
       final value = await change();
-      _changes.add(null);
+      _bus.notify();
       return Success(value);
     } catch (exception, stackTrace) {
       return Failed(

@@ -1,15 +1,22 @@
+import '../shared/entry_catalog/domain/entities/entry_type.dart';
 import '../shared/goal_overview/domain/entities/goal_status.dart';
 
 /// Route paths for the app. Use these constants instead of raw strings.
 abstract final class AppRoutes {
   static const home = '/';
   static const settings = '/settings';
+  static const recentlyDeleted = '$settings/recently-deleted';
+  static const backup = '$settings/backup';
+  static const exportBackup = '$backup/export';
+  static const restoreBackup = '$backup/restore';
   static const welcome = '/welcome';
   static const lock = '/lock';
   static const pinSetup = '/pin/setup';
   static const pinVerify = '/pin/verify';
   static const loading = '/loading';
   static const storageError = '/storage-error';
+  static const search = '/search';
+  static const tags = '/tags';
   static const certificates = '/certificates';
   static const certificateNew = '$certificates/new';
 
@@ -51,6 +58,16 @@ abstract final class AppRoutes {
     if (status == null || goalId == null) return null;
     return (status: status, goalId: goalId);
   }
+
+  /// Everything carrying [label], across all types.
+  static String tag(String label) => '$tags/${Uri.encodeComponent(label)}';
+
+  /// The detail screen of an entry of any type.
+  static String entry(EntryType type, int id) => switch (type) {
+    EntryType.certificate => certificate(id),
+    EntryType.note => note(id),
+    EntryType.goal => goal(id),
+  };
 
   static const _purpose = 'purpose';
 

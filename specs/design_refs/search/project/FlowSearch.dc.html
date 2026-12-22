@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Flow - search (english, light)</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/helbawy-hub/styles.css">
+<link rel="stylesheet" href="ds/helbawy-hub/tokens/fonts.css">
+<link rel="stylesheet" href="ds/helbawy-hub/tokens/colors.css">
+<link rel="stylesheet" href="ds/helbawy-hub/tokens/typography.css">
+<link rel="stylesheet" href="ds/helbawy-hub/tokens/spacing.css">
+<link rel="stylesheet" href="ds/helbawy-hub/tokens/layout.css">
+<link rel="stylesheet" href="ds/helbawy-hub/tokens/motion.css">
+<link rel="stylesheet" href="ds/helbawy-hub/tokens/base.css">
+<link rel="stylesheet" href="ds/helbawy-hub/components/components.css">
+<script src="ds/helbawy-hub/_ds_bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@100..900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="light" style="width: 1840px; height: 1428px; box-sizing: border-box; padding: 64px; display: flex; flex-direction: column; gap: 48px; background: var(--background); color: var(--foreground); font-family: var(--font-sans)">
+<header style="display: flex; flex-direction: column; gap: 12px; max-width: 900px">
+<x-import component-from-global-scope="HelbawyHubDesignSystem_8909d7.Prompt" as="h1" size="xl" command="cd flows/search/" show-user="{{no}}"></x-import>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: var(--muted-foreground)">One search across certificates, notes, skills, goals and topics. It matches titles, tags and issuers.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px"><x-import component-from-global-scope="HelbawyHubDesignSystem_8909d7.Tag" pressed="{{yes}}">english</x-import><x-import component-from-global-scope="HelbawyHubDesignSystem_8909d7.Tag" pressed="{{yes}}">light</x-import><x-import component-from-global-scope="HelbawyHubDesignSystem_8909d7.Tag">all_types</x-import><x-import component-from-global-scope="HelbawyHubDesignSystem_8909d7.Tag">tags</x-import><x-import component-from-global-scope="HelbawyHubDesignSystem_8909d7.Tag">no_results</x-import></div>
+</header>
+<div style="display: grid; grid-template-columns: repeat(4, 392px); gap: 64px 48px; align-content: start">
+<figure style="margin: 0; width: 392px; display: flex; flex-direction: column; gap: 14px">
+<div style="width: 392px; height: 846px; box-sizing: border-box; border: 1px solid var(--border-strong); border-radius: var(--radius-md); overflow: hidden"><dc-import name="AppV1" lang="en" theme="light" screen="search" hint-size="390px,844px"></dc-import></div>
+<figcaption style="display: flex; flex-direction: column; gap: 6px">
+<span style="display: flex; align-items: baseline; gap: 10px; font-family: var(--font-mono)"><span style="font-size: 12px; color: var(--muted-foreground)">01</span><span style="font-size: 14px; font-weight: 500">idle</span></span>
+<span style="font-size: 14px; line-height: 1.5; color: var(--muted-foreground)">Before typing, a short hint says what can be found.</span>
+</figcaption>
+</figure>
+<figure style="margin: 0; width: 392px; display: flex; flex-direction: column; gap: 14px">
+<div style="width: 392px; height: 846px; box-sizing: border-box; border: 1px solid var(--border-strong); border-radius: var(--radius-md); overflow: hidden"><dc-import name="AppV1" lang="en" theme="light" screen="search" gq="fl" hint-size="390px,844px"></dc-import></div>
+<figcaption style="display: flex; flex-direction: column; gap: 6px">
+<span style="display: flex; align-items: baseline; gap: 10px; font-family: var(--font-mono)"><span style="font-size: 12px; color: var(--muted-foreground)">02</span><span style="font-size: 14px; font-weight: 500">results</span></span>
+<span style="font-size: 14px; line-height: 1.5; color: var(--muted-foreground)">Results from every type, each labelled with its type, status and tags.</span>
+</figcaption>
+</figure>
+<figure style="margin: 0; width: 392px; display: flex; flex-direction: column; gap: 14px">
+<div style="width: 392px; height: 846px; box-sizing: border-box; border: 1px solid var(--border-strong); border-radius: var(--radius-md); overflow: hidden"><dc-import name="AppV1" lang="en" theme="light" screen="search" gq="zzz" hint-size="390px,844px"></dc-import></div>
+<figcaption style="display: flex; flex-direction: column; gap: 6px">
+<span style="display: flex; align-items: baseline; gap: 10px; font-family: var(--font-mono)"><span style="font-size: 12px; color: var(--muted-foreground)">03</span><span style="font-size: 14px; font-weight: 500">no_results</span></span>
+<span style="font-size: 14px; line-height: 1.5; color: var(--muted-foreground)">No match says so plainly and suggests a shorter word.</span>
+</figcaption>
+</figure>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1840,"height":1428}}'>
+class Component extends DCLogic {
+  renderVals() { return { no: false }; }
+}
+</script>
+</body>
+</html>

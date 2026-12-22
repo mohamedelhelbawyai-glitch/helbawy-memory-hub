@@ -7,6 +7,12 @@ enum FailureKind {
   notFound,
   actionFailed,
   resetFailed,
+
+  /// The password does not open the backup, or the file is damaged.
+  backupWrongPasswordOrDamaged,
+  backupNotABackup,
+  backupFromNewerVersion,
+  backupFailed,
 }
 
 final class Failure {

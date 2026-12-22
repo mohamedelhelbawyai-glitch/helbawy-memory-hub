@@ -316,7 +316,7 @@
   "@pinWrong": {
     "description": "Design string \"pinWrong\" of the welcome, lock, home and settings screens"
   },
-  "forgotBody": "There is no account and no recovery. The only way back in is to reset the app. This erases everything on this device.",
+  "forgotBody": "There is no account and no recovery. The only way back in is to reset the app. This erases everything on this device, unless you restore a backup afterwards.",
   "@forgotBody": {
     "description": "Design string \"forgotBody\" of the welcome, lock, home and settings screens"
   },
@@ -724,7 +724,7 @@
   "@deleteConfirm": {
     "description": "Certificate edit, delete and Undo"
   },
-  "deleteBody": "You can undo this for 5 seconds right after deleting.",
+  "deleteBody": "You can restore it from Settings, Recently Deleted, for 30 days. After that it is deleted for good.",
   "@deleteBody": {
     "description": "Certificate edit, delete and Undo"
   },
@@ -1190,14 +1190,6 @@
   "@listSortBy": {
     "description": "Label for the sort option selector"
   },
-  "listSortUpdated": "Recently updated",
-  "@listSortUpdated": {
-    "description": "Sort option value: Recently updated"
-  },
-  "listSortTitle": "Title A to Z",
-  "@listSortTitle": {
-    "description": "Sort option value: Title A to Z"
-  },
   "listSortChip": "Sort by: {sort}",
   "@listSortChip": {
     "description": "Chip text showing the current sort option",
@@ -1235,5 +1227,403 @@
   "listNoMatchesBody": "Nothing in this list matches those filters. Try fewer filters or a shorter word.",
   "@listNoMatchesBody": {
     "description": "Message shown when no items match the filters"
+  },
+  "searchTitle": "Search",
+  "@searchTitle": {
+    "description": "Title of the Search page and its top bar"
+  },
+  "searchEntryRow": "Search everything",
+  "@searchEntryRow": {
+    "description": "Home row that opens Search"
+  },
+  "searchPlaceholder": "Search titles, tags and notes",
+  "@searchPlaceholder": {
+    "description": "Placeholder of the Search field"
+  },
+  "searchHintTitle": "Search across everything",
+  "@searchHintTitle": {
+    "description": "Heading of the hint shown before anything is typed in Search"
+  },
+  "searchHintBody": "Find a certificate, note or goal by its title, tag or text.",
+  "@searchHintBody": {
+    "description": "Body of the hint shown before anything is typed in Search"
+  },
+  "searchNoMatchesBody": "Try a different word.",
+  "@searchNoMatchesBody": {
+    "description": "Second line of the Search no-matches state"
+  },
+  "searchClear": "Clear search",
+  "@searchClear": {
+    "description": "Accessibility label of the button that clears the Search field"
+  },
+  "searchGroupHeader": "{name} · {count}",
+  "@searchGroupHeader": {
+    "description": "Header of a group of Search results: the type name and how many results it has",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "secData": "// your data",
+  "@secData": {
+    "description": "Caption of the Settings group that holds Recently Deleted and Backup"
+  },
+  "recentlyDeletedTitle": "Recently Deleted",
+  "@recentlyDeletedTitle": {
+    "description": "Settings row and page title for deleted entries"
+  },
+  "recentlyDeletedRowHelp": "Restore items for 30 days.",
+  "@recentlyDeletedRowHelp": {
+    "description": "Help line under the Recently Deleted row in Settings"
+  },
+  "recentlyDeletedDescription": "Items stay here for 30 days, then are deleted for good.",
+  "@recentlyDeletedDescription": {
+    "description": "Line under the heading of the Recently Deleted page"
+  },
+  "recentlyDeletedEmptyTitle": "Nothing deleted",
+  "@recentlyDeletedEmptyTitle": {
+    "description": "Title of the empty Recently Deleted page"
+  },
+  "recentlyDeletedEmptyBody": "Items you delete wait here for 30 days before they are gone for good.",
+  "@recentlyDeletedEmptyBody": {
+    "description": "Body of the empty Recently Deleted page"
+  },
+  "restoreAction": "Restore",
+  "@restoreAction": {
+    "description": "Button that brings a deleted entry back"
+  },
+  "purgeAction": "Delete permanently",
+  "@purgeAction": {
+    "description": "Button that erases a deleted entry for good"
+  },
+  "purgeTitle": "Delete this for good?",
+  "@purgeTitle": {
+    "description": "Title of the confirmation before erasing a deleted entry"
+  },
+  "purgeBody": "This item will be erased from this device. It cannot be restored.",
+  "@purgeBody": {
+    "description": "Body of the confirmation before erasing a deleted entry"
+  },
+  "deletedDaysLeft": "{n, plural, one{1 day left} other{{n} days left}}",
+  "@deletedDaysLeft": {
+    "description": "Days left before a deleted entry is erased for good",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "restoredToastTitle": "restored",
+  "@restoredToastTitle": {
+    "description": "Title of the confirmation after Restore"
+  },
+  "restoredToastBody": "The item is back in your list.",
+  "@restoredToastBody": {
+    "description": "Body of the confirmation after Restore"
+  },
+  "purgedToastTitle": "deleted_for_good",
+  "@purgedToastTitle": {
+    "description": "Title of the confirmation after Delete permanently"
+  },
+  "purgedToastBody": "The item was erased from this device.",
+  "@purgedToastBody": {
+    "description": "Body of the confirmation after Delete permanently"
+  },
+  "recentlyDeletedFailed": "Could not do that. Try again.",
+  "@recentlyDeletedFailed": {
+    "description": "Banner when a Restore or Delete permanently fails"
+  },
+  "entryTypeCertificate": "Certificate",
+  "@entryTypeCertificate": {
+    "description": "Name of one certificate, shown on a Recently Deleted row"
+  },
+  "entryTypeNote": "Note",
+  "@entryTypeNote": {
+    "description": "Name of one note, shown on a Recently Deleted row"
+  },
+  "entryTypeGoal": "Goal",
+  "@entryTypeGoal": {
+    "description": "Name of one goal, shown on a Recently Deleted row"
+  },
+  "tagSuggestionsLabel": "Suggested tags",
+  "@tagSuggestionsLabel": {
+    "description": "Accessibility label of the suggested tags under the Tags field"
+  },
+  "tagResultsTitle": "#{label}",
+  "@tagResultsTitle": {
+    "description": "Title of the page that lists every entry with one tag",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "tagOpenLabel": "Show everything tagged {label}",
+  "@tagOpenLabel": {
+    "description": "Accessibility label of a tag that opens the tag results",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "certFavoriteAdd": "Add to favorites",
+  "@certFavoriteAdd": {
+    "description": "Certificates: \"Add to favorites\""
+  },
+  "certFavoriteRemove": "Remove from favorites",
+  "@certFavoriteRemove": {
+    "description": "Certificates: \"Remove from favorites\""
+  },
+  "favoritesTitle": "Favorites",
+  "@favoritesTitle": {
+    "description": "Title of the Favorites section on Home"
+  },
+  "favoritesEmpty": "Tap the star on any entry to keep it here.",
+  "@favoritesEmpty": {
+    "description": "Home Favorites section when nothing is starred"
+  },
+  "sortFieldTitle": "Title",
+  "@sortFieldTitle": {
+    "description": "Sort field: the entry's title"
+  },
+  "sortFieldCreated": "Created",
+  "@sortFieldCreated": {
+    "description": "Sort field: when the entry was created"
+  },
+  "sortFieldUpdated": "Updated",
+  "@sortFieldUpdated": {
+    "description": "Sort field: when the entry was last changed"
+  },
+  "sortFieldExpiry": "Expiry date",
+  "@sortFieldExpiry": {
+    "description": "Sort field of certificates: the expiry date"
+  },
+  "sortAscending": "Ascending",
+  "@sortAscending": {
+    "description": "Sort direction: smallest or oldest first"
+  },
+  "sortDescending": "Descending",
+  "@sortDescending": {
+    "description": "Sort direction: largest or newest first"
+  },
+  "sortDirectionLabel": "Direction",
+  "@sortDirectionLabel": {
+    "description": "Label of the sort direction choice in the filter sheet"
+  },
+  "filterGroupStatus": "Status",
+  "@filterGroupStatus": {
+    "description": "Filter group of certificates: valid, expiring or expired"
+  },
+  "filterGroupType": "Type",
+  "@filterGroupType": {
+    "description": "Filter group of notes: idea, work or personal"
+  },
+  "settingsBackupRow": "Backup",
+  "@settingsBackupRow": {
+    "description": "Settings row that opens the Backup page"
+  },
+  "settingsBackupHelp": "Export or restore everything in one file.",
+  "@settingsBackupHelp": {
+    "description": "Help line under the Backup row in Settings"
+  },
+  "backupTitle": "Backup",
+  "@backupTitle": {
+    "description": "Title of the Backup page"
+  },
+  "backupIntro": "One encrypted file keeps all your entries and attachments. Keep it somewhere safe.",
+  "@backupIntro": {
+    "description": "Introduction on the Backup page"
+  },
+  "backupExport": "Export",
+  "@backupExport": {
+    "description": "Button and card title: create a backup file"
+  },
+  "backupExportHelp": "Create an encrypted file and save or share it.",
+  "@backupExportHelp": {
+    "description": "Help line of the Export card"
+  },
+  "backupRestore": "Restore",
+  "@backupRestore": {
+    "description": "Card title: restore a backup file"
+  },
+  "backupRestoreHelp": "Pick a backup file and bring your data back.",
+  "@backupRestoreHelp": {
+    "description": "Help line of the Restore card"
+  },
+  "exportTitle": "Export a backup",
+  "@exportTitle": {
+    "description": "Title of the export page"
+  },
+  "fieldBackupPassword": "Backup password",
+  "@fieldBackupPassword": {
+    "description": "Label of the backup password field"
+  },
+  "fieldBackupPasswordConfirm": "Repeat the password",
+  "@fieldBackupPasswordConfirm": {
+    "description": "Label of the field that confirms the backup password"
+  },
+  "passwordNoRecovery": "There is no way to recover this password.",
+  "@passwordNoRecovery": {
+    "description": "Warning under the new backup password"
+  },
+  "passwordTooShort": "Use at least 8 characters.",
+  "@passwordTooShort": {
+    "description": "Error: the backup password is too short"
+  },
+  "passwordsDiffer": "The passwords do not match.",
+  "@passwordsDiffer": {
+    "description": "Error: the two backup passwords differ"
+  },
+  "exportCreate": "Create backup",
+  "@exportCreate": {
+    "description": "Button that creates the backup file"
+  },
+  "exportCreating": "Creating your backup… Please keep the app open.",
+  "@exportCreating": {
+    "description": "Shown while the backup file is created"
+  },
+  "exportFailed": "Could not create the backup. Try again.",
+  "@exportFailed": {
+    "description": "Export failed"
+  },
+  "exportDoneTitle": "Your backup is ready",
+  "@exportDoneTitle": {
+    "description": "Title after the backup was offered to the share sheet"
+  },
+  "exportDoneBody": "If you did not save or send the file, export again.",
+  "@exportDoneBody": {
+    "description": "Hint after the share sheet closes"
+  },
+  "restoreTitle": "Restore a backup",
+  "@restoreTitle": {
+    "description": "Title of the restore page"
+  },
+  "restoreIntro": "Choose a backup file made by this app. You will need its password.",
+  "@restoreIntro": {
+    "description": "Introduction on the restore page"
+  },
+  "restorePick": "Choose a backup file",
+  "@restorePick": {
+    "description": "Button that opens the file picker"
+  },
+  "restorePasswordPrompt": "Enter the password of this backup.",
+  "@restorePasswordPrompt": {
+    "description": "Prompt above the backup password field when restoring"
+  },
+  "restoreOpen": "Open",
+  "@restoreOpen": {
+    "description": "Button that opens the chosen backup"
+  },
+  "restoreOpening": "Opening the backup…",
+  "@restoreOpening": {
+    "description": "Shown while the backup is decrypted"
+  },
+  "restoreWrongPassword": "That password does not open this backup, or the file is damaged.",
+  "@restoreWrongPassword": {
+    "description": "Error: wrong password or damaged file"
+  },
+  "restoreNotBackup": "This is not a backup file from this app.",
+  "@restoreNotBackup": {
+    "description": "Error: the file is not a backup of this app"
+  },
+  "restoreNewerVersion": "This backup was made by a newer version of the app. Update the app to restore it.",
+  "@restoreNewerVersion": {
+    "description": "Error: the backup comes from a newer app version"
+  },
+  "restoreChoose": "How should it be restored?",
+  "@restoreChoose": {
+    "description": "Question above Replace all data and Merge"
+  },
+  "restoreContents": "{count, plural, one{1 entry and} other{{count} entries and}}",
+  "@restoreContents": {
+    "description": "Start of the line that says what a backup holds; the attachments line follows",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreReplace": "Replace all data",
+  "@restoreReplace": {
+    "description": "Restore option: erase the device and use the backup"
+  },
+  "restoreReplaceHelp": "Erases what is on this device and uses the backup.",
+  "@restoreReplaceHelp": {
+    "description": "Help of the Replace all data option"
+  },
+  "restoreMerge": "Merge",
+  "@restoreMerge": {
+    "description": "Restore option: keep the device and add the backup"
+  },
+  "restoreMergeHelp": "Keeps what is on this device and adds the backup's entries.",
+  "@restoreMergeHelp": {
+    "description": "Help of the Merge option"
+  },
+  "replaceTitle": "Replace all data?",
+  "@replaceTitle": {
+    "description": "Title of the confirmation before Replace all data"
+  },
+  "replaceBody": "Everything on this device is erased and replaced by the backup. This cannot be undone.",
+  "@replaceBody": {
+    "description": "Body of the confirmation before Replace all data"
+  },
+  "replaceConfirm": "Replace",
+  "@replaceConfirm": {
+    "description": "Confirm button of Replace all data"
+  },
+  "restoreWorking": "Restoring… Please keep the app open.",
+  "@restoreWorking": {
+    "description": "Shown while a backup is restored"
+  },
+  "restoreFailed": "Restore failed. Your data is unchanged.",
+  "@restoreFailed": {
+    "description": "Error: the restore failed and nothing changed"
+  },
+  "restoreDoneTitle": "Restore complete",
+  "@restoreDoneTitle": {
+    "description": "Title of the restore summary"
+  },
+  "restoreSummaryLine": "{count, plural, one{1 {type} restored} other{{count} {type} restored}}",
+  "@restoreSummaryLine": {
+    "description": "Summary: how many entries of one type were restored",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreSkippedLine": "{count, plural, one{1 entry was already on this device and not added again} other{{count} entries were already on this device and not added again}}",
+  "@restoreSkippedLine": {
+    "description": "Summary: entries skipped by Merge",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreAttachmentsLine": "{count, plural, one{1 attachment} other{{count} attachments}}",
+  "@restoreAttachmentsLine": {
+    "description": "Summary: attachments restored",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreClose": "Close",
+  "@restoreClose": {
+    "description": "Button that leaves the backup page after a failure"
+  },
+  "restoreDone": "Done",
+  "@restoreDone": {
+    "description": "Button that leaves the restore summary"
   }
 }

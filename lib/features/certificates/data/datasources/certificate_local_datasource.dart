@@ -112,6 +112,15 @@ class CertificateLocalDatasource {
     });
   }
 
+  /// Never changes updatedAt (A7).
+  Future<void> setFavorite(int id, {required bool isFavorite}) async =>
+      _changeOne(
+        await _database.open(),
+        {'is_favorite': isFavorite ? 1 : 0},
+        where: '$_visible AND id = ?',
+        id: id,
+      );
+
   Future<void> markDeleted(int id, {required DateTime now}) async => _changeOne(
     await _database.open(),
     {'deleted_at': now.millisecondsSinceEpoch},

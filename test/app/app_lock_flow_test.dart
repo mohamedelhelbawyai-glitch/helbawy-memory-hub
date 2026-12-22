@@ -227,7 +227,10 @@ void main() {
     final app = await launchLocked(tester);
 
     await app.tapText('Forgot PIN?');
-    expect(find.textContaining('restore a backup'), findsNothing);
+    expect(
+      find.textContaining('unless you restore a backup afterwards.'),
+      findsOneWidget,
+    );
     await app.tapText('Cancel');
     expect(find.text(_lockTitle), findsOneWidget);
 

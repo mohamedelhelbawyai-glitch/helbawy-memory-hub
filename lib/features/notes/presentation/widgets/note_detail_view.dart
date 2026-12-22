@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../shared/utils/date_format.dart';
 import '../../../../shared/widgets/section_caption.dart';
-import '../../../../shared/widgets/tag_pill.dart';
+import '../../../../shared/widgets/open_tag_pill.dart';
 import '../../../../utils/style/app_dimensions.dart';
 import '../../../../utils/style/theme_context.dart';
 import '../../domain/entities/note.dart';
@@ -41,7 +41,7 @@ class NoteDetailView extends StatelessWidget {
               Wrap(
                 spacing: AppSpacing.s8,
                 runSpacing: AppSpacing.s8,
-                children: [for (final tag in note.tags) TagPill(tag)],
+                children: [for (final tag in note.tags) OpenTagPill(tag)],
               ),
             Text(
               l10n.noteDates(

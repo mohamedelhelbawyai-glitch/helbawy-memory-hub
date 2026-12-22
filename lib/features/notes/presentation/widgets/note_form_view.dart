@@ -7,7 +7,7 @@ import '../../../../shared/widgets/inline_problem.dart';
 import '../../../../shared/widgets/app_text_input.dart';
 import '../../../../shared/widgets/layout/app_page.dart';
 import '../../../../shared/widgets/storage_full_banner.dart';
-import '../../../../shared/widgets/tag_editor.dart';
+import '../../../../shared/entry_catalog/presentation/widgets/suggesting_tag_editor.dart';
 import '../../../../utils/style/app_dimensions.dart';
 import '../../domain/entities/note_draft.dart';
 import '../../domain/entities/note_markdown.dart';
@@ -142,7 +142,7 @@ class _NoteFormViewState extends State<NoteFormView> {
           selected: state.draft.type,
           onChanged: (type) => _bloc.add(NoteFormTypeChangedEvent(type)),
         ),
-        TagEditor(
+        SuggestingTagEditor(
           tags: state.draft.tags,
           onAdded: (tag) => _bloc.add(NoteFormTagAddedEvent(tag)),
           onRemoved: (tag) => _bloc.add(NoteFormTagRemovedEvent(tag)),

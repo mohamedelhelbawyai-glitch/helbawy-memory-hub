@@ -7,6 +7,9 @@ import 'package:my_hub/handlers/preferences_handler.dart';
 
 import 'certificate_fakes.dart';
 import 'fakes.dart';
+import 'backup_fakes.dart';
+import 'fake_entry_catalog.dart';
+import 'fake_recycle_bin.dart';
 import 'goal_fakes.dart';
 import 'note_fakes.dart';
 
@@ -27,6 +30,11 @@ class AppHarness {
   final notes = FakeNoteRepository();
   late final noteDrafts = FakeNoteDraftRepository(notes: notes);
   final goals = FakeGoalRepository();
+  final entryCatalog = FakeEntryCatalog();
+  final recycleBin = FakeRecycleBin();
+  final backup = FakeBackupRepository();
+  final backupSharing = FakeBackupSharing();
+  final backupFilePicker = FakeBackupFilePicker();
   late final localData = FakeLocalData(certificates, notes, noteDrafts, goals);
 
   /// Replaces the preference store, for example with one that cannot write.
@@ -70,6 +78,11 @@ class AppHarness {
       notes: notes,
       noteDrafts: noteDrafts,
       goals: goals,
+      entryCatalog: entryCatalog,
+      recycleBin: recycleBin,
+      backup: backup,
+      backupSharing: backupSharing,
+      backupFilePicker: backupFilePicker,
     );
     final preferences = this.preferences;
     if (preferences != null) {

@@ -30,14 +30,19 @@ final class NotesListLoadedState extends NotesListState {
     this.activeDraft,
     this.selectedIds = const {},
     this.actionFailureCount = 0,
+    this.query = const NoteListQuery(),
   });
 
   final List<Note> notes;
+  final NoteListQuery query;
   final NoteDraft? activeDraft;
   final Set<int> selectedIds;
   final int actionFailureCount;
 
   bool get isSelecting => selectedIds.isNotEmpty;
+
+  List<Note> get shown => query.select(notes);
+  List<String> get allTags => NoteListQuery.tagsOf(notes);
 
   @override
   List<Object?> get props => [
@@ -45,6 +50,7 @@ final class NotesListLoadedState extends NotesListState {
     activeDraft,
     selectedIds,
     actionFailureCount,
+    query,
   ];
 
   NotesListLoadedState copyWith({
@@ -53,6 +59,7 @@ final class NotesListLoadedState extends NotesListState {
     bool clearActiveDraft = false,
     Set<int>? selectedIds,
     int? actionFailureCount,
+    NoteListQuery? query,
   }) {
     return NotesListLoadedState(
       notes ?? this.notes,
@@ -61,6 +68,7 @@ final class NotesListLoadedState extends NotesListState {
           : activeDraft ?? this.activeDraft,
       selectedIds: selectedIds ?? this.selectedIds,
       actionFailureCount: actionFailureCount ?? this.actionFailureCount,
+      query: query ?? this.query,
     );
   }
 }

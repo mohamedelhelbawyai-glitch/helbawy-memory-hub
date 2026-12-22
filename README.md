@@ -12,7 +12,7 @@ Helbawy Hub, a Flutter app with English and Arabic localization.
 - App lock: 4-digit PIN, optional biometric unlock, "Lock after" delay, growing waits after wrong PINs. A forgotten PIN can only be solved by resetting the app, which erases its data.
 - With the lock on, the app switcher preview is hidden; on Android this also blocks screenshots.
 
-Data stays on the device: certificates, notes and goals in a SQLite database and certificate files in app private storage. The phone's backup includes both; app preferences (Android) and unsaved attachments are excluded. Deleted certificates, notes and goals stay stored until a reset, which erases all certificates, files, notes, drafts and goals. Feature notes: `lib/features/*/*.md`.
+Data stays on the device: certificates, notes and goals in a SQLite database and certificate files in app private storage. The phone's backup includes both; app preferences (Android) and unsaved attachments are excluded. A deleted certificate, note or goal waits 30 days in Settings > Recently Deleted (restore or erase it for good) and is erased when the app starts after that; a reset erases everything, including those. Settings > Backup exports one password-encrypted file with all entries and attachments and restores it (Replace all data or Merge, all or nothing). Feature notes: `lib/features/*/*.md`.
 
 ## Requirements
 
@@ -53,8 +53,8 @@ Set each environment's values, such as the API base URL, in `lib/configurations/
 | Path | Contents |
 |---|---|
 | `lib/app/` | App root, dependency setup, lock gate and startup screens |
-| `lib/features/` | Features; `certificates`, `notes` and `goals` each have their own `domain`, `data` and `presentation` |
-| `lib/shared/` | Preferences, security, local data erasure, the certificate and note counts and the goal overview (`goal_overview/`: count, goals in progress, shared goal row), the link opener, app-wide blocs, widgets |
+| `lib/features/` | Features; `certificates`, `notes` and `goals` each have their own `domain`, `data` and `presentation`; `search` (Search and tag results) and `settings` (Recently Deleted, Backup) are screens over the shared modules |
+| `lib/shared/` | Preferences, security, local data erasure, the certificate and note counts and the goal overview (`goal_overview/`: count, goals in progress, shared goal row), the link opener, app-wide blocs, widgets; cross-type modules `entry_catalog/` (search, tags, favorites), `list_query/` (filter and sort, saved sort), `recycle_bin/` (Recently Deleted) and `backup/` (encrypted export and restore) |
 | `lib/core/`, `lib/handlers/` | Result type and clock; the database and its migrations, the file store, wrappers around storage and device APIs |
 | `lib/navigation/` | `go_router` routes and pages |
 | `lib/network/` | `dio` client and logging interceptor |
