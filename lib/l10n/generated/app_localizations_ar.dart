@@ -1566,4 +1566,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get learningLinkedSkill => 'المهارة المرتبطة';
+
+  @override
+  String get tabAdd => 'إضافة';
+
+  @override
+  String get addSheetTitle => 'إضافة جديدة';
+
+  @override
+  String get addSheetBody => 'اختر القسم المناسب.';
 }

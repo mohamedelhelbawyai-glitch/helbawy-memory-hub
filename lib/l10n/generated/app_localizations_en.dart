@@ -1545,4 +1545,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get learningLinkedSkill => 'Linked skill';
+
+  @override
+  String get tabAdd => 'Add';
+
+  @override
+  String get addSheetTitle => 'Add something new';
+
+  @override
+  String get addSheetBody => 'Choose where it belongs.';
 }

@@ -762,5 +762,17 @@
   "learningAddAsSkillBody": "حوّل “{title}” إلى مهارة في قائمة مهاراتك. يمكنك تعديل التفاصيل قبل الحفظ.",
   "learningAddAsSkillAction": "إضافة كمهارة",
   "learningNotNow": "ليس الآن",
-  "learningLinkedSkill": "المهارة المرتبطة"
+  "learningLinkedSkill": "المهارة المرتبطة",
+  "tabAdd": "إضافة",
+  "@tabAdd": {
+    "description": "Label of the centre tab that opens the add sheet"
+  },
+  "addSheetTitle": "إضافة جديدة",
+  "@addSheetTitle": {
+    "description": "Title of the sheet that asks where a new item belongs"
+  },
+  "addSheetBody": "اختر القسم المناسب.",
+  "@addSheetBody": {
+    "description": "Line under the title of the add sheet"
+  }
 }

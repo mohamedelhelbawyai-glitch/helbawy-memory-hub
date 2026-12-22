@@ -2015,5 +2015,17 @@
   "learningLinkedSkill": "Linked skill",
   "@learningLinkedSkill": {
     "description": "Section label for the skill linked to a learning topic"
+  },
+  "tabAdd": "Add",
+  "@tabAdd": {
+    "description": "Label of the centre tab that opens the add sheet"
+  },
+  "addSheetTitle": "Add something new",
+  "@addSheetTitle": {
+    "description": "Title of the sheet that asks where a new item belongs"
+  },
+  "addSheetBody": "Choose where it belongs.",
+  "@addSheetBody": {
+    "description": "Line under the title of the add sheet"
   }
 }

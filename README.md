@@ -5,7 +5,7 @@ Helbawy Hub, a Flutter app with English and Arabic localization.
 ## What it does
 
 - First launch: choose language and theme, optionally set up an app lock. No account.
-- Home with the Certificates, Notes, Skills, Goals and To learn rows and up to three goals in progress, and Settings tabs.
+- Home with the Certificates, Notes, Skills, Goals and To learn rows and up to three goals in progress; a bottom bar with Home, a centre Add tab that asks which section a new item belongs to, and Settings.
 - Certificates: add with an attached PDF or image, list with expiry status, details, full screen viewer, share and verification link; edit; delete by button or swipe, with a 5 second Undo.
 - Notes: write with a formatting toolbar (heading, bold, italic, lists, link) and Write/Preview, type and tags; list with favorites and an unsaved-draft banner; reading view; edit; delete by button, swipe or multi-select with one 5 second Undo; drafts survive backgrounding, the app lock and restart.
 - Goals: title, why it matters, area, target date, milestones (reorder, tick), tags and a star; list by status (In progress, Planned, Done, Abandoned) with search, filters and sort; detail with a progress slider, milestone ticks and the Done question; edit with status chips; delete with the shared 5 second Undo.

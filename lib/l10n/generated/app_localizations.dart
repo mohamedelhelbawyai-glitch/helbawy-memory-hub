@@ -2743,6 +2743,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Linked skill'**
   String get learningLinkedSkill;
+
+  /// Label of the centre tab that opens the add sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get tabAdd;
+
+  /// Title of the sheet that asks where a new item belongs
+  ///
+  /// In en, this message translates to:
+  /// **'Add something new'**
+  String get addSheetTitle;
+
+  /// Line under the title of the add sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where it belongs.'**
+  String get addSheetBody;
 }
 
 class _AppLocalizationsDelegate
